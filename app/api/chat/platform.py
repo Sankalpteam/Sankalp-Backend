@@ -20,6 +20,7 @@ from app.ai.memory.conversation_store import ConversationStore
 from app.ai.memory.file_context import read_text_file
 from app.ai.memory.memory import extract_memory_candidates
 from app.ai.gateway.service import stream_generate
+from app.api.chat.shared_link import shared_conversation_context
 from app.plugins.github.chat_tools import handle_github_chat_with_tools
 from app.ai.execution.confirmation import classify_reply_async
 from app.ai.execution.conversation_digest import conversation_history_answer
@@ -85,6 +86,15 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             raise HTTPException(status_code=403, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    # A Sankalp share link pasted into the message is read here, from our own store - the model
+    # cannot fetch it, so without this it answered from the address alone. It rides in
+    # document_context, which is the block the prompt already carries for attached text.
+    link_context = shared_conversation_context(body.message)
+    if link_context:
+        document_context = "\n\n".join(
+            part for part in (document_context, link_context) if part
+        )
 
     # Same admission control as /api/chat. A streaming request that skips the quota is a
     # second, unmetered door into the same model.

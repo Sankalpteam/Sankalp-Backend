@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
 from app.ai.memory.conversation_store import ConversationStore
 from app.ai.memory.file_context import read_text_file
+from app.api.chat.shared_link import shared_conversation_context
 from app.ai.gateway.service import generate_reply
 from app.ai.gateway.provider_policy import is_primary_backend_enabled
 from app.ai.execution.connector_authorization import authorize_connector
@@ -417,6 +418,12 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                         "Use a Gemini-enabled backend for scanned PDFs."
                     ),
                 )
+
+    # A Sankalp share link pasted into the message is read from our own store - the model
+    # cannot fetch it, so without this it answered from the address alone.
+    link_context = shared_conversation_context(body.message)
+    if link_context:
+        document_context_parts.append(link_context)
 
     document_context = "\n\n".join(document_context_parts)[:120_000]
 
