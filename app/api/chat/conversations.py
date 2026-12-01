@@ -98,8 +98,24 @@ def _share_base_url(request: Request) -> str:
     if configured:
         return configured.rstrip("/")
 
-    base = str(request.base_url).rstrip("/")
-    return f"{base}/share"
+    # https, whatever this process thinks it is serving.
+    #
+    # request.base_url takes its scheme from the request, and behind a proxy that terminates TLS
+    # the request arrives over plain http - so every share link was minted as http://. An
+    # assistant asked to read one refuses it, and a messaging app will not build a preview card
+    # for it either. A proxy that does say what it forwarded is believed; otherwise the public
+    # scheme is https, because a share link is only ever handed to someone outside.
+    forwarded = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    scheme = forwarded if forwarded in {"http", "https"} else "https"
+
+    host = request.headers.get("x-forwarded-host", "").split(",")[0].strip()
+    if not host:
+        host = request.url.netloc or request.headers.get("host", "")
+
+    if not host:
+        return "https://indooneai.duckdns.org/share"
+
+    return f"{scheme}://{host}/share"
 
 
 @router.post("/chat/threads/{thread_id}/share", response_model=ShareLinkResponse)
