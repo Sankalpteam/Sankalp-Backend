@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DEFAULT_DB_PATH = Path(os.getenv("INDOONE_CONVERSATION_DB", "data/indoone_conversations.sqlite3"))
@@ -32,8 +32,14 @@ CREATE TABLE IF NOT EXISTS search_usage (
 """
 
 
+# The product is Indian and the allowance is read in India, so a month is an Indian month - the
+# same calendar the gateway bills on. In UTC the first five and a half hours of every month were
+# counted against the month before, and the free allowance reset at 05:30 rather than at midnight.
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
 def _month() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m")
+    return datetime.now(IST).strftime("%Y-%m")
 
 
 def _limit(env_name: str, default: int) -> int:
@@ -64,22 +70,25 @@ def take_credit(provider: str, env_name: str, default_limit: int) -> bool:
     try:
         DEFAULT_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-        with sqlite3.connect(DEFAULT_DB_PATH) as connection:
+        with sqlite3.connect(DEFAULT_DB_PATH, timeout=10.0) as connection:
+            connection.execute("PRAGMA journal_mode=WAL")
             connection.execute(_TABLE)
-            row = connection.execute(
-                "SELECT used FROM search_usage WHERE provider = ? AND month = ?", (provider, month)
-            ).fetchone()
-            used = int(row[0]) if row else 0
 
-            if used >= limit:
-                return False
-
-            connection.execute(
+            # One statement, not read-then-write. Read-then-write let two requests both see
+            # used = limit - 1, both decide they were under the cap, and both count: a cap of ten
+            # granted thirty-three under forty threads. The WHERE clause makes the increment
+            # itself conditional, so the database decides who gets the last credit.
+            cursor = connection.execute(
                 "INSERT INTO search_usage(provider, month, used) VALUES (?, ?, 1) "
-                "ON CONFLICT(provider, month) DO UPDATE SET used = used + 1",
-                (provider, month),
+                "ON CONFLICT(provider, month) DO UPDATE SET used = used + 1 "
+                "WHERE used < ?",
+                (provider, month, limit),
             )
-        return True
+
+            # rowcount is 1 when the row was written or updated, 0 when the WHERE held it back.
+            granted = cursor.rowcount == 1
+
+        return granted
     except sqlite3.Error:
         return False
 
