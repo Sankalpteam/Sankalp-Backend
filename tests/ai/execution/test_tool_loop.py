@@ -459,3 +459,26 @@ def test_a_schedule_that_means_nothing_is_refused():
     for bad in ("asdfgh", "nonsense text", "later"):
         with pytest.raises(ValueError):
             validate_schedule(bad)
+
+
+def test_a_ragged_csv_is_analysed_instead_of_crashing():
+    """A trailing comma is the most ordinary malformed CSV there is.
+
+    "a,b" then "1,2,3" gave a row a None key, and json.dumps(sort_keys=True) compared None with
+    str and raised TypeError. The tool returned "< not supported between instances of 'NoneType'
+    and 'str'" to the model.
+    """
+    from app.capabilities.media.data_analysis import analyze_payload
+
+    result = analyze_payload("data.csv", b"a,b\n1,2,3\n4")
+    assert result["columns"] == ["a", "b"]
+    assert result["rows"] == 2
+
+
+def test_a_header_only_file_reports_its_columns():
+    """A header and no rows has columns. It used to report an empty list."""
+    from app.capabilities.media.data_analysis import analyze_payload
+
+    result = analyze_payload("data.csv", b"a,b,c")
+    assert result["columns"] == ["a", "b", "c"]
+    assert result["rows"] == 0

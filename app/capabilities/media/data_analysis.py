@@ -59,7 +59,15 @@ def _duplicate_rows(records: list[dict[str, Any]]) -> int:
     seen: set[str] = set()
     duplicates = 0
     for row in records:
-        key = json.dumps(row, ensure_ascii=False, sort_keys=True, default=str)
+        # A ragged CSV gives a row a None key - "a,b" then "1,2,3" then "4" - and sorting a
+        # dict that mixes None and str raises TypeError. The keys are labels, so they are
+        # strings before anything sorts them.
+        key = json.dumps(
+            {str(name): value for name, value in row.items()},
+            ensure_ascii=False,
+            sort_keys=True,
+            default=str,
+        )
         if key in seen:
             duplicates += 1
         else:
@@ -110,14 +118,30 @@ def _read_xlsx(content: bytes) -> list[dict[str, Any]]:
     return records
 
 
-def _parse_records(filename: str, content: bytes) -> list[dict[str, Any]]:
+def _parse_records(filename: str, content: bytes) -> tuple[list[dict[str, Any]], list[str]]:
     name = filename.casefold()
     if name.endswith(".xlsx"):
-        return _read_xlsx(content)
+        records = _read_xlsx(content)
+        header = sorted({str(key) for row in records for key in row})
+        return records, header
 
     text = content.decode("utf-8-sig")
     if name.endswith(".csv"):
-        return [dict(row) for row in csv.DictReader(io.StringIO(text))][:MAX_ROWS]
+        # A row with more values than the header gets them under a None key, which then showed
+        # up as a column literally named "None". Extra values are not a column the user named,
+        # so they are dropped rather than invented into one.
+        rows = []
+        header: list[str] = []
+        reader = csv.DictReader(io.StringIO(text))
+        header = [str(name) for name in (reader.fieldnames or []) if name is not None]
+        for row in reader:
+            rows.append({name: value for name, value in row.items() if name is not None})
+            if len(rows) >= MAX_ROWS:
+                break
+        # A file with a header and no data rows has columns; the reader reports none because
+        # the column names were only ever read off the rows. The user uploads a header-only
+        # export and is told the file has no columns.
+        return rows, header
     if name.endswith(".json") or name.endswith(".jsonl"):
         if name.endswith(".jsonl"):
             records = [json.loads(line) for line in text.splitlines() if line.strip()]
@@ -126,7 +150,9 @@ def _parse_records(filename: str, content: bytes) -> list[dict[str, Any]]:
             records = payload if isinstance(payload, list) else [payload]
         if not all(isinstance(row, dict) for row in records):
             raise ValueError("JSON analysis expects an object or a list of objects")
-        return [dict(row) for row in records][:MAX_ROWS]
+        trimmed = [dict(row) for row in records][:MAX_ROWS]
+        header = sorted({str(key) for row in trimmed for key in row})
+        return trimmed, header
     raise ValueError("supported analysis formats are CSV, JSON, JSONL, and XLSX")
 
 
@@ -136,13 +162,15 @@ def analyze_payload(filename: str, content: bytes) -> dict[str, Any]:
     if len(content) > MAX_ANALYSIS_BYTES:
         raise ValueError("analysis input is too large")
 
-    records = _parse_records(filename, content)
+    records, header = _parse_records(filename, content)
     summary = _summarize_records(records)
     duplicate_rows = _duplicate_rows(records)
     return {
         "filename": filename,
         "rows": len(records),
-        "columns": sorted({str(key) for row in records for key in row}),
+        # The header, when there are no rows to read the names off. A header-only export has
+        # columns; reporting an empty list says the file has none.
+        "columns": sorted({str(key) for row in records for key in row}) or header,
         "duplicate_rows": duplicate_rows,
         "missing_cells": sum(item["missing"] for item in summary.values()),
         "summary": summary,
