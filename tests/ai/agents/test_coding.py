@@ -88,3 +88,19 @@ def test_code_analysis_rejects_unsupported_language() -> None:
 def test_code_analysis_rejects_oversized_source() -> None:
     with pytest.raises(ValueError, match="exceeds"):
         analyze_code("python", "x" * (MAX_CODE_LENGTH + 1))
+
+
+def test_a_language_with_no_parser_does_not_claim_the_code_is_valid() -> None:
+    """Only Python is parsed here; every other language got a bracket check.
+
+    "!!! not code !!!" came back as valid JavaScript, valid Go, valid SQL - balanced brackets
+    read as a syntax check - and the model told the user their code was fine. Balanced brackets
+    prove nothing, so the answer is unknown. Unbalanced brackets do prove it is broken.
+    """
+    for language in ("javascript", "go", "rust", "java", "sql"):
+        unknown = analyze_code(language, "!!! not code !!!")
+        assert unknown["valid"] is None, language
+        assert unknown["checked"] == "brackets only"
+
+        broken = analyze_code(language, "function f() {")
+        assert broken["valid"] is False, language

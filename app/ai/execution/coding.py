@@ -88,12 +88,35 @@ def analyze_code(language: str, code: str) -> dict[str, object]:
     if len(code) > MAX_CODE_LENGTH:
         raise ValueError(f"code exceeds {MAX_CODE_LENGTH} characters")
     normalized = code.replace("\r\n", "\n").replace("\r", "\n")
-    issues = _python_issues(normalized) if language == "python" else _delimiter_issues(normalized)
+
+    if language == "python":
+        issues = _python_issues(normalized)
+        return {
+            "language": language,
+            "characters": len(normalized),
+            "lines": len(normalized.splitlines()) if normalized else 0,
+            "valid": not issues,
+            "checked": "syntax",
+            "issues": [issue.__dict__ for issue in issues],
+        }
+
+    # For every other language there is no parser here - only a bracket balance check. It used
+    # to report "valid": true on the strength of that, so "!!! not code !!!" came back as valid
+    # JavaScript, valid Go, valid SQL, and the model told the user their code was fine. Balanced
+    # brackets are not a syntax check, and saying they are is worse than saying nothing.
+    issues = _delimiter_issues(normalized)
     return {
         "language": language,
         "characters": len(normalized),
         "lines": len(normalized.splitlines()) if normalized else 0,
-        "valid": not issues,
+        # Unbalanced brackets are proof the code is broken. Balanced brackets are not proof it
+        # is fine, so the answer is "unknown" rather than true.
+        "valid": False if issues else None,
+        "checked": "brackets only",
+        "note": (
+            f"{language} syntax is not checked here: only that brackets and braces balance. "
+            "Do not tell the user the code is valid or invalid - say what was checked."
+        ),
         "issues": [issue.__dict__ for issue in issues],
     }
 
@@ -142,6 +165,7 @@ def explain_code(language: str, code: str) -> dict[str, object]:
         "characters": analysis["characters"],
         "lines": analysis["lines"],
         "valid": analysis["valid"],
+        "checked": analysis["checked"],
         "issues": analysis["issues"],
         "non_empty_lines": sum(bool(line.strip()) for line in lines),
         "concepts": concepts,
@@ -167,8 +191,28 @@ def suggest_fixes(language: str, code: str) -> dict[str, object]:
             advice = "Review the reported issue at the indicated location before changing behavior."
         suggestions.append({"line": issue["line"], "column": issue["column"], "severity": issue["severity"], "issue": message, "suggestion": advice})
     if not suggestions:
-        suggestions.append({"line": 0, "column": 0, "severity": "info", "issue": "none", "suggestion": "No static syntax or delimiter issue was detected."})
-    return {"language": analysis["language"], "valid": analysis["valid"], "issue_count": len(analysis["issues"]), "suggestions": suggestions, "safe": True, "execution": "not_performed"}
+        checked = analysis["checked"]
+        suggestions.append({
+            "line": 0,
+            "column": 0,
+            "severity": "info",
+            "issue": "none",
+            "suggestion": (
+                "No static syntax or delimiter issue was detected."
+                if checked == "syntax"
+                else "No unbalanced brackets were found. This is not a syntax check - say so "
+                     "rather than telling the user the code is correct."
+            ),
+        })
+    return {
+        "language": analysis["language"],
+        "valid": analysis["valid"],
+        "checked": analysis["checked"],
+        "issue_count": len(analysis["issues"]),
+        "suggestions": suggestions,
+        "safe": True,
+        "execution": "not_performed",
+    }
 
 
 def transform_code(language: str, code: str, operation: str = "normalize") -> dict[str, object]:
