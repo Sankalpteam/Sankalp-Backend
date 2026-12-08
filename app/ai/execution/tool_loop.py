@@ -608,8 +608,13 @@ async def run_tool_loop(
     # Tools the model asked for with find_tools, so later rounds can call them.
     discovered: set[str] = set()
     families = _families_for(message)
-    from app.ai.execution.tool_intent import requires_tool_result
-    must_run_tool = requires_tool_result(message)
+
+    # The model decides whether a tool is needed. This used to be a regex over the message -
+    # \bemail\b, \bgithub\b, \bsearch\b and a Kannada handful - which set tool_mode to "ANY"
+    # and forced a call. Two things were wrong with that: the words it knew were English (so a
+    # Kannada question about an inbox asked for no tool), and the words it did not know were
+    # answered by a regex guessing at intent. Both are now the model's job, which is what
+    # function calling is for: it sees every tool and says whether it needs one.
 
     # When the message matches no family, we look the tools up for the model instead of asking
     # it to. Before this the model had find_tools in hand and often did not use it, so a
@@ -715,9 +720,14 @@ async def run_tool_loop(
             _UNIFIED_SYSTEM_INSTRUCTION
             + ("\n\n" + extra_system_instruction.strip() if extra_system_instruction.strip() else "")
         ),
-        tool_mode="ANY" if must_run_tool else "AUTO",
+        # AUTO, always: the model decides whether the question needs a tool. "ANY" forced one
+        # on every message a regex thought looked like an action.
+        tool_mode="AUTO",
         return_none_when_no_tool=True,
-        reuse_first_text_when_no_tool=not must_run_tool,
+        # When the model chooses no tool, its own words are the answer. The alternative was an
+        # error message about mailbox verification, which is what a user asking "what is 2+2"
+        # could be shown.
+        reuse_first_text_when_no_tool=True,
         # The round cap, passed explicitly rather than left to each provider's default.
         # Both providers already clamp it (1..6); naming it here is what makes it one
         # policy for both instead of two defaults that happen to agree today.
@@ -727,8 +737,6 @@ async def run_tool_loop(
         answer = await generate_gemini_function_call_reply(message, **_shared)
         if executed and not all(_successful_tool_result(output) for _, output in executed):
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."
-        if must_run_tool and not executed:
-            return "I couldn't verify the requested tool operation. No action is being reported as complete."
         return answer
     except ModelBusyError:
         # If Gemini fails before executing a tool, Groq must receive the same
@@ -739,8 +747,6 @@ async def run_tool_loop(
             if not groq_available():
                 raise
             answer = await generate_groq_function_call_reply(message, **_shared)
-            if must_run_tool and not any(_successful_tool_result(output) for _, output in executed):
-                return "I couldn't verify the requested tool operation. No action is being reported as complete."
             return answer
         if any(not _successful_tool_result(output) for _, output in executed):
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."

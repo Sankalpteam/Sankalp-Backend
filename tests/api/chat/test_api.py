@@ -227,11 +227,12 @@ def test_chat_returns_grounded_research_sources(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
     monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
 
-    async def no_external_research(*_args, **_kwargs):
-        # This test verifies source serialization, not live research networking.
+    # This test verifies source serialization, not live research networking. The research
+    # router that used to be patched here is gone: the model decides whether to search.
+    async def no_tool_loop(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr("app.api.chat.chat.web_research_answer", no_external_research)
+    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", no_tool_loop)
 
     response = client.post(
         "/api/chat",

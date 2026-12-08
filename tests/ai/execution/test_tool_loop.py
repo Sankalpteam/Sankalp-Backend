@@ -181,12 +181,12 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
     )
 
     out = await tool_loop.run_tool_loop("u1", "c1", "list my repositories", history=[])
-    # The fake provider returned text but never executed the requested tool.
-    # Production must refuse to present that text as verified completion.
-    assert "couldn't verify" in out.lower()
-    assert captured["mode"] == "ANY"
-    assert captured["return_none"] is True
-    assert captured["reuse_text"] is False
+    # The model decides whether a tool is needed. This used to be a regex over the message:
+    # it set tool_mode to "ANY" and forced a call, and if the model then answered without one
+    # the user was shown "I couldn't verify..." instead of the answer.
+    assert out == "done"
+    assert captured["mode"] == "AUTO"
+    assert captured["reuse_text"] is True
     # The loop offers the whole catalogue now. It used to narrow to the family the message's
     # English words matched, which meant a Kannada or Hindi message matched nothing and the
     # model saw no tools at all.

@@ -32,7 +32,7 @@ from app.capabilities.media.document_extract import (
     extract_document,
 )
 from app.capabilities.media.vision import ALLOWED_IMAGE_MIMES, MAX_IMAGE_BYTES
-from app.web_research.fast_path import answer_instead_of_promise, web_research_answer
+from app.web_research.fast_path import answer_instead_of_promise
 from app.web_research.grounding import split_grounded_sources
 from app.api.security.dependencies import current_user_id
 from app.ai.gateway.gemini_service import ModelBusyError
@@ -54,7 +54,6 @@ from datetime import datetime, timedelta, timezone
 
 _IST = timezone(timedelta(hours=5, minutes=30))
 from app.plugins.email.email_tools import (
-    email_read_fast_path,
     handle_email_chat,
     handle_email_chat_with_tools,
 )
@@ -523,44 +522,19 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                 if tool_reply is not None:
                     _claim_executor(_turn, "thread_history")
 
-            # A read-only mailbox question is answered deterministically on every backend.
-            # "unread emails" can only mean one thing, so the model was spending tokens to
-            # choose a tool the words already named. A write is left alone: it is held for
-            # confirmation and that path knows how to hold it.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await email_read_fast_path(
-                    user_id, conversation_id, body.message
-                )
-                if tool_reply is not None:
-                    _claim_executor(_turn, "email_read_fast_path")
-
-            # A GitHub request is answered by the deterministic router on EVERY backend,
-            # not only the local one. This is the fix for invented branch lists: the model
-            # path leaves the choice of calling a tool to the model, and a model that
-            # answers from memory produces names that never came from the API - instantly,
-            # with no network latency to give it away.
+            # The three routers that used to sit here - email read, the GitHub router and web
+            # research - each decided from the message's words that a tool was needed and ran it
+            # before the model saw anything. They are gone.
             #
-            # The router returns None when the message is not a GitHub request, so this
-            # costs a regex pass on everything else.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await handle_github_chat_with_tools(
-                    user_id,
-                    body.message,
-                    history=history,
-                    approval_tokens=tuple(body.approval_tokens or ()),
-                    conversation_id=conversation_id,
-                )
-                if tool_reply is not None:
-                    _claim_executor(_turn, "github_router")
-
-            # A web-research request is answered in THIS turn. The search runs here,
-            # before the model speaks, so there is nothing left for it to promise: the
-            # app used to reply "one moment, I will fetch it" and then not fetch it, and
-            # the user had to send "kodu" for the answer the first message should carry.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await web_research_answer(body.message, history=history, user_id=user_id)
-                if tool_reply is not None:
-                    _claim_executor(_turn, "web_research")
+            # They were added for real reasons: the model invented branch names from memory, and
+            # it promised "one moment, I will fetch it" without fetching. But both had the same
+            # cause - the model was given a handful of tools and four messages of history, so it
+            # guessed, and a regex was put in front of it to stop the guessing. It now gets the
+            # whole catalogue and enough rounds, and choosing the tool is its job.
+            #
+            # What stays: the pending-action checks above. A GitHub write and an email
+            # confirmation are state, not intent - a bare "ok create maadu" names no repository,
+            # and no model can route it.
 
             # The single tool loop handles registered plugins and future tools.
             if gemini_enabled:
@@ -593,13 +567,12 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                         if tool_reply is not None:
                             _claim_executor(_turn, "tool_loop")
                     except Exception:
+                        # The loop failed before it executed anything, so nothing was performed
+                        # and there is nothing to verify. This used to read the message with a
+                        # regex and answer 503 if the words looked like an action; the user now
+                        # gets a plain answer, and any action that really did run has already
+                        # been recorded by the executor.
                         logger.exception("Sankalp unified tool loop failed")
-                        from app.ai.execution.tool_intent import requires_tool_result
-                        if requires_tool_result(body.message):
-                            raise HTTPException(
-                                status_code=503,
-                                detail="The requested tool operation could not be verified. No unconfirmed action was reported as complete.",
-                            )
                         tool_reply = None
         # A blank reply is not an answer. Every executor returns None when it has nothing to
         # say, but a formatter that produced "" slipped through as a real reply and the user

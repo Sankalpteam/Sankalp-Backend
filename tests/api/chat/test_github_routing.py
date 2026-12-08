@@ -42,21 +42,22 @@ def _env(monkeypatch):
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
 
 
-def test_a_github_request_is_routed_before_the_model(monkeypatch) -> None:
-    """The router answers; the model is never asked about repository state."""
+def test_a_github_request_reaches_the_model_with_the_github_tools(monkeypatch) -> None:
+    """The model answers, and it is handed the tools it needs to look.
+
+    A router used to answer this before the model was asked, because the model invented branch
+    names from memory. It invented them because it was given three tools and could not see the
+    GitHub ones; it gets all forty-two now, so calling the tool is its job.
+    """
 
     seen = {}
 
-    async def fake_router(user_id, message, **kwargs):
+    async def fake_loop(user_id, conversation_id, message, **kwargs):
         seen["message"] = message
-        return "indoone has 4 branches: main, develop, terminal, web"
+        return "main, develop, terminal"
 
-    async def model_must_not_run(*_args, **_kwargs):
-        raise AssertionError("the model must not be asked for repository state")
-
-    monkeypatch.setattr("app.api.chat.chat.handle_github_chat_with_tools", fake_router)
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", model_must_not_run)
+    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat",
@@ -65,8 +66,12 @@ def test_a_github_request_is_routed_before_the_model(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json()["reply"].startswith("indoone has 4 branches")
     assert seen["message"] == "branch list kodu"
+
+    from app.ai.execution.tool_loop import model_tool_declarations
+
+    names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
+    assert any(n.startswith("github_") for n in names), "the model must be able to look"
 
 
 def test_an_ordinary_message_still_reaches_the_model(monkeypatch) -> None:
