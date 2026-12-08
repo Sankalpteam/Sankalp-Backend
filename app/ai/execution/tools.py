@@ -103,7 +103,17 @@ def _calculate(expression: str) -> str:
                 return _bounded_number(allowed[type(node.op)](walk(node.left), walk(node.right)))
         raise ValueError("Only numeric arithmetic is allowed")
 
-    return str(walk(tree.body))
+    result = walk(tree.body)
+
+    # 0.1 + 0.2 came back as 0.30000000000000004, because that is what a float is. It is
+    # correct and it reads as broken. Twelve significant digits is past the point where the
+    # arithmetic is meaningful and well short of the noise.
+    if isinstance(result, float):
+        if result.is_integer():
+            return str(int(result))
+        return f"{result:.12g}"
+
+    return str(result)
 
 
 def _text_stats(text: str) -> str:
@@ -466,7 +476,16 @@ async def _task_schedule_build(payload: str) -> str:
     )
     return json.dumps(
         {
-            "enabled": decision.enabled,
+            # "enabled: true" read as "it is scheduled". Nothing in this service runs a timer,
+            # so the answer says what actually happened: the expression was checked and is
+            # ready, and no timer was started.
+            "checked": decision.enabled,
+            "scheduled": False,
+            "note": (
+                "The schedule was validated. No timer was started: this deployment does not run "
+                "scheduled tasks yet, so tell the user the expression is ready to use and that "
+                "nothing will run on its own."
+            ),
             "schedule": decision.schedule,
             "timezone": decision.timezone,
             "misfire_policy": decision.misfire_policy,

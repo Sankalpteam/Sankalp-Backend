@@ -433,3 +433,29 @@ def test_a_tool_failure_is_said_in_words_a_person_can_act_on():
     assert "Plugins" in human_tool_failure("No email account is connected to this Sankalp account")
     # A reason nobody has translated still reaches the caller, without the internal prefix.
     assert human_tool_failure("Tool error: something odd") == "something odd"
+
+
+def test_the_calculator_reports_a_number_a_person_recognises():
+    """0.1 + 0.2 came back as 0.30000000000000004. It is correct and it reads as broken."""
+    from app.ai.execution.tools import _calculate
+
+    assert _calculate("0.1+0.2") == "0.3"
+    assert _calculate("0.1*3") == "0.3"
+    assert _calculate("100/4") == "25"
+    assert _calculate("2+2*10") == "22"
+
+
+def test_a_schedule_that_means_nothing_is_refused():
+    """validate_schedule accepted anything under 512 characters.
+
+    "asdfgh" came back as a valid schedule with enabled: true, so the assistant told the user it
+    had been arranged and nothing could ever run.
+    """
+    from app.capabilities.platform.task_scheduler import validate_schedule
+
+    for good in ("tomorrow 9am", "every Monday 8am", "every 30 minutes", "0 9 * * *", "9:30"):
+        assert validate_schedule(good) == good
+
+    for bad in ("asdfgh", "nonsense text", "later"):
+        with pytest.raises(ValueError):
+            validate_schedule(bad)

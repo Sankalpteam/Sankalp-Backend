@@ -57,7 +57,8 @@ def test_agent_routes_explicit_tools_in_message_order() -> None:
 def test_agent_is_bounded_and_returns_tool_results() -> None:
     execution = execute_agent("calculate 7 * 8, 10 + 5, 100 / 4, 9 % 2, 1 + 1")
     assert len(execution.steps) == MAX_AGENT_STEPS
-    assert [result.output for result in execution.results] == ["56", "15", "25.0", "1"]
+    # 100 / 4 is 25.0 in Python and 25 to a person. The calculator reports the second.
+    assert [result.output for result in execution.results] == ["56", "15", "25", "1"]
     assert all(result.safe for result in execution.results)
     assert execution.retry_counts == (0, 0, 0, 0)
 
