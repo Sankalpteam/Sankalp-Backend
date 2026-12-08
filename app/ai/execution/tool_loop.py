@@ -154,18 +154,21 @@ _FIND_TOOLS_LIMIT = 5
 # the other half of admission control: the quota bounds how many messages a user sends,
 # this bounds what one message can cost. Four is enough for "list repositories, then
 # list its branches, then answer" with one retry, and the providers clamp it to 1..6.
-_DEFAULT_MAX_TOOL_ROUNDS = 4
+_DEFAULT_MAX_TOOL_ROUNDS = 8
 
 
 def _max_tool_rounds() -> int:
     """The configured round cap, clamped to the range the providers accept."""
 
+    # Six was a spend decision. A real question - read the inbox, find the one from the bank,
+    # open the attachment, then answer - is four rounds before the answer, and the model was
+    # being cut off mid-task. The ceiling is a runaway guard now, not a budget.
     raw = os.getenv("INDOONE_MAX_TOOL_ROUNDS", "").strip()
     try:
         value = int(raw) if raw else _DEFAULT_MAX_TOOL_ROUNDS
     except ValueError:
         value = _DEFAULT_MAX_TOOL_ROUNDS
-    return max(1, min(value, 6))
+    return max(1, min(value, 12))
 
 
 # The read tools a user reaches for first, per connector. These are offered on the
@@ -629,12 +632,18 @@ async def run_tool_loop(
         Called once per round by the provider, so a tool discovered in round one is
         callable in round two without re-sending the catalogue.
         """
-        return model_tool_declarations(
-            user_id,
-            discovered=tuple(discovered),
-            wants_web=wants_web_research(message),
-            families=families,
-        )
+        # The whole catalogue, every round.
+        #
+        # This used to be a keyword filter: the message's English words chose which twelve of
+        # forty-two tools the model saw, to save about 4,400 tokens a round. It saved the tokens
+        # and cost the answer - "ನನ್ನ ಮೇಲ್ ಚೆಕ್ಕ್ ಮಾಡು" matches none of the English keywords, so
+        # a Kannada speaker asking about their email got no email tool at all and was answered
+        # from memory. The product's promise is twenty-two Indian languages; a filter that only
+        # reads English breaks it for the people it was built for.
+        #
+        # The catalogue is sent in full now. It costs more per round and it is the difference
+        # between a tool the model can use and one it never sees.
+        return model_tool_declarations(user_id, full=True)
 
     # Every tool result, in order, kept so the fallback can answer from what was actually
     # found instead of guessing. Before this, a Gemini failure mid-loop meant the tool had

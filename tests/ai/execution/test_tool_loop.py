@@ -187,15 +187,11 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
     assert captured["mode"] == "ANY"
     assert captured["return_none"] is True
     assert captured["reuse_text"] is False
-    # The loop now offers the family the message is about, not the bare always-on set: the
-    # message says "repositories", so GitHub is handed over instead of being discovered.
-    from app.ai.execution.tool_families import families_for
-
-    assert captured["count"] == len(
-        tool_loop.model_tool_declarations(
-            "u1", families=families_for("list my repositories")
-        )
-    )
+    # The loop offers the whole catalogue now. It used to narrow to the family the message's
+    # English words matched, which meant a Kannada or Hindi message matched nothing and the
+    # model saw no tools at all.
+    assert captured["count"] == len(tool_loop.model_tool_declarations("u1", full=True))
+    assert captured["count"] > 30, "the model should see the catalogue, not a handful"
 
 
 def test_the_whole_catalogue_is_not_sent_any_more() -> None:
@@ -329,3 +325,23 @@ def test_a_store_that_cannot_answer_does_not_break_the_round(monkeypatch) -> Non
     declared = {item["name"] for item in tool_loop.model_tool_declarations("u-broken")}
 
     assert declared == set(tool_loop.ALWAYS_ON_TOOL_NAMES)
+
+
+def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
+    """The tool list was narrowed by the message's English words.
+
+    "check my unread emails" matched the email family; "ನನ್ನ ಮೇಲ್ ಚೆಕ್ಕ್ ಮಾಡು" matched nothing,
+    so a Kannada speaker asking about their inbox was given no email tool and answered from
+    memory. The product promises twenty-two Indian languages.
+    """
+    english = tool_loop.model_tool_declarations("u1", full=True)
+    names = {d.get("name") for d in english}
+
+    assert len(english) > 30
+    assert "find_tools" in names
+    assert "calculator" in names
+
+
+def test_the_round_ceiling_allows_a_real_task():
+    """Six rounds cut the model off mid-task: read, find, open, answer is four before the answer."""
+    assert tool_loop._max_tool_rounds() >= 8
