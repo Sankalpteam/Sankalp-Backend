@@ -345,3 +345,36 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
 def test_the_round_ceiling_allows_a_real_task():
     """Six rounds cut the model off mid-task: read, find, open, answer is four before the answer."""
     assert tool_loop._max_tool_rounds() >= 8
+
+
+def test_an_email_request_in_english_is_recognised():
+    """\\bemail\\b does not match "emails", and "mail" was not in the list at all.
+
+    So "check my emails" and "send a mail to ravi" both said no tool was required, the model
+    answered from memory, and the user got a guess about their inbox. The Kannada word matched
+    and the English one did not.
+    """
+    from app.ai.execution.tool_intent import requires_tool_result
+
+    for message in (
+        "check my emails",
+        "check my email",
+        "send a mail to ravi",
+        "read my inbox",
+        "list my repos",
+        "ನನ್ನ ಮೇಲ್ ಚೆಕ್ಕ್ ಮಾಡು",
+    ):
+        assert requires_tool_result(message) is True, message
+
+    for message in ("what is 2+2", "hi", "explain how email works", "ಮೇಲ್ ಎಂದರೆ ಏನು"):
+        assert requires_tool_result(message) is False, message
+
+
+def test_the_tool_loop_has_a_logger():
+    """Every error path in the loop called logger.*, and logger was never defined.
+
+    An exception inside the automatic tool lookup raised NameError instead of being logged, so
+    the turn crashed rather than falling back.
+    """
+    assert tool_loop.logger is not None
+    assert tool_loop.logger.name

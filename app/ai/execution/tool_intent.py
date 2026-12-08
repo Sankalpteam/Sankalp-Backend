@@ -16,9 +16,13 @@ _ACTION = re.compile(
     r"చూపించు|వెతుకు|పంపు|చదువు|తొలగించు",
     re.IGNORECASE,
 )
+# Plurals and the bare word "mail" matter: \bemail\b does not match "emails", and "mail" was
+# not in the list at all - so "check my emails" and "send a mail to ravi" both said no tool was
+# required, the model answered from memory, and the user got a guess about their inbox. The
+# Kannada word ಮೇಲ್ matched and the English one did not.
 _CONNECTOR = re.compile(
-    r"\b(?:github|repo|repository|repositories|branches|commit|pull request|"
-    r"gmail|email|mailbox|inbox|zoho|instagram|calendar|web search)\b"
+    r"\b(?:github|repo|repos|repository|repositories|branch|branches|commit|commits|"
+    r"pull requests?|gmail|e?mails?|mailbox|inbox|zoho|instagram|calendar|web search)\b"
     r"|ಗಿಟ್.?ಹಬ್|ರೆಪೊ|ರೆಪೋ|ಬ್ರಾಂಚ್|ಇಮೇಲ್|ಮೇಲ್|ವೆಬ್.?ಸರ್ಚ್|"
     r"గిట్.?హబ్|రెపో|మెయిల్",
     re.IGNORECASE,

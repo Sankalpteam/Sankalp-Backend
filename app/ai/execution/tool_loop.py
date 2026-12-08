@@ -14,10 +14,13 @@ a server-issued approval token for that exact tool (see ``app.ai.execution.appro
 from __future__ import annotations
 
 import json
+import logging
 import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
+
+logger = logging.getLogger("sankalp.tools")
 from app.ai.gateway.provider_policy import is_primary_backend_enabled
 from app.ai.gateway.ai_rules import (
     APPROVAL_REQUIRED,
