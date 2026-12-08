@@ -21,7 +21,10 @@ class SandboxRequest:
 def build_sandbox_request(language: str, code: str) -> dict[str, object]:
     language = language.strip().lower()
     if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(f"unsupported language: {language}")
+        raise ValueError(
+            f"I can run Python, JavaScript, TypeScript, Java, Kotlin, Go, Rust, C, C++ and SQL. "
+            f"Tell me which one, or send the code with its language. (got: {language or 'nothing'})"
+        )
     if len(code) > MAX_CODE_LENGTH:
         raise ValueError(f"code exceeds {MAX_CODE_LENGTH} characters")
     if not code.strip():

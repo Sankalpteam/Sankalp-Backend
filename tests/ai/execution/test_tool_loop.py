@@ -418,3 +418,18 @@ async def test_the_tool_catalogue_is_cached_server_side(monkeypatch) -> None:
     assert await gs._cached_tools_name(refusing, "k", "m", declarations) is None
     assert await gs._cached_tools_name(refusing, "k", "m", declarations) is None
     assert refusing.calls == 1, "a refused cache must back off, not retry every round"
+
+
+def test_a_tool_failure_is_said_in_words_a_person_can_act_on():
+    """The executor's reasons are written for a log, and some reached the user verbatim.
+
+    "connector is not connected for this user" was shown to a person who has no idea what a
+    connector is. One place translates them.
+    """
+    from app.ai.execution.tool_loop import human_tool_failure
+
+    assert "Plugins" in human_tool_failure("connector is not connected for this user")
+    assert "Plugins" in human_tool_failure("GitHub is not connected for this account")
+    assert "Plugins" in human_tool_failure("No email account is connected to this Sankalp account")
+    # A reason nobody has translated still reaches the caller, without the internal prefix.
+    assert human_tool_failure("Tool error: something odd") == "something odd"

@@ -81,7 +81,10 @@ def _delimiter_issues(code: str) -> list[CodeIssue]:
 def analyze_code(language: str, code: str) -> dict[str, object]:
     language = language.strip().lower()
     if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(f"unsupported language: {language}")
+        raise ValueError(
+            f"I can run Python, JavaScript, TypeScript, Java, Kotlin, Go, Rust, C, C++ and SQL. "
+            f"Tell me which one, or send the code with its language. (got: {language or 'nothing'})"
+        )
     if len(code) > MAX_CODE_LENGTH:
         raise ValueError(f"code exceeds {MAX_CODE_LENGTH} characters")
     normalized = code.replace("\r\n", "\n").replace("\r", "\n")
@@ -99,7 +102,10 @@ def explain_code(language: str, code: str) -> dict[str, object]:
     """Return a deterministic structural explanation without executing user code."""
     language = language.strip().lower()
     if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(f"unsupported language: {language}")
+        raise ValueError(
+            f"I can run Python, JavaScript, TypeScript, Java, Kotlin, Go, Rust, C, C++ and SQL. "
+            f"Tell me which one, or send the code with its language. (got: {language or 'nothing'})"
+        )
     if len(code) > MAX_CODE_LENGTH:
         raise ValueError(f"code exceeds {MAX_CODE_LENGTH} characters")
     normalized = code.replace("\r\n", "\n").replace("\r", "\n")
@@ -170,7 +176,10 @@ def transform_code(language: str, code: str, operation: str = "normalize") -> di
     language = language.strip().lower()
     operation = operation.strip().lower()
     if language not in SUPPORTED_LANGUAGES:
-        raise ValueError(f"unsupported language: {language}")
+        raise ValueError(
+            f"I can run Python, JavaScript, TypeScript, Java, Kotlin, Go, Rust, C, C++ and SQL. "
+            f"Tell me which one, or send the code with its language. (got: {language or 'nothing'})"
+        )
     if operation not in SUPPORTED_TRANSFORMS:
         raise ValueError(f"unsupported transform: {operation}")
     if len(code) > MAX_CODE_LENGTH:

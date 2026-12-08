@@ -17,7 +17,7 @@ def test_sandbox_request_is_disabled_by_default() -> None:
 
 
 def test_sandbox_rejects_invalid_language_and_empty_code() -> None:
-    with pytest.raises(ValueError, match="unsupported language"):
+    with pytest.raises(ValueError, match="I can run Python"):
         build_sandbox_request("brainfuck", "++")
     with pytest.raises(ValueError, match="must not be empty"):
         build_sandbox_request("python", "   ")

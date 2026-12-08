@@ -81,7 +81,7 @@ def test_code_analysis_tool_is_json_and_safe() -> None:
 
 
 def test_code_analysis_rejects_unsupported_language() -> None:
-    with pytest.raises(ValueError, match="unsupported language"):
+    with pytest.raises(ValueError, match="I can run Python"):
         analyze_code("brainfuck", "++")
 
 

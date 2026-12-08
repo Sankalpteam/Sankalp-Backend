@@ -114,7 +114,16 @@ def _text_stats(text: str) -> str:
 
 
 def _json_summary(payload: str) -> str:
-    data = json.loads(payload)
+    if not str(payload or "").strip():
+        raise ValueError("Send the JSON to summarise - the object or array itself.")
+    try:
+        data = json.loads(payload)
+    except (TypeError, ValueError) as exc:
+        # The parser's own words ("Expecting value: line 1 column 1") say nothing to a person
+        # about what to send instead.
+        raise ValueError(
+            "That is not valid JSON. Send the object or array itself, starting with { or [."
+        ) from exc
     if isinstance(data, dict):
         return json.dumps({"type": "object", "keys": len(data), "key_names": sorted(str(key) for key in data)[:50]}, ensure_ascii=False, sort_keys=True)
     if isinstance(data, list):
@@ -436,7 +445,7 @@ async def _data_analysis(payload: str) -> str:
         raise ValueError("data_analysis payload must be an object")
     content = str(data.get("content", ""))
     if not content.strip():
-        raise ValueError("content is required")
+        raise ValueError("Send the data to analyse - the CSV or JSON itself, or attach the file.")
     filename = str(data.get("filename", "data.csv")).strip() or "data.csv"
     result = analyze_payload(filename, content.encode("utf-8"))
     return json.dumps(result, ensure_ascii=False, sort_keys=True)
@@ -448,7 +457,7 @@ async def _task_schedule_build(payload: str) -> str:
         raise ValueError("task_schedule_build payload must be an object")
     schedule = str(data.get("schedule", "")).strip()
     if not schedule:
-        raise ValueError("schedule is required")
+        raise ValueError("When should it run? Give a time or a repeat, for example 'tomorrow 9am' or 'every Monday 8am'.")
     decision = build_task_schedule(
         schedule,
         timezone=str(data.get("timezone", "UTC")) or "UTC",

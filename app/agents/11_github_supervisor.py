@@ -353,6 +353,15 @@ def sanitize_payload(raw_content: str, *, limit: int = MAX_DIFF_CHARS) -> str:
 def _error(code: str, language: str, detail: str = "") -> SupervisorExecutionResult:
     table = _MESSAGES.get(code, _MESSAGES["INVALID_ARGUMENT"])
     code_language = (language or "en").strip().casefold()[:2]
+    message = table.get(code_language, table["en"])
+
+    # ``detail`` says which argument was missing or malformed. It was accepted and thrown away,
+    # so every invalid call produced the same sentence - "That request was not valid." - and the
+    # model had no way to know what to fix or what to ask the user for.
+    if detail and detail.strip():
+        # The detail is a full sentence naming what to supply, so it leads. Appending it to
+        # "That request was not valid." made the useful half the second half.
+        message = detail.strip()
 
     return SupervisorExecutionResult(
         success=False,
@@ -360,7 +369,7 @@ def _error(code: str, language: str, detail: str = "") -> SupervisorExecutionRes
         sanitized_output="",
         action_chips=[],
         error_code=code,
-        error_message=table.get(code_language, table["en"]),
+        error_message=message,
     )
 
 
@@ -378,6 +387,23 @@ def _status_of(exc: Exception) -> int:
             return status
 
     return 0
+
+
+def _human_problem(problem: str) -> str:
+    """Turn the validator's reason into something a person can act on."""
+    if problem.startswith("missing argument"):
+        argument = problem.split("'")[1] if "'" in problem else "argument"
+        names = {
+            "repo": "Which repository? Give it as owner/name, for example Sankalpteam/Sankalp.",
+            "ref": "Which commit or branch?",
+            "sha": "Which commit?",
+            "path": "Which file?",
+            "branch": "Which branch?",
+            "base": "Which branch should it merge into?",
+            "head": "Which branch should be merged?",
+        }
+        return names.get(argument, f"Missing: {argument}.")
+    return problem
 
 
 def _error_for_status(status: int, language: str) -> SupervisorExecutionResult:
@@ -417,7 +443,7 @@ async def validate_and_execute(
     arguments, problem = validate_arguments(call)
 
     if problem is not None:
-        result = _error("INVALID_ARGUMENT", language, problem)
+        result = _error("INVALID_ARGUMENT", language, _human_problem(problem))
         result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
         return result
 

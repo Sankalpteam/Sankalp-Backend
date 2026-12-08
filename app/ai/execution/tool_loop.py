@@ -320,6 +320,50 @@ def _find_tools_result(query: str, user_id: str = "") -> dict[str, Any]:
     return find_tools_payload(query, limit=_FIND_TOOLS_LIMIT)
 
 
+# The executor's reasons are written for whoever reads a log. Some of them reached the model
+# verbatim - "connector is not connected for this user" - and the model repeated them to a person
+# who had no idea what a connector is or where to connect one. One place turns the internal
+# wording into something actionable, so every tool benefits.
+_TOOL_FAILURE_MESSAGES: tuple[tuple[str, str], ...] = (
+    (
+        "connector is not connected",
+        "This account has not connected that service yet. Open Plugins, connect it, then ask again.",
+    ),
+    (
+        "github is not connected",
+        "GitHub is not connected to this Sankalp account yet. Open Plugins, connect GitHub, then ask again.",
+    ),
+    (
+        "no email account is connected",
+        "No email account is connected to this Sankalp account yet. Open Plugins, connect Gmail or Zoho Mail, then ask again.",
+    ),
+    (
+        "scope does not allow",
+        "The saved authorization does not cover that. Open Plugins and reauthorize with the wider scope.",
+    ),
+    (
+        "authorization has expired",
+        "The saved authorization has expired. Open Plugins and reauthorize.",
+    ),
+    (
+        "authenticated user is required",
+        "Please sign in to Sankalp again, then retry.",
+    ),
+)
+
+
+def human_tool_failure(output: str) -> str:
+    """The executor's reason, said in a way a person can act on."""
+    text = str(output or "")
+    folded = text.casefold()
+    for needle, message in _TOOL_FAILURE_MESSAGES:
+        if needle in folded:
+            return message
+    if folded.startswith("tool error: "):
+        return text[len("Tool error: "):]
+    return text
+
+
 def _core_payload(spec: Any, arguments: dict[str, Any]) -> str:
     """Turn model arguments into the string payload a core executor expects."""
     if getattr(spec, "payload_style", "json") == "text":
@@ -506,7 +550,7 @@ async def dispatch_tool(
     payload = _core_payload(spec, payload_arguments)
     result = await run_tool_async(name, payload, user_id=user_id)
     if not result.safe:
-        return {"ok": False, "code": "TOOL_FAILED", "message": result.output}
+        return {"ok": False, "code": "TOOL_FAILED", "message": human_tool_failure(result.output)}
     try:
         data: Any = json.loads(result.output)
     except (TypeError, ValueError):
