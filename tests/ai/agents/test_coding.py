@@ -68,8 +68,15 @@ def test_code_transform_tool_is_json_and_safe() -> None:
 
 
 def test_code_transform_rejects_unknown_operation() -> None:
-    with pytest.raises(ValueError, match="unsupported transform"):
+    """The refusal names the three transformations that exist, so the caller can pick one."""
+    with pytest.raises(ValueError, match="normalize"):
         transform_code("python", "x = 1", "execute")
+
+
+def test_an_empty_transform_operation_means_the_default() -> None:
+    """It used to raise "unsupported transform: " - a sentence ending in a colon."""
+    result = transform_code("python", "x = 1", "")
+    assert result["operation"] == "normalize"
 
 
 def test_code_analysis_tool_is_json_and_safe() -> None:

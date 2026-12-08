@@ -218,14 +218,19 @@ def suggest_fixes(language: str, code: str) -> dict[str, object]:
 def transform_code(language: str, code: str, operation: str = "normalize") -> dict[str, object]:
     """Apply deterministic text-only code transformations; never executes user code."""
     language = language.strip().lower()
-    operation = operation.strip().lower()
+    # An empty operation means "the default", the same as leaving it out. It used to fail with
+    # "unsupported transform: " - a sentence that ends in a colon and says nothing.
+    operation = operation.strip().lower() or "normalize"
     if language not in SUPPORTED_LANGUAGES:
         raise ValueError(
             f"I can run Python, JavaScript, TypeScript, Java, Kotlin, Go, Rust, C, C++ and SQL. "
             f"Tell me which one, or send the code with its language. (got: {language or 'nothing'})"
         )
     if operation not in SUPPORTED_TRANSFORMS:
-        raise ValueError(f"unsupported transform: {operation}")
+        raise ValueError(
+            f"These are the transformations: {', '.join(sorted(SUPPORTED_TRANSFORMS))}. "
+            f"(got: {operation or 'nothing'})"
+        )
     if len(code) > MAX_CODE_LENGTH:
         raise ValueError(f"code exceeds {MAX_CODE_LENGTH} characters")
 
