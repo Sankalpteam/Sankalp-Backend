@@ -10,9 +10,11 @@ from app.ai.execution.history_window import history_window
 
 import asyncio
 import base64
+import hashlib
 import json
 import logging
 import os
+import time
 from typing import Any
 from collections.abc import Awaitable, Callable
 from urllib.parse import quote
@@ -91,6 +93,98 @@ def _get_tool_config() -> tuple[str, str]:
     set_model(model)
     tool_model = os.getenv("GEMINI_TOOL_MODEL", "").strip()
     return api_key, (tool_model or model)
+
+
+# --- context cache -----------------------------------------------------------
+#
+# The tool catalogue is about five thousand tokens and it is the same on every round of every
+# message. Sending it inline pays the full input rate for it each time. Gemini can hold it
+# server-side instead and bill the cached rate, which is a quarter of the input rate.
+#
+# The cache is keyed on the declarations only - not on the system instruction, not on the user -
+# so one entry serves every conversation that offers the same tools. Anything that goes wrong
+# here falls back to sending the tools inline: a cache is an optimisation, never a requirement.
+
+_CACHE_ENABLED = os.getenv("GEMINI_CONTEXT_CACHE", "1").strip() not in {"0", "false", "no"}
+_CACHE_TTL_SECONDS = int(os.getenv("GEMINI_CACHE_TTL_SECONDS", "3600") or 3600)
+_CACHE_MAX_ENTRIES = 8
+
+# key -> (cachedContent name, expires at)
+_cache_registry: dict[str, tuple[str, float]] = {}
+_cache_lock = asyncio.Lock()
+_cache_warned = False
+# When the API refuses a cache, stop asking for a while. Retrying on every round would add a
+# round trip to every message to learn the same answer.
+_cache_retry_after = 0.0
+_CACHE_RETRY_SECONDS = 600
+
+
+def _cache_key(model: str, declarations: list[dict[str, Any]]) -> str:
+    payload = json.dumps({"model": model, "tools": declarations}, sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+async def _cached_tools_name(
+    client: httpx.AsyncClient,
+    api_key: str,
+    model: str,
+    declarations: list[dict[str, Any]],
+) -> str | None:
+    """The server-side cache holding these declarations, creating it once if needed."""
+
+    global _cache_warned, _cache_retry_after
+
+    if not _CACHE_ENABLED or not declarations:
+        return None
+    if time.monotonic() < _cache_retry_after:
+        return None
+
+    key = _cache_key(model, declarations)
+    now = time.monotonic()
+
+    async with _cache_lock:
+        entry = _cache_registry.get(key)
+        if entry and entry[1] > now:
+            return entry[0]
+
+    try:
+        response = await client.post(
+            f"{_API_BASE_URL}/cachedContents",
+            headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "model": f"models/{model}",
+                "tools": [{"functionDeclarations": declarations}],
+                "ttl": f"{_CACHE_TTL_SECONDS}s",
+            },
+        )
+        if response.status_code >= 400:
+            _cache_retry_after = time.monotonic() + _CACHE_RETRY_SECONDS
+            if not _cache_warned:
+                _cache_warned = True
+                logger.warning(
+                    "context cache unavailable (%s); sending tools inline", response.status_code
+                )
+            return None
+        name = str((response.json() or {}).get("name") or "")
+    except Exception:
+        _cache_retry_after = time.monotonic() + _CACHE_RETRY_SECONDS
+        if not _cache_warned:
+            _cache_warned = True
+            logger.warning("context cache request failed; sending tools inline", exc_info=True)
+        return None
+
+    if not name:
+        return None
+
+    async with _cache_lock:
+        # A cache holds server-side storage; keep the registry small.
+        if len(_cache_registry) >= _CACHE_MAX_ENTRIES:
+            _cache_registry.clear()
+        # Expire a minute early so a request never lands on a cache that is about to vanish.
+        _cache_registry[key] = (name, now + max(60, _CACHE_TTL_SECONDS - 60))
+
+    logger.info("context cache created for %d tool declarations", len(declarations))
+    return name
 
 
 async def run_with_provider_fallback(primary, fallback):
@@ -570,7 +664,14 @@ async def generate_gemini_function_call_reply(
             if round_index < max_rounds:
                 offered = declarations()
                 tool_names = {str(item["name"]) for item in offered}
-                payload["tools"] = [{"functionDeclarations": offered}]
+                # The catalogue is the same every round, so it lives in a server-side cache and
+                # the request refers to it. Inline is the fallback, not the plan: if the cache
+                # could not be created the tools go in the payload as they always did.
+                cached = await _cached_tools_name(client, api_key, model, offered)
+                if cached:
+                    payload["cachedContent"] = cached
+                else:
+                    payload["tools"] = [{"functionDeclarations": offered}]
                 if round_index == 0:
                     # "ANY" forces a tool call on the first turn (used when the
                     # request must be grounded in live data). "AUTO" lets the

@@ -378,3 +378,43 @@ def test_the_tool_loop_has_a_logger():
     """
     assert tool_loop.logger is not None
     assert tool_loop.logger.name
+
+
+@pytest.mark.asyncio
+async def test_the_tool_catalogue_is_cached_server_side(monkeypatch) -> None:
+    """Five thousand tokens of tools, identical every round, should not be paid for every round.
+
+    The cache is keyed on the declarations, so one entry serves every conversation offering the
+    same tools. When the API refuses, the tools go inline and the refusal is remembered for ten
+    minutes instead of being retried on every round.
+    """
+    import httpx
+    from app.ai.gateway import gemini_service as gs
+
+    declarations = [{"name": "calculator", "description": "x", "parameters": {"type": "OBJECT"}}]
+
+    class Fake:
+        def __init__(self, status):
+            self.status, self.calls = status, 0
+
+        async def post(self, url, headers=None, json=None):
+            self.calls += 1
+            return httpx.Response(self.status, json={"name": f"cachedContents/c{self.calls}"})
+
+    gs._cache_registry.clear()
+    gs._cache_warned = False
+    gs._cache_retry_after = 0
+    gs._CACHE_ENABLED = True
+
+    client = Fake(200)
+    first = await gs._cached_tools_name(client, "k", "m", declarations)
+    second = await gs._cached_tools_name(client, "k", "m", declarations)
+    assert first and first == second
+    assert client.calls == 1, "the second call must reuse the cache, not create another"
+
+    gs._cache_registry.clear()
+    gs._cache_retry_after = 0
+    refusing = Fake(400)
+    assert await gs._cached_tools_name(refusing, "k", "m", declarations) is None
+    assert await gs._cached_tools_name(refusing, "k", "m", declarations) is None
+    assert refusing.calls == 1, "a refused cache must back off, not retry every round"
