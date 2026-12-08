@@ -34,10 +34,11 @@ THREAD = [
 ]
 
 
-def test_the_model_window_is_four_messages() -> None:
-    assert DEFAULT_HISTORY_LIMIT == 4
-    assert len(history_window(THREAD)) == 4
-    assert history_window(THREAD) == THREAD[-4:]
+def test_the_model_window_is_twenty_messages() -> None:
+    """Four was a token decision: two exchanges, which is not enough to know what "that" means,
+    or to see the list the user is referring to by "2"."""
+    assert DEFAULT_HISTORY_LIMIT == 20
+    assert history_window(THREAD) == THREAD[-20:]
 
 
 def test_a_short_thread_is_passed_through() -> None:

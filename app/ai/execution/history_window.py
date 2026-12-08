@@ -1,22 +1,21 @@
-"""How much of the conversation the model is shown, and how to ask for more.
+"""How much of the conversation the model is shown.
 
-Every regular turn used to carry the last twelve messages. Most of that was noise: the
-question is usually about what was said a moment ago, and the rest is paid for on every
-single request.
+Twenty messages, ten exchanges. It was four.
 
-The model now sees four messages - two exchanges. The full thread is still stored, and a
-question about earlier in the conversation is answered from a digest, on demand, without a
-model call.
+Four was a token decision, and it cost more than it saved: with two exchanges of context the
+model could not tell what "that" referred to, could not see the list the user meant by "2", and
+could not choose a tool for a request that began three messages ago. A digest was generated on
+demand to answer questions about the thread - a second path, built to work around a window that
+was too small.
 
-The window applies to the MODEL's payload only. The routers that bind ordinals and
-repository names read the wider history, because a list shown six messages ago is still
-what "2" refers to.
+The window applies to the MODEL's payload only.
 """
 
 from __future__ import annotations
 
-# Two exchanges: the message being answered, and the one before it.
-DEFAULT_HISTORY_LIMIT = 4
+# Ten exchanges. Long enough to hold a task the user is in the middle of, short enough that a
+# long thread does not re-send its whole self on every message.
+DEFAULT_HISTORY_LIMIT = 20
 
 
 def history_window(
