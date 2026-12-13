@@ -261,3 +261,16 @@ async def test_the_supervisor_still_scrubs_a_collapsed_call(monkeypatch, tmp_pat
     assert len(seen) == 3, seen
     assert seen[0] == "github_list_branches"
     assert seen[2] == "github_get_commit"
+
+
+def test_a_count_reaches_the_handler_whichever_name_the_model_used() -> None:
+    """"How many" is `limit` in the supervisor and `per_page` in the plugin.
+
+    The collapsed schema offers both, so the model picks either, and the handler it lands on reads
+    only its own. The number was silently ignored and the answer came back with the default count.
+    """
+    from_limit = github_tool.expand({"action": "list_branches", "limit": 5})[1]
+    from_per_page = github_tool.expand({"action": "list_branches", "per_page": 7})[1]
+
+    assert from_limit["per_page"] == 5
+    assert from_per_page["limit"] == 7

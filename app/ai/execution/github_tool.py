@@ -143,6 +143,15 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         )
     rest = {key: value for key, value in (arguments or {}).items() if key != "action"}
 
+    # "how many" is called `limit` by the supervisor and `per_page` by the plugin, and the
+    # collapsed schema offers both names, so the model picks either. Whichever it sent, the
+    # handler it lands on has to find its own: otherwise the number is silently ignored and the
+    # answer comes back with the default count, which looks like the tool ignoring the user.
+    if rest.get("per_page") in (None, "") and rest.get("limit") not in (None, ""):
+        rest["per_page"] = rest["limit"]
+    if rest.get("limit") in (None, "") and rest.get("per_page") not in (None, ""):
+        rest["limit"] = rest["per_page"]
+
     missing = [
         name for name in REQUIRED.get(action, ())
         if rest.get(name) in (None, "", [])
