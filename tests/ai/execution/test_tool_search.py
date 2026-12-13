@@ -21,13 +21,13 @@ def test_it_finds_the_github_tools_for_a_github_request() -> None:
 def test_it_finds_email_tools_for_an_email_request() -> None:
     names = tool_search.search_tool_names("read my unread email")
 
-    assert "read_email" in names[:2]
+    assert "email" in names[:2]
 
 
 def test_it_finds_the_writing_tools_for_a_write_request() -> None:
     names = tool_search.search_tool_names("send an email to ravi")
 
-    assert "prepare_email_to_send" in names
+    assert "email" in names
 
 
 def test_it_finds_the_local_tools() -> None:
@@ -57,7 +57,7 @@ def test_a_request_that_needs_no_tool_finds_nothing(query: str) -> None:
 def test_a_name_match_ranks_above_a_description_match() -> None:
     scored = dict(tool_search.score_tools("email"))
 
-    assert scored["read_email"] > scored.get("github", 0.0)
+    assert scored["email"] > scored.get("github", 0.0)
 
 
 def test_it_returns_at_most_the_limit() -> None:
@@ -112,7 +112,7 @@ def test_discovery_does_not_depend_on_what_is_connected() -> None:
     [
         ("ಬ್ರಾಂಚ್ ಎಷ್ಟಿದೆ", "github"),
         ("ರೆಪೊದಲ್ಲಿ ಎಷ್ಟು ಬ್ರಾಂಚ್ ಇದೆ", "github"),
-        ("ಇಮೇಲ್ ಓದು", "read_email"),
+        ("ಇಮೇಲ್ ಓದು", "email"),
         ("ಕಮಿಟ್ ತೋರಿಸು", "github"),
     ],
 )

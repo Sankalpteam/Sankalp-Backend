@@ -55,7 +55,10 @@ def _catalogue_names() -> set[str]:
     all of them.
     """
     names = {spec.name for spec in TOOL_SPECS if spec.model_facing}
-    names |= {str(item["name"]) for item in EMAIL_TOOL_DECLARATIONS}
+    # One email tool with an action now. The eleven declarations are how the handlers are called,
+    # not what the model is offered, so a case expecting one of them would score a name the model
+    # can never choose.
+    names.add("email")
     names.add("search_web")
     # find_tools is not a capability a user asks for; it is always in the catalogue, so
     # it needs no case.
@@ -71,6 +74,20 @@ def test_the_set_is_big_enough_and_covers_every_tool() -> None:
     missing = sorted(_catalogue_names() - covered)
     assert missing == [], f"these tools have no case at all: {missing}"
     assert {str(case["language"]) for case in cases} >= {"en", "kn", "hi", "ta", "mixed"}
+
+
+def test_every_email_case_names_an_action_that_exists() -> None:
+    """Same reason as GitHub: the tool name alone scores nothing once one tool covers eleven."""
+    from app.ai.execution.email_tool import ACTIONS
+
+    email_cases = [case for case in _cases() if case["expected"] == "email"]
+
+    assert email_cases, "the set has email cases"
+    without_action = [case["query"] for case in email_cases if not case.get("action")]
+    assert without_action == [], f"email cases with no action: {without_action}"
+
+    unknown = sorted({str(case["action"]) for case in email_cases} - set(ACTIONS))
+    assert unknown == [], f"cases naming actions that do not exist: {unknown}"
 
 
 def test_every_github_case_names_an_action_that_exists() -> None:

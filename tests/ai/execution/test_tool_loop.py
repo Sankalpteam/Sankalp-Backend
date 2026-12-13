@@ -191,7 +191,7 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
     # English words matched, which meant a Kannada or Hindi message matched nothing and the
     # model saw no tools at all.
     assert captured["count"] == len(tool_loop.model_tool_declarations("u1", full=True))
-    assert captured["count"] > 20, "the model should see the catalogue, not a handful"
+    assert captured["count"] > 15, "the model should see the catalogue, not a handful"
 
 
 def test_find_tools_finds_the_github_tools() -> None:
@@ -256,10 +256,16 @@ def _declared(user_id: str, monkeypatch, connected: list[str]) -> set[str]:
     return {item["name"] for item in tool_loop.model_tool_declarations(user_id)}
 
 
-def test_a_connected_email_account_is_offered_the_email_reads(monkeypatch) -> None:
+def test_a_connected_email_account_is_offered_the_email_tool(monkeypatch) -> None:
+    """One email tool with an action now, not eleven names.
+
+    The eleven handlers are unchanged and still resolve by name; what the model is offered is
+    `email`, whose action picks between them.
+    """
     declared = _declared("u-mail", monkeypatch, ["email"])
 
-    assert {"list_recent_emails", "search_emails"} <= declared
+    assert "email" in declared
+    assert not {name for name in declared if name.endswith("_emails")}
 
 
 def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
@@ -272,7 +278,7 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
     english = tool_loop.model_tool_declarations("u1", full=True)
     names = {d.get("name") for d in english}
 
-    assert len(english) > 20
+    assert len(english) > 15
     assert "find_tools" in names
     assert "calculator" in names
 

@@ -41,38 +41,38 @@
 {"id": "sel-0041", "language": "kn", "message": "ಈ ಎರಡು ಕಮಿಟ್ ನಡುವೆ ಏನು ಬದಲಾಗಿದೆ", "query": "compare two github commits", "expected": "github", "action": "compare_commits"}
 {"id": "sel-0042", "language": "en", "message": "update the config file in that repo", "query": "update a file in a github repository", "expected": "github", "action": "update_file"}
 {"id": "sel-0043", "language": "hi", "message": "repo में file update करो", "query": "update a file in a github repository", "expected": "github", "action": "update_file"}
-{"id": "sel-0044", "language": "en", "message": "read the last email from ravi", "query": "read an email", "expected": "read_email"}
-{"id": "sel-0045", "language": "kn", "message": "ರವಿಯ ಇಮೇಲ್ ಓದು", "query": "read an email", "expected": "read_email"}
-{"id": "sel-0046", "language": "hi", "message": "ravi का email पढ़ो", "query": "read an email", "expected": "read_email"}
-{"id": "sel-0047", "language": "ta", "message": "ravi email படி", "query": "read an email", "expected": "read_email"}
-{"id": "sel-0048", "language": "en", "message": "show my recent emails", "query": "list recent emails", "expected": "list_recent_emails"}
-{"id": "sel-0049", "language": "kn", "message": "ಇತ್ತೀಚಿನ ಇಮೇಲ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list recent emails", "expected": "list_recent_emails"}
-{"id": "sel-0050", "language": "hi", "message": "हाल के emails दिखाओ", "query": "list recent emails", "expected": "list_recent_emails"}
-{"id": "sel-0051", "language": "en", "message": "how many emails are in my inbox", "query": "count inbox emails", "expected": "count_inbox_emails"}
-{"id": "sel-0052", "language": "kn", "message": "ಇನ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಎಷ್ಟು ಇಮೇಲ್ ಇದೆ", "query": "count inbox emails", "expected": "count_inbox_emails"}
-{"id": "sel-0053", "language": "hi", "message": "inbox में कितने emails हैं", "query": "count inbox emails", "expected": "count_inbox_emails"}
-{"id": "sel-0054", "language": "en", "message": "find the invoice email from zoho", "query": "search emails", "expected": "search_emails"}
-{"id": "sel-0055", "language": "kn", "message": "ಇನ್ವಾಯ್ಸ್ ಇಮೇಲ್ ಹುಡುಕು", "query": "search emails", "expected": "search_emails"}
-{"id": "sel-0056", "language": "hi", "message": "invoice email खोजो", "query": "search emails", "expected": "search_emails"}
-{"id": "sel-0057", "language": "en", "message": "show my drafts", "query": "list email drafts", "expected": "list_email_drafts"}
-{"id": "sel-0058", "language": "kn", "message": "ನನ್ನ ಡ್ರಾಫ್ಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list email drafts", "expected": "list_email_drafts"}
-{"id": "sel-0059", "language": "en", "message": "write a draft email to ravi about the meeting", "query": "create an email draft", "expected": "create_email_draft"}
-{"id": "sel-0060", "language": "kn", "message": "ರವಿಗೆ ಡ್ರಾಫ್ಟ್ ಇಮೇಲ್ ಬರೆ", "query": "create an email draft", "expected": "create_email_draft"}
-{"id": "sel-0061", "language": "hi", "message": "ravi को draft email लिखो", "query": "create an email draft", "expected": "create_email_draft"}
-{"id": "sel-0062", "language": "en", "message": "change the draft to say monday", "query": "update an email draft", "expected": "update_email_draft"}
-{"id": "sel-0063", "language": "hi", "message": "draft में बदलाव करो", "query": "update an email draft", "expected": "update_email_draft"}
-{"id": "sel-0064", "language": "en", "message": "send an email to ravi", "query": "send an email", "expected": "prepare_email_to_send"}
-{"id": "sel-0065", "language": "kn", "message": "ರವಿಗೆ ಇಮೇಲ್ ಕಳುಹಿಸು", "query": "send an email", "expected": "prepare_email_to_send"}
-{"id": "sel-0066", "language": "hi", "message": "ravi को email भेजो", "query": "send an email", "expected": "prepare_email_to_send"}
-{"id": "sel-0067", "language": "mixed", "message": "ravi ge email send maadu", "query": "send an email", "expected": "prepare_email_to_send"}
-{"id": "sel-0068", "language": "en", "message": "reply to that email", "query": "reply to an email", "expected": "prepare_email_reply"}
-{"id": "sel-0069", "language": "kn", "message": "ಆ ಇಮೇಲ್‌ಗೆ ಉತ್ತರಿಸು", "query": "reply to an email", "expected": "prepare_email_reply"}
-{"id": "sel-0070", "language": "hi", "message": "उस email का reply करो", "query": "reply to an email", "expected": "prepare_email_reply"}
-{"id": "sel-0071", "language": "en", "message": "delete that email", "query": "delete an email", "expected": "prepare_email_deletion"}
-{"id": "sel-0072", "language": "kn", "message": "ಆ ಇಮೇಲ್ ಅಳಿಸು", "query": "delete an email", "expected": "prepare_email_deletion"}
-{"id": "sel-0073", "language": "hi", "message": "वह email delete करो", "query": "delete an email", "expected": "prepare_email_deletion"}
-{"id": "sel-0074", "language": "en", "message": "delete the draft", "query": "delete an email draft", "expected": "prepare_email_draft_deletion"}
-{"id": "sel-0075", "language": "hi", "message": "draft delete करो", "query": "delete an email draft", "expected": "prepare_email_draft_deletion"}
+{"id": "sel-0044", "language": "en", "message": "read the last email from ravi", "query": "read an email", "expected": "email", "action": "read"}
+{"id": "sel-0045", "language": "kn", "message": "ರವಿಯ ಇಮೇಲ್ ಓದು", "query": "read an email", "expected": "email", "action": "read"}
+{"id": "sel-0046", "language": "hi", "message": "ravi का email पढ़ो", "query": "read an email", "expected": "email", "action": "read"}
+{"id": "sel-0047", "language": "ta", "message": "ravi email படி", "query": "read an email", "expected": "email", "action": "read"}
+{"id": "sel-0048", "language": "en", "message": "show my recent emails", "query": "list recent emails", "expected": "email", "action": "list_recent"}
+{"id": "sel-0049", "language": "kn", "message": "ಇತ್ತೀಚಿನ ಇಮೇಲ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list recent emails", "expected": "email", "action": "list_recent"}
+{"id": "sel-0050", "language": "hi", "message": "हाल के emails दिखाओ", "query": "list recent emails", "expected": "email", "action": "list_recent"}
+{"id": "sel-0051", "language": "en", "message": "how many emails are in my inbox", "query": "count inbox emails", "expected": "email", "action": "count_inbox"}
+{"id": "sel-0052", "language": "kn", "message": "ಇನ್‌ಬಾಕ್ಸ್‌ನಲ್ಲಿ ಎಷ್ಟು ಇಮೇಲ್ ಇದೆ", "query": "count inbox emails", "expected": "email", "action": "count_inbox"}
+{"id": "sel-0053", "language": "hi", "message": "inbox में कितने emails हैं", "query": "count inbox emails", "expected": "email", "action": "count_inbox"}
+{"id": "sel-0054", "language": "en", "message": "find the invoice email from zoho", "query": "search emails", "expected": "email", "action": "search"}
+{"id": "sel-0055", "language": "kn", "message": "ಇನ್ವಾಯ್ಸ್ ಇಮೇಲ್ ಹುಡುಕು", "query": "search emails", "expected": "email", "action": "search"}
+{"id": "sel-0056", "language": "hi", "message": "invoice email खोजो", "query": "search emails", "expected": "email", "action": "search"}
+{"id": "sel-0057", "language": "en", "message": "show my drafts", "query": "list email drafts", "expected": "email", "action": "list_drafts"}
+{"id": "sel-0058", "language": "kn", "message": "ನನ್ನ ಡ್ರಾಫ್ಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list email drafts", "expected": "email", "action": "list_drafts"}
+{"id": "sel-0059", "language": "en", "message": "write a draft email to ravi about the meeting", "query": "create an email draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-0060", "language": "kn", "message": "ರವಿಗೆ ಡ್ರಾಫ್ಟ್ ಇಮೇಲ್ ಬರೆ", "query": "create an email draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-0061", "language": "hi", "message": "ravi को draft email लिखो", "query": "create an email draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-0062", "language": "en", "message": "change the draft to say monday", "query": "update an email draft", "expected": "email", "action": "update_draft"}
+{"id": "sel-0063", "language": "hi", "message": "draft में बदलाव करो", "query": "update an email draft", "expected": "email", "action": "update_draft"}
+{"id": "sel-0064", "language": "en", "message": "send an email to ravi", "query": "send an email", "expected": "email", "action": "send"}
+{"id": "sel-0065", "language": "kn", "message": "ರವಿಗೆ ಇಮೇಲ್ ಕಳುಹಿಸು", "query": "send an email", "expected": "email", "action": "send"}
+{"id": "sel-0066", "language": "hi", "message": "ravi को email भेजो", "query": "send an email", "expected": "email", "action": "send"}
+{"id": "sel-0067", "language": "mixed", "message": "ravi ge email send maadu", "query": "send an email", "expected": "email", "action": "send"}
+{"id": "sel-0068", "language": "en", "message": "reply to that email", "query": "reply to an email", "expected": "email", "action": "reply"}
+{"id": "sel-0069", "language": "kn", "message": "ಆ ಇಮೇಲ್‌ಗೆ ಉತ್ತರಿಸು", "query": "reply to an email", "expected": "email", "action": "reply"}
+{"id": "sel-0070", "language": "hi", "message": "उस email का reply करो", "query": "reply to an email", "expected": "email", "action": "reply"}
+{"id": "sel-0071", "language": "en", "message": "delete that email", "query": "delete an email", "expected": "email", "action": "delete"}
+{"id": "sel-0072", "language": "kn", "message": "ಆ ಇಮೇಲ್ ಅಳಿಸು", "query": "delete an email", "expected": "email", "action": "delete"}
+{"id": "sel-0073", "language": "hi", "message": "वह email delete करो", "query": "delete an email", "expected": "email", "action": "delete"}
+{"id": "sel-0074", "language": "en", "message": "delete the draft", "query": "delete an email draft", "expected": "email", "action": "delete_draft"}
+{"id": "sel-0075", "language": "hi", "message": "draft delete करो", "query": "delete an email draft", "expected": "email", "action": "delete_draft"}
 {"id": "sel-0076", "language": "en", "message": "what is the gold rate today", "query": "current gold price today", "expected": "search_web"}
 {"id": "sel-0077", "language": "kn", "message": "ಇವತ್ತು ಚಿನ್ನದ ಬೆಲೆ ಎಷ್ಟು", "query": "current gold price today", "expected": "search_web"}
 {"id": "sel-0078", "language": "hi", "message": "आज सोने का भाव क्या है", "query": "current gold price today", "expected": "search_web"}

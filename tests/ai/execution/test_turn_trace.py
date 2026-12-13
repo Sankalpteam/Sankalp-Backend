@@ -93,4 +93,4 @@ async def test_the_loop_writes_a_row_for_the_turn(monkeypatch) -> None:
     assert row["tool_chosen"] == "festival_lookup"
     assert row["outcome"] == "ok"
     assert row["surface"] == "channel"
-    assert row["tools_offered"] > 20
+    assert row["tools_offered"] > 15

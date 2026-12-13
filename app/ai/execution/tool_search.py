@@ -269,7 +269,20 @@ def _catalogue(extra_declarations: Iterable[dict[str, Any]] = ()) -> list[_Entry
         for spec in TOOL_SPECS
         if getattr(spec, "model_facing", True)
     ]
-    declarations = [SEARCH_WEB_DECLARATION] + list(EMAIL_TOOL_DECLARATIONS) + list(extra_declarations)
+    # The eleven email declarations are what the handlers are called by, not what the model is
+    # offered - it gets one `email` tool with an action. Indexing the eleven made find_tools
+    # return read_email and list_recent_emails, names the model cannot call: it would ask for a
+    # tool that is not in its catalogue.
+    from app.ai.execution import email_tool
+
+    email_parameters: dict[str, Any] = {}
+    for item in EMAIL_TOOL_DECLARATIONS:
+        email_parameters.update((item.get("parameters") or {}).get("properties") or {})
+
+    declarations = (
+        [SEARCH_WEB_DECLARATION, email_tool.declaration(email_parameters)]
+        + list(extra_declarations)
+    )
     for declaration in declarations:
         name = str(declaration.get("name") or "").strip()
         if name:

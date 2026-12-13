@@ -19,7 +19,7 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
-from app.ai.execution import github_tool, prompt_registry, tool_breaker
+from app.ai.execution import email_tool, github_tool, prompt_registry, tool_breaker
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
@@ -277,10 +277,19 @@ def model_tool_declarations(
 
     declarations = [tool_declaration(spec) for spec in TOOL_SPECS if wanted(spec)]
 
-    if full:
-        declarations += [dict(item) for item in EMAIL_TOOL_DECLARATIONS]
-    else:
-        declarations += [dict(item) for item in EMAIL_TOOL_DECLARATIONS if str(item["name"]) in wanted_names]
+    # One email tool with an action, for the same reason as GitHub: eleven near-identical names
+    # for one thing, and 1,586 tokens on every round. The eleven handlers are untouched and still
+    # resolve by name; see app/ai/execution/email_tool.py.
+    if full or email_tool.TOOL_NAME in (wanted_names or set()):
+        declarations.append(
+            email_tool.declaration(
+                {
+                    name: definition
+                    for declaration in EMAIL_TOOL_DECLARATIONS
+                    for name, definition in (declaration.get("parameters") or {}).get("properties", {}).items()
+                }
+            )
+        )
 
     if wanted_names is None or "search_web" in wanted_names:
         declarations.append(dict(SEARCH_WEB_DECLARATION))
@@ -396,6 +405,14 @@ async def dispatch_tool(
         except github_tool.UnknownAction as exc:
             return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
         except github_tool.MissingArguments as exc:
+            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
+
+    if name == email_tool.TOOL_NAME:
+        try:
+            name, arguments = email_tool.expand(arguments)
+        except email_tool.UnknownAction as exc:
+            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
+        except email_tool.MissingArguments as exc:
             return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
 
     if name in _EMAIL_TOOL_NAMES:
