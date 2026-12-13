@@ -73,6 +73,25 @@ def test_the_set_is_big_enough_and_covers_every_tool() -> None:
     assert {str(case["language"]) for case in cases} >= {"en", "kn", "hi", "ta", "mixed"}
 
 
+def test_every_github_case_names_an_action_that_exists() -> None:
+    """One tool now covers seventeen capabilities, so the tool name alone scores nothing.
+
+    Forty-three cases expected one of the seventeen github_* tools and were rewritten to expect
+    `github`. Without the action they would all pass on the strength of the tool name, whatever
+    the model then asked GitHub to do - which is the failure this set exists to catch.
+    """
+    from app.ai.execution.github_tool import ACTIONS
+
+    github_cases = [case for case in _cases() if case["expected"] == "github"]
+
+    assert github_cases, "the set has GitHub cases"
+    without_action = [case["query"] for case in github_cases if not case.get("action")]
+    assert without_action == [], f"GitHub cases with no action: {without_action}"
+
+    unknown = sorted({str(case["action"]) for case in github_cases} - set(ACTIONS))
+    assert unknown == [], f"cases naming actions that do not exist: {unknown}"
+
+
 def test_every_case_names_a_tool_that_exists() -> None:
     """A case for a tool that was renamed would pass silently, and measure nothing."""
     known = _catalogue_names()
