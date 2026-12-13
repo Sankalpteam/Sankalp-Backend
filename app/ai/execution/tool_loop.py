@@ -729,7 +729,9 @@ async def run_tool_loop(
             # remote provider failed to apply a write.
             attempted_writes.add(fingerprint)
 
-        trace.chose(name)
+        # The trace records the action, not only the tool. With one `github` covering seventeen
+        # capabilities, "github" alone cannot tell a failing branch read from a failing merge.
+        trace.chose(f"{name}:{arguments['action']}" if name == github_tool.TOOL_NAME else name)
         result = await dispatch_tool(
             user_id,
             conversation_id,

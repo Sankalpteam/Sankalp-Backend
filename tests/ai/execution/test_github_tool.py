@@ -86,3 +86,42 @@ async def test_a_github_call_through_the_tool_reaches_the_handler(monkeypatch, t
 
     assert result["ok"] is True
     assert seen["call"] == ("github_list_branches", {"repository": "o/r"})
+
+
+def test_the_capability_is_one_the_connector_registers() -> None:
+    """It said "github.call", which is not a capability the connector knows.
+
+    The collapsed tool takes the expansion path, so the authorization check runs on the internal
+    name and this never fired - but a declaration that would fail closed if it were ever used is a
+    trap for whoever routes it the ordinary way next.
+    """
+    from app.ai.execution.connector_authorization import get_connector
+    from app.ai.execution.tool_registry import get_tool_spec
+
+    spec = get_tool_spec("github")
+    connector = get_connector("github")
+
+    assert spec.capability
+    assert connector.allows(spec.capability), spec.capability
+
+
+@pytest.mark.asyncio
+async def test_the_trace_records_the_action_not_only_the_tool(monkeypatch, tmp_path) -> None:
+    """One tool covering seventeen capabilities: "github" alone cannot tell them apart."""
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, **kwargs):
+        await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
+        return "no branches"
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    await run_tool_loop("u1", "c1", "branches?", history=[])
+
+    assert turn_trace.recent()[0]["tool_chosen"] == "github:list_branches"

@@ -632,7 +632,13 @@ TOOL_SPECS = (
             },
             categories=("github", "external"),
             connector_id="github",
-            capability="github.call",
+            # The floor every action needs: a connected GitHub with read scope. The per-action
+            # capability - repo.files.write, pull_requests.write - is checked on the internal
+            # name, after github_tool.expand, because that is where the specific handler is
+            # known. "github.call" was here first and is not a capability the connector
+            # registers, so it would have failed closed if this tool ever took the ordinary
+            # authorization path instead of the expansion one.
+            capability="repos.read",
             module="app.ai.execution.github_tool",
         ),
     )
