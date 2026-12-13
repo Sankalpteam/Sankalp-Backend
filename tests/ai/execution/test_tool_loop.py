@@ -194,34 +194,6 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
     assert captured["count"] > 30, "the model should see the catalogue, not a handful"
 
 
-def test_the_whole_catalogue_is_not_sent_any_more() -> None:
-    """Four small declarations, not forty.
-
-    Every declaration is re-sent on every round of every message. The whole
-    catalogue measured 41 declarations and about 4,863 tokens; this is the number
-    that keeps it from creeping back.
-    """
-    import json
-
-    declarations = tool_loop.model_tool_declarations("u1")
-    names = [item["name"] for item in declarations]
-
-    # search_web left this set deliberately: its declaration is a hundred-odd tokens on
-    # every turn, for a tool most messages never need. It is still one find_tools call
-    # away, and the instruction now says when to make that call.
-    assert names == ["find_tools", "calculator", "text_stats"]
-    assert "search_web" not in names
-    assert len(json.dumps(declarations)) // 4 < 600
-
-
-def test_a_discovered_tool_is_offered_on_the_next_round() -> None:
-    names = [item["name"] for item in tool_loop.model_tool_declarations("u1", discovered=("read_email",))]
-
-    assert "read_email" in names
-    assert "find_tools" in names
-    assert "github_list_repositories" not in names
-
-
 def test_find_tools_finds_the_github_tools() -> None:
     result = tool_loop._find_tools_result("list my github repositories", "u1")
 
@@ -284,47 +256,10 @@ def _declared(user_id: str, monkeypatch, connected: list[str]) -> set[str]:
     return {item["name"] for item in tool_loop.model_tool_declarations(user_id)}
 
 
-def test_a_connected_github_user_is_offered_the_read_tools_first(monkeypatch) -> None:
-    declared = _declared("u-connected", monkeypatch, ["github"])
-
-    for name in tool_loop._CONNECTED_READ_TOOLS["github"]:
-        assert name in declared
-    # The writes are still discovered, never handed over on the first round.
-    assert "github_delete_branch" not in declared
-    assert "github_merge_pull_request" not in declared
-
-
-def test_a_user_with_nothing_connected_gets_only_the_always_on_set(monkeypatch) -> None:
-    declared = _declared("u-empty", monkeypatch, [])
-
-    assert declared == set(tool_loop.ALWAYS_ON_TOOL_NAMES)
-
-
 def test_a_connected_email_account_is_offered_the_email_reads(monkeypatch) -> None:
     declared = _declared("u-mail", monkeypatch, ["email"])
 
     assert {"list_recent_emails", "search_emails"} <= declared
-
-
-def test_the_first_round_stays_small(monkeypatch) -> None:
-    """The point of discovery is the token saving; this must not give it back."""
-
-    declared = _declared("u-both", monkeypatch, ["github", "email"])
-    full = {item["name"] for item in tool_loop.model_tool_declarations("u-both", full=True)}
-
-    assert len(declared) <= 14
-    assert len(declared) < len(full) / 2
-
-
-def test_a_store_that_cannot_answer_does_not_break_the_round(monkeypatch) -> None:
-    def _boom(_user_id: str) -> list[str]:
-        raise RuntimeError("store unavailable")
-
-    monkeypatch.setattr("app.ai.execution.account_context.connected_accounts", _boom)
-
-    declared = {item["name"] for item in tool_loop.model_tool_declarations("u-broken")}
-
-    assert declared == set(tool_loop.ALWAYS_ON_TOOL_NAMES)
 
 
 def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
@@ -345,29 +280,6 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
 def test_the_round_ceiling_allows_a_real_task():
     """Six rounds cut the model off mid-task: read, find, open, answer is four before the answer."""
     assert tool_loop._max_tool_rounds() >= 8
-
-
-def test_an_email_request_in_english_is_recognised():
-    """\\bemail\\b does not match "emails", and "mail" was not in the list at all.
-
-    So "check my emails" and "send a mail to ravi" both said no tool was required, the model
-    answered from memory, and the user got a guess about their inbox. The Kannada word matched
-    and the English one did not.
-    """
-    from app.ai.execution.tool_intent import requires_tool_result
-
-    for message in (
-        "check my emails",
-        "check my email",
-        "send a mail to ravi",
-        "read my inbox",
-        "list my repos",
-        "ನನ್ನ ಮೇಲ್ ಚೆಕ್ಕ್ ಮಾಡು",
-    ):
-        assert requires_tool_result(message) is True, message
-
-    for message in ("what is 2+2", "hi", "explain how email works", "ಮೇಲ್ ಎಂದರೆ ಏನು"):
-        assert requires_tool_result(message) is False, message
 
 
 def test_the_tool_loop_has_a_logger():

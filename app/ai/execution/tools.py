@@ -123,6 +123,52 @@ def _text_stats(text: str) -> str:
     return json.dumps({"characters": len(text), "words": len(words), "lines": len(lines)}, sort_keys=True)
 
 
+def _festival_lookup(payload: str) -> str:
+    """A festival's date from the checked calendar. Never a guess."""
+    data = json.loads(payload)
+    if not isinstance(data, dict):
+        raise ValueError("festival_lookup payload must be an object")
+    name = str(data.get("festival", "")).strip()
+    if not name:
+        raise ValueError("Which festival? For example Deepavali, Ugadi or Kannada Rajyotsava.")
+
+    from app.plugins.festivals.calendar import covered_years, find_by_name
+
+    raw_year = data.get("year")
+    year = None
+    if raw_year not in (None, ""):
+        try:
+            year = int(raw_year)
+        except (TypeError, ValueError):
+            raise ValueError("The year has to be a number, for example 2026.")
+
+    matches = find_by_name(name, year=year)
+    if not matches:
+        years = covered_years()
+        raise ValueError(
+            f"No entry for {name!r} in the calendar. It covers {years[0]} to {years[-1]}. "
+            "Tell the user it is not in the checked list rather than giving a date from memory."
+        )
+
+    return json.dumps(
+        {
+            "query": name,
+            "matches": [
+                {
+                    "name": item.get("name_en"),
+                    "name_kn": item.get("name_kn"),
+                    "date": item.get("date"),
+                    "kind": item.get("kind"),
+                }
+                for item in matches[:10]
+            ],
+            "source": "checked calendar file, not a model guess",
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+
+
 def _json_summary(payload: str) -> str:
     if not str(payload or "").strip():
         raise ValueError("Send the JSON to summarise - the object or array itself.")
@@ -832,6 +878,7 @@ TOOLS: dict[str, ToolCallable] = {
     "calculator": _calculate,
     "text_stats": _text_stats,
     "json_summary": _json_summary,
+    "festival_lookup": _festival_lookup,
     "code_analysis": code_analysis_tool,
     "code_fix_suggestions": code_fix_suggestions_tool,
     "code_transform": code_transform_tool,

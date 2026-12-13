@@ -61,16 +61,18 @@ def _events(body: str) -> list[dict]:
     return parsed
 
 
-def test_the_router_answers_before_the_model_and_the_chips_arrive(monkeypatch) -> None:
-    async def fake_router(user_id, message, **kwargs):
+def test_a_tool_answer_carries_its_chips_to_the_stream(monkeypatch) -> None:
+    """The tool loop answers, and the chips it raised arrive with the finished reply.
+
+    The GitHub router used to answer this before the model was asked. It is gone: the model gets
+    the catalogue and decides. What the stream must still do is carry the chips.
+    """
+
+    async def fake_loop(user_id, conversation_id, message, **kwargs):
         action_chips.emit(action_chips.APPROVE, action_chips.CANCEL)
         return "I will delete the branch feat/x in owner/repo. Reply CONFIRM to go ahead, or CANCEL to stop."
 
-    async def model_must_not_run(*_args, **_kwargs):
-        raise AssertionError("the model must not be asked for repository state")
-
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", model_must_not_run)
+    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",
@@ -92,10 +94,10 @@ def test_the_router_answers_before_the_model_and_the_chips_arrive(monkeypatch) -
 
 
 def test_the_streamed_text_reassembles_to_the_reply(monkeypatch) -> None:
-    async def fake_router(*_args, **_kwargs):
+    async def fake_loop(*_args, **_kwargs):
         return "Hello there, this is a reply long enough to need more than one chunk of text."
 
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
+    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",

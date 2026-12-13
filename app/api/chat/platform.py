@@ -23,15 +23,12 @@ from app.ai.gateway.service import stream_generate
 from app.api.chat.shared_link import shared_conversation_context
 from app.plugins.github.chat_tools import handle_github_chat_with_tools
 from app.ai.execution.confirmation import classify_reply_async
-from app.ai.execution.conversation_digest import conversation_history_answer
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
 from app.capabilities.connectors.store import (
     get_pending_email_action,
     get_pending_github_action,
 )
 from app.plugins.email.email_tools import handle_email_chat
-from app.plugins.festivals.calendar import festival_answer
-from app.web_research.fast_path import web_research_answer
 from app.web_research.grounding import split_grounded_sources
 from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
@@ -153,13 +150,6 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                     conversation_id=conversation_id,
                 )
 
-            # A question about the thread itself is answered from a digest of what is
-            # stored. The model only sees four messages, so it could not answer this.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await conversation_history_answer(
-                    user_id, conversation_id, body.message
-                )
-
             # A pending email confirmation must be resolved before anything else.
             if tool_reply is None and _pending_email:
                 action_type = str(_pending_email.get("action_type") or "")
@@ -173,27 +163,10 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                 else:
                     tool_reply = EMAIL_PENDING_ACTION
 
-            if tool_reply is None:
-                tool_reply = await handle_github_chat_with_tools(
-                    user_id,
-                    body.message,
-                    history=history,
-                    conversation_id=conversation_id,
-                )
-
-            # A festival date is a calendar lookup against a state gazette, not something
-            # to compute: a model asked for one produces a confident date that is wrong.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = festival_answer(body.message)
-
-            # A research request is answered in THIS turn, before the model speaks. Without
-            # this the model answered "latest news" from its training memory, the answer
-            # carried no Sources block, and the freshness gate below replaced the whole
-            # reply with the failure message.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await web_research_answer(
-                    body.message, history=history, user_id=user_id,
-                )
+            # The GitHub router, the festival lookup and the research fast path used to run
+            # here, each deciding from the message's words that it owned the turn. The model
+            # decides now: it gets the whole catalogue and calls what the question needs. What
+            # stays above is the pending-action state, which no model can route.
 
             if tool_reply is None:
                 tool_reply = await run_tool_loop(
@@ -202,12 +175,9 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                 )
         except Exception:
             logger.exception("Sankalp streaming tool routing failed")
-            from app.ai.execution.tool_intent import requires_tool_result
-            if requires_tool_result(body.message):
-                raise HTTPException(
-                    status_code=503,
-                    detail="The requested tool operation could not be verified.",
-                )
+            # Nothing was executed if the loop failed here, so there is nothing to verify and
+            # nothing to refuse. This used to read the message with a regex and answer 503 when
+            # the words looked like an action.
             tool_reply = None
 
     # The same rule as /api/chat: a failed tool hands its reason to the model.

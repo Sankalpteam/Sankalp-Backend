@@ -93,11 +93,11 @@ def test_the_deltas_are_the_generator_chunks_not_forty_eight_character_slices(mo
 
 
 def test_a_tool_answer_is_one_chunk_and_keeps_its_chips(monkeypatch) -> None:
-    async def fake_router(*_args, **_kwargs):
+    async def fake_loop(*_args, **_kwargs):
         action_chips.emit(action_chips.APPROVE, action_chips.CANCEL)
         return "I will delete the branch feat/x. Reply CONFIRM to go ahead, or CANCEL to stop."
 
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
+    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",

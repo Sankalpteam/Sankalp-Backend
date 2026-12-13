@@ -37,8 +37,14 @@ def _wire(tmp_path, monkeypatch, *, model_reply: str | None = None):
     return calls, ConversationStore(conversation_db)
 
 
-def test_a_thread_question_is_answered_by_the_digest_on_a_channel(tmp_path, monkeypatch) -> None:
-    calls, store = _wire(tmp_path, monkeypatch)
+def test_a_thread_question_goes_to_the_model_with_the_thread(tmp_path, monkeypatch) -> None:
+    """The digest router used to answer this from the message's words.
+
+    A channel answered a thread question differently from the app, because each had its own
+    idea of what "summarise this chat" meant. The model sees twenty messages of history now and
+    answers it - the same way on every surface.
+    """
+    calls, store = _wire(tmp_path, monkeypatch, model_reply="Deepavali is on 8 November 2026.")
     store.append(
         channel_common._conversation_id("whatsapp", "9199"),
         [("user", "deepavali planning"), ("assistant", "Deepavali is on 8 November 2026.")],
@@ -50,8 +56,7 @@ def test_a_thread_question_is_answered_by_the_digest_on_a_channel(tmp_path, monk
     )
 
     assert reply is not None
-    assert "deepavali" in reply.casefold() or "Deepavali" in reply
-    assert calls == [], "the digest should answer without asking the model"
+    assert calls, "the model answers; the digest router that guessed from the words is gone"
 
 
 def test_a_promise_on_a_channel_is_replaced(tmp_path, monkeypatch) -> None:

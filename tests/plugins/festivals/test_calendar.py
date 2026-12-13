@@ -74,8 +74,13 @@ def test_an_ordinary_message_is_left_to_the_model() -> None:
     assert festival_answer("", now=at(2026, 3, 19)) is None
 
 
-def test_the_chat_endpoint_answers_without_calling_the_model(monkeypatch) -> None:
-    """The proof that no tokens are spent: the model is made to raise."""
+def test_the_chat_endpoint_offers_the_calendar_as_a_tool(monkeypatch) -> None:
+    """The calendar used to answer from the chat endpoint before the model ran.
+
+    That was a keyword router: it read the message and decided the question was about a
+    festival. It is a tool now, so the model decides - and the dates still come only from the
+    checked file, never from memory.
+    """
     import base64
     import hashlib
     import hmac
@@ -98,11 +103,17 @@ def test_the_chat_endpoint_answers_without_calling_the_model(monkeypatch) -> Non
     signature = encode(hmac.new(b"x" * 32, payload, hashlib.sha256).digest())
     headers = {"Authorization": f"Bearer {user}.{stamp}.{signature}"}
 
-    async def must_not_run(*_args, **_kwargs):
-        raise AssertionError("a festival question must not reach the model")
+    from app.ai.execution.tool_loop import model_tool_declarations
 
-    monkeypatch.setattr(chat_module, "generate_reply", must_not_run)
+    names = {item.get("name") for item in model_tool_declarations("user-one", full=True)}
+    assert "festival_lookup" in names, "the model can look the date up itself"
+
     monkeypatch.setattr("app.api.chat.chat._admit", lambda *_a, **_k: None)
+
+    async def fake_reply(*_args, **_kwargs):
+        return "Deepavali is on 8 November 2026."
+
+    monkeypatch.setattr(chat_module, "generate_reply", fake_reply)
 
     response = TestClient(app).post(
         "/api/chat", json={"message": "today festival"}, headers=headers

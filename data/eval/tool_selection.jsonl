@@ -149,3 +149,6 @@
 {"id": "sel-0149", "language": "mixed", "message": "namaskara hegiddiya", "query": "namaskara hegiddiya", "expected": null}
 {"id": "sel-0150", "language": "mixed", "message": "ondu poem bare", "query": "ondu poem bare", "expected": null}
 {"id": "sel-0151", "language": "mixed", "message": "thanks guru", "query": "thanks guru", "expected": null}
+{"id": "sel-0201", "language": "en", "message": "when is deepavali this year", "query": "deepavali festival date", "expected": "festival_lookup"}
+{"id": "sel-0202", "language": "kn", "message": "ಈ ವರ್ಷ ದೀಪಾವಳಿ ಯಾವಾಗ", "query": "deepavali festival date", "expected": "festival_lookup"}
+{"id": "sel-0203", "language": "en", "message": "is ugadi a holiday in karnataka", "query": "ugadi holiday date", "expected": "festival_lookup"}

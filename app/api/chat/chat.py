@@ -57,8 +57,6 @@ from app.plugins.email.email_tools import (
     handle_email_chat,
     handle_email_chat_with_tools,
 )
-from app.ai.execution.conversation_digest import conversation_history_answer
-from app.plugins.festivals.calendar import festival_answer
 from app.plugins.github.chat_tools import handle_github_chat_with_tools
 
 logger = logging.getLogger("indoone.chat")
@@ -433,36 +431,9 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         # costs one dictionary lookup and no provider call at all.
         treasury_reply = _treasury_probe(request, body.message)
 
-        # A festival or holiday question is answered from the calendar file before
-        # anything else runs: no agent, no gateway, no tokens. The dates follow a lunar
-        # calendar and a state gazette, so they cannot be computed - and a model asked for
-        # one will produce a confident date that is wrong.
-        calendar_reply = None if treasury_reply else festival_answer(body.message)
-
-        if calendar_reply is not None:
-            # Answered from the file. Nothing below this runs: no agent, no gateway, no
-            # tokens - which is the whole point of the module.
-            try:
-                _store.append(
-                    conversation_id,
-                    [("user", body.message), ("assistant", calendar_reply)],
-                    user_id=user_id,
-                )
-            except (ValueError, PermissionError):
-                pass
-
-            if body.client_turn_id:
-                try:
-                    mark_turn_replied(user_id, body.client_turn_id)
-                except Exception:
-                    logger.warning("Unable to mark chat turn replied", exc_info=True)
-
-            return ChatResponse(
-                conversation_id=conversation_id,
-                reply=calendar_reply,
-                sources=[],
-                action_chips=[],
-            )
+        # The festival calendar used to answer here, from a keyword match on the message. It is
+        # a tool now (festival_lookup): the dates come from the same checked file, and the model
+        # decides whether the question is about a festival at all.
 
         tool_reply = None
         # Two short lines: the user's name, and today's date and time. Together they
@@ -512,16 +483,6 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                 )
                 if tool_reply is not None:
                     _claim_executor(_turn, "github_pending_write")
-            # A question about the thread itself is answered from a digest of what is
-            # stored. The model only sees four messages, so it could not answer this - and
-            # sending the whole thread to answer it would undo the saving.
-            if tool_reply is None and not email_owns_this:
-                tool_reply = await conversation_history_answer(
-                    user_id, conversation_id, body.message
-                )
-                if tool_reply is not None:
-                    _claim_executor(_turn, "thread_history")
-
             # The three routers that used to sit here - email read, the GitHub router and web
             # research - each decided from the message's words that a tool was needed and ran it
             # before the model saw anything. They are gone.

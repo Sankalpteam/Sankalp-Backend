@@ -138,7 +138,6 @@ def _gemini_backend_enabled() -> bool:
 # search_web used to be here. Its declaration is a hundred-odd tokens on every single
 # turn, for a tool most messages never need. It is still one find_tools call away, and the
 # instruction now says when to make that call.
-from app.web_research.tools import wants_web_research
 
 ALWAYS_ON_TOOL_NAMES = frozenset({"find_tools", "calculator", "text_stats"})
 
@@ -216,35 +215,23 @@ def _connected_read_tools(user_id: str) -> frozenset[str]:
     return frozenset(names)
 
 
-def _families_for(message: str) -> frozenset[str]:
-    """The tool family this message is about, by its words. Never raises."""
-
-    from app.ai.execution.tool_families import families_for
-
-    try:
-        return families_for(message)
-    except Exception:
-        return frozenset()
-
-
 def model_tool_declarations(
     user_id: str = "",
     *,
     discovered: Iterable[str] = (),
-    full: bool = False,
+    full: bool = True,
     wants_web: bool = False,
     families: Iterable[str] = (),
 ) -> list[dict[str, Any]]:
     """The tools the model is given for this turn.
 
-    By default: the always-on handful, plus whatever the model discovered with
-    ``find_tools`` so far in this exchange. ``full=True`` returns the whole
-    catalogue, which voice uses because it filters for the read-only tools and has
-    no discovery step.
+    The whole catalogue, every turn. It used to narrow to a handful of always-on tools plus
+    whatever the model had discovered with ``find_tools``, because the full set is about 4,900
+    tokens a round. That saving was paid for by the user: the model could not see the tool it
+    needed, answered from memory, and a regex was put in front of it to catch the guesses.
 
-    Why not send everything: every declaration is re-sent on every round of every
-    message. The whole catalogue is 41 declarations, about 4,863 tokens; the
-    always-on set is about 400.
+    The catalogue is held in a server-side cache, so the tokens are paid once rather than on
+    every round.
     """
     wanted_names = None if full else set(ALWAYS_ON_TOOL_NAMES) | {str(name) for name in discovered}
 
@@ -262,14 +249,6 @@ def model_tool_declarations(
     # The family this message is about, by its words. Sending all forty-two tools costs about
     # 4,800 tokens on every round; a family is a few hundred. A message that matches no family
     # keeps the always-on set and reaches the rest through find_tools.
-    if wanted_names is not None and families:
-        from app.ai.execution.tool_families import tool_names_for
-
-        wanted_names |= tool_names_for(families, (spec.name for spec in TOOL_SPECS))
-
-        if "email" in set(families):
-            wanted_names |= {str(item["name"]) for item in EMAIL_TOOL_DECLARATIONS}
-
     if wanted_names is not None and str(user_id or "").strip():
         wanted_names |= _connected_read_tools(str(user_id).strip())
 
@@ -650,33 +629,10 @@ async def run_tool_loop(
     # This is request-scoped protection, not cross-request durable idempotency.
     attempted_writes: set[tuple[str, str]] = set()
     # Tools the model asked for with find_tools, so later rounds can call them.
-    discovered: set[str] = set()
-    families = _families_for(message)
-
-    # The model decides whether a tool is needed. This used to be a regex over the message -
-    # \bemail\b, \bgithub\b, \bsearch\b and a Kannada handful - which set tool_mode to "ANY"
-    # and forced a call. Two things were wrong with that: the words it knew were English (so a
-    # Kannada question about an inbox asked for no tool), and the words it did not know were
-    # answered by a regex guessing at intent. Both are now the model's job, which is what
-    # function calling is for: it sees every tool and says whether it needs one.
-
-    # When the message matches no family, we look the tools up for the model instead of asking
-    # it to. Before this the model had find_tools in hand and often did not use it, so a
-    # question phrased in words our keyword list does not know was answered from memory. The
-    # lookup is a local index search, not a model call: it costs no tokens and no latency worth
-    # measuring.
-    if not families and not wants_web_research(message):
-        try:
-            lookup = _find_tools_result(" ".join(message.split())[:200], user_id)
-
-            if lookup.get("ok") is True:
-                found = [
-                    str(item["name"]) for item in (lookup.get("result") or {}).get("tools") or []
-                ]
-                discovered.update(found)
-                logger.info("no family matched; looked up %d tools for: %s", len(found), message[:60])
-        except Exception:
-            logger.warning("automatic tool lookup failed", exc_info=True)
+    # No keyword decides anything here. The model is given the whole catalogue and chooses.
+    # Two things used to run before it: a family lookup that picked which tools it saw from the
+    # message's words, and an automatic find_tools call when no family matched. Both were the
+    # same mistake - a regex guessing at intent - and both are gone.
 
     def declarations() -> list[dict[str, Any]]:
         """What the model is offered right now.
@@ -705,10 +661,6 @@ async def run_tool_loop(
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         if name == "find_tools":
             result = _find_tools_result(str(arguments.get("query") or ""), user_id)
-            if result.get("ok") is True:
-                discovered.update(
-                    str(item["name"]) for item in (result.get("result") or {}).get("tools") or []
-                )
             return result
         if name in _EMAIL_WRITE_TOOLS and write_done["value"]:
             denied = {

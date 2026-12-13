@@ -144,6 +144,23 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         categories=("text",),
     ),
     ToolSpec(
+        "festival_lookup",
+        "The date of an Indian festival or public holiday, from a checked calendar file. "
+        "Use this rather than recalling a date: the dates follow a lunar calendar and a state "
+        "gazette, and a date from memory is often wrong.",
+        parameters=_object(
+            {
+                "festival": {
+                    "type": "STRING",
+                    "description": "Festival or holiday name, for example Deepavali or Ugadi.",
+                },
+                "year": {"type": "INTEGER", "description": "Year; omit for the nearest."},
+            },
+            ("festival",),
+        ),
+        categories=("calendar",),
+    ),
+    ToolSpec(
         "json_summary",
         "Summarize the top-level JSON structure.",
         parameters=_object({"json": {"type": "STRING", "description": "JSON document to summarize."}}, ("json",)),

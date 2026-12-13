@@ -1,10 +1,13 @@
 """A channel answers a GitHub question the same way the app does.
 
-The app has run a deterministic GitHub router since the invented-branch fix: a repository
-question never reaches the model, because a model answering from memory produces branch names
-that never came from the API. The channels never got that router, so the same question on
-WhatsApp was answered from memory — the one place it is hardest to notice, because there is no
-second screen to check it against.
+The app used to run a deterministic GitHub router: a repository question never reached the
+model, because a model answering from memory produces branch names that never came from the
+API. That router is gone from both surfaces. The model invented those names because it was
+given three tools and could not see the GitHub ones; it gets the whole catalogue now, and
+calling the tool is its job.
+
+What this test pins is the parity: a channel sends a repository question to the same model
+path the app uses, so the two cannot answer it differently.
 """
 
 from __future__ import annotations
@@ -15,29 +18,20 @@ from app.capabilities.platform import channel_common
 
 
 @pytest.mark.asyncio
-async def test_a_github_question_is_answered_by_the_router_on_a_channel(monkeypatch) -> None:
-    """The router's answer is returned, and the model is never asked."""
+async def test_a_github_question_goes_to_the_model_on_a_channel(monkeypatch) -> None:
+    """The model is asked, and it is asked with the GitHub tools in hand."""
 
     def fake_frontline(*_args, **_kwargs):
         return None
 
-    async def fake_router(_user_id, _text, **_kwargs):
+    seen: list[str] = []
+
+    async def fake_tool_loop(_user_id, _conversation_id, text, **_kwargs):
+        seen.append(text)
         return "You have 3 repositories: sankalp, indoone, eyesearch."
 
-    async def fake_tool_loop(*_args, **_kwargs):  # pragma: no cover - must not run
-        raise AssertionError("the model must not be asked once the router answered")
-
     monkeypatch.setattr(channel_common, "_frontline", fake_frontline)
-    monkeypatch.setattr(channel_common, "handle_github_chat_with_tools", fake_router)
     monkeypatch.setattr(channel_common, "run_tool_loop", fake_tool_loop)
-    monkeypatch.setattr(channel_common, "festival_answer", lambda _text: None)
-
-    async def no_history(*_args, **_kwargs):
-        return None
-
-    monkeypatch.setattr(channel_common, "conversation_history_answer", no_history)
-    monkeypatch.setattr(channel_common, "email_read_fast_path", no_history)
-    monkeypatch.setattr(channel_common, "web_research_answer", no_history)
 
     async def no_pending(*_args, **_kwargs):
         return None
@@ -53,10 +47,15 @@ async def test_a_github_question_is_answered_by_the_router_on_a_channel(monkeypa
             return None
 
     monkeypatch.setattr(channel_common, "ConversationStore", Store)
-    monkeypatch.setattr(channel_common, "without_stale_refusals", lambda history, _user: history)
 
     reply = await channel_common._generate_with_history(
-        "user-1", "whatsapp", "919999999999", "list my repositories"
+        "u1", "whatsapp", "9199", "list my repositories"
     )
 
-    assert reply == "You have 3 repositories: sankalp, indoone, eyesearch."
+    assert seen == ["list my repositories"]
+    assert "sankalp" in reply
+
+    from app.ai.execution.tool_loop import model_tool_declarations
+
+    names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
+    assert any(n.startswith("github_") for n in names), "the model must be able to look"

@@ -138,19 +138,23 @@ def test_an_identifier_never_reaches_the_model(wired) -> None:
 # ---------------------------------------------------------------- 4. free calendar
 
 
-def test_a_kannada_holiday_question_is_answered_without_the_model(wired) -> None:
-    client = TestClient(app)
-    started = time.perf_counter()
+def test_a_kannada_holiday_question_reaches_the_calendar_tool(wired) -> None:
+    """The calendar used to answer this from a keyword match, before the model ran.
 
-    response = client.post(
-        "/api/chat", json={"message": "naale raja na?"}, headers=_auth_headers("kn-user")
-    )
-    elapsed_ms = (time.perf_counter() - started) * 1000
+    It is a tool now: festival_lookup reads the same checked file, and the model decides whether
+    the question is about a festival. The dates still never come from memory - the tool is the
+    only place they come from.
+    """
+    from app.ai.execution.tool_loop import model_tool_declarations
+    from app.ai.execution.tools import _festival_lookup
+    import json
 
-    assert response.status_code == 200
-    assert wired == [], "the calendar must answer this without a provider call"
-    assert response.json()["reply"]
-    assert elapsed_ms < 500, f"took {elapsed_ms:.1f} ms"
+    names = {d.get("name") for d in model_tool_declarations("kn-user", full=True)}
+    assert "festival_lookup" in names
+
+    answer = json.loads(_festival_lookup(json.dumps({"festival": "ರಾಜ್ಯೋತ್ಸವ"})))
+    assert answer["matches"], "the calendar answers from its own file"
+    assert answer["source"].startswith("checked calendar")
 
 
 # ---------------------------------------------------------------- 5. free github

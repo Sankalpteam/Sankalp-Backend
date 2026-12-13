@@ -39,13 +39,11 @@ def setup(tmp_path, monkeypatch):
 def test_stream_then_blocking_cannot_repeat_same_turn(monkeypatch):
     seen = []
 
-    async def fake_github(user_id, message, **kwargs):
+    async def fake_loop(user_id, conversation_id, message, **kwargs):
         seen.append((user_id, message))
-        return "A safe mocked GitHub read result."
+        return "A safe mocked tool result."
 
-    monkeypatch.setattr(
-        "app.api.chat.platform.handle_github_chat_with_tools", fake_github,
-    )
+    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
     turn = "turn-across-endpoints-001"
     payload = {"message": "list github branches", "client_turn_id": turn}
 
@@ -65,19 +63,18 @@ def test_stream_then_blocking_cannot_repeat_same_turn(monkeypatch):
 
 def test_blocking_then_stream_cannot_repeat_same_turn(monkeypatch):
     monkeypatch.setattr("app.api.chat.chat._treasury_probe", lambda *_args, **_kwargs: None)
-    monkeypatch.setattr(
-        "app.api.chat.chat.festival_answer",
-        lambda _message: "This was answered without any external action.",
-    )
+
+    async def fake_reply(*_args, **_kwargs):
+        return "This was answered without any external action."
+
+    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
     seen = []
 
     async def forbidden(*args, **kwargs):
         seen.append((args, kwargs))
         raise AssertionError("duplicate turn reached the stream tool handler")
 
-    monkeypatch.setattr(
-        "app.api.chat.platform.handle_github_chat_with_tools", forbidden,
-    )
+    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", forbidden)
     turn = "turn-across-endpoints-002"
     payload = {"message": "What date is the festival?", "client_turn_id": turn}
 

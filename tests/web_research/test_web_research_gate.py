@@ -55,15 +55,16 @@ def test_another_place_is_not_the_web(message: str) -> None:
     assert wants_web_research(message) is False
 
 
-def test_the_declaration_follows_the_gate() -> None:
-    assert "search_web" not in _names(model_tool_declarations(""))
-    assert "search_web" in _names(model_tool_declarations("", wants_web=True))
+def test_search_web_is_always_offered() -> None:
+    """It used to depend on a keyword gate over the message.
 
+    wants_web_research still answers "does this look like a research request", and the festival
+    and research fast paths that used it are gone. The model sees search_web on every turn and
+    decides for itself - which is the point: a Kannada request phrased in words the list does
+    not know reached no search tool at all.
+    """
+    names = _names(model_tool_declarations(""))
 
-def test_the_always_on_set_is_still_small() -> None:
-    """The reason search_web left the always-on set: 41 declarations cost ~4,863 tokens."""
-    plain = _names(model_tool_declarations(""))
-
-    assert "find_tools" in plain
-    assert "search_web" not in plain
-    assert len(plain) < 10
+    assert "search_web" in names
+    assert "find_tools" in names
+    assert len(names) > 30, "the model sees the catalogue, not a handful"
