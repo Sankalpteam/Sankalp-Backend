@@ -41,6 +41,22 @@ ACTIONS: dict[str, str] = {
     "update_file": "github_update_repository_file",
 }
 
+# What each action must be given. A single JSON schema cannot express "title is required for
+# create_pull_request but not for list_branches", so the requirement lives here and expand()
+# enforces it - which is also what makes the error specific instead of a generic refusal.
+REQUIRED: dict[str, tuple[str, ...]] = {
+    "list_check_runs": ("repository",),
+    "get_commit": ("repository", "sha"),
+    "create_branch": ("repository", "branch"),
+    "delete_branch": ("repository", "branch"),
+    "create_pull_request": ("repository", "title", "head"),
+    "merge_pull_request": ("repository", "number"),
+    "read_file": ("path",),
+    "search_code": ("query",),
+    "compare_commits": ("base", "head"),
+    "update_file": ("repository", "path", "content", "message"),
+}
+
 # The actions that change something. The approval rules key off the internal name, so this is
 # only used to describe the tool and to reject an unknown action early.
 WRITE_ACTIONS = frozenset(
@@ -102,6 +118,18 @@ class UnknownAction(ValueError):
     """An action outside the enum. Raised rather than guessed at."""
 
 
+class MissingArguments(ValueError):
+    """An action that cannot run without something the model did not supply."""
+
+    def __init__(self, action: str, missing: list[str]) -> None:
+        self.action = action
+        self.missing = tuple(missing)
+        super().__init__(
+            f"github {action} needs {', '.join(missing)}. "
+            f"Ask the user for {'them' if len(missing) > 1 else 'it'}, or supply it and try again."
+        )
+
+
 def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """`github` + action -> the internal tool name and its arguments.
 
@@ -114,4 +142,12 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
             f"Unknown GitHub action {action!r}. Use one of: {', '.join(sorted(ACTIONS))}."
         )
     rest = {key: value for key, value in (arguments or {}).items() if key != "action"}
+
+    missing = [
+        name for name in REQUIRED.get(action, ())
+        if rest.get(name) in (None, "", [])
+    ]
+    if missing:
+        raise MissingArguments(action, missing)
+
     return ACTIONS[action], rest

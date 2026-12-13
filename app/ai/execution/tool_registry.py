@@ -110,6 +110,23 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 
 from app.ai.execution import github_tool as _github_tool
 
+def _github_parameter_union() -> dict[str, Any]:
+    """Every parameter any of the seventeen GitHub handlers reads.
+
+    Derived from the specs on purpose. The collapsed tool's schema was written out by hand first,
+    and it lost five parameters - title, body, create, method and page - which made
+    create_pull_request impossible to call and a file creation fail. A union that is computed
+    cannot drift from what the handlers actually read.
+    """
+    union: dict[str, Any] = {}
+    for spec in TOOL_SPECS:
+        if not spec.name.startswith("github_"):
+            continue
+        for name, definition in (spec.parameters.get("properties") or {}).items():
+            union.setdefault(name, definition)
+    return union
+
+
 TOOL_SPECS: tuple[ToolSpec, ...] = (
     # ---- discovery -------------------------------------------------------- #
     # The catalogue is no longer sent whole: the model gets a handful of tools and this
@@ -604,6 +621,9 @@ TOOL_SPECS = (
             "pull request, commits, commit, checks, CI, files, file contents, issues, assigned "
             "issues, code search, diff, compare, merge. Pick the action first. A change is "
             "held for the user's approval before it runs.",
+            # The union of what the seventeen tools needed, built from them rather than
+            # written out again: a hand-kept copy lost title, body, create, method and page,
+            # which made create_pull_request impossible and a file creation fail.
             parameters={
                 "type": "OBJECT",
                 "properties": {
@@ -612,21 +632,10 @@ TOOL_SPECS = (
                         "enum": list(_github_tool.ACTIONS),
                         "description": "What to do: " + ", ".join(_github_tool.ACTIONS) + ".",
                     },
-                    "repository": {"type": "STRING", "description": "owner/name, if known."},
-                    "repository_hint": {"type": "STRING", "description": "Repo name the user said."},
-                    "branch": {"type": "STRING", "description": "Branch name."},
-                    "from_ref": {"type": "STRING", "description": "Branch to start from."},
-                    "ref": {"type": "STRING", "description": "Commit, branch or tag."},
-                    "sha": {"type": "STRING", "description": "Commit sha."},
-                    "base": {"type": "STRING", "description": "Branch to merge into."},
-                    "head": {"type": "STRING", "description": "Branch to merge from."},
-                    "path": {"type": "STRING", "description": "File or directory path."},
-                    "content": {"type": "STRING", "description": "New file content."},
-                    "message": {"type": "STRING", "description": "Commit message."},
-                    "query": {"type": "STRING", "description": "Code search text."},
-                    "number": {"type": "INTEGER", "description": "Pull request number."},
-                    "per_page": {"type": "INTEGER", "description": "How many, 1 through 100."},
-                    "limit": {"type": "INTEGER", "description": "How many to return."},
+                    **{
+                        name: definition
+                        for name, definition in _github_parameter_union().items()
+                    },
                 },
                 "required": ["action"],
             },

@@ -450,6 +450,10 @@ async def dispatch_tool(
             name, arguments = github_tool.expand(arguments)
         except github_tool.UnknownAction as exc:
             return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
+        except github_tool.MissingArguments as exc:
+            # The action is real and something it needs is absent. Saying which is the difference
+            # between the model asking the user for a title and it guessing one.
+            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
 
     if name in _GITHUB_TOOL_NAMES:
         from app.plugins.github.chat_tools import _execute_github_tool

@@ -125,3 +125,45 @@ async def test_the_trace_records_the_action_not_only_the_tool(monkeypatch, tmp_p
     await run_tool_loop("u1", "c1", "branches?", history=[])
 
     assert turn_trace.recent()[0]["tool_chosen"] == "github:list_branches"
+
+
+def test_the_schema_carries_every_parameter_the_handlers_read() -> None:
+    """The first version of this schema was written by hand and lost five.
+
+    title, body, create, method and page. create_pull_request could not be called at all without
+    title. The union is computed from the seventeen now, so it cannot drift again.
+    """
+    from app.ai.execution.tool_registry import TOOL_SPECS, get_tool_spec
+
+    needed: set[str] = set()
+    for spec in TOOL_SPECS:
+        if spec.name.startswith("github_"):
+            needed |= set(spec.parameters.get("properties") or {})
+
+    collapsed = set(get_tool_spec("github").parameters["properties"])
+
+    assert needed - collapsed == set(), f"lost parameters: {sorted(needed - collapsed)}"
+    assert {"title", "body", "create", "page"} <= collapsed
+
+
+def test_a_missing_required_argument_says_which_one() -> None:
+    """A single JSON schema cannot express per-action requirements, so expand() enforces them."""
+    with pytest.raises(github_tool.MissingArguments) as caught:
+        github_tool.expand({"action": "create_pull_request", "repository": "o/r", "head": "feat"})
+
+    assert caught.value.missing == ("title",)
+    assert "title" in str(caught.value)
+
+
+def test_every_declared_requirement_is_a_real_parameter() -> None:
+    """A requirement naming a parameter the schema does not have is a call that can never succeed."""
+    from app.ai.execution.tool_registry import get_tool_spec
+
+    known = set(get_tool_spec("github").parameters["properties"])
+    unknown = {
+        action: [name for name in needed if name not in known]
+        for action, needed in github_tool.REQUIRED.items()
+    }
+    broken = {action: names for action, names in unknown.items() if names}
+
+    assert broken == {}, f"requirements naming parameters that do not exist: {broken}"
