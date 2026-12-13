@@ -14,6 +14,34 @@ marker exists so they can be selected on their own:
 
 from __future__ import annotations
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _clear_the_usage_counters():
+    """Every test starts with an empty daily quota.
+
+    The quota counts in usage_counters inside data/indoone_capabilities.db - a real file in the
+    repository that outlives the run. After enough runs the test subject `user-one` passed five
+    hundred and every test that calls /api/chat started getting "you have reached today's message
+    limit", with which test failed depending on how many times the suite had been run before. That
+    is not a test - it is a countdown.
+    """
+    from app.storage import database
+
+    def _clear() -> None:
+        try:
+            with database.connect() as db:
+                db.execute("DELETE FROM usage_counters")
+                db.commit()
+        except Exception:
+            # No store yet, or no table: nothing to clear.
+            pass
+
+    _clear()
+    yield
+    _clear()
+
 
 def pytest_configure(config) -> None:
     config.addinivalue_line(
@@ -87,3 +115,4 @@ os.environ.setdefault("INDOONE_CIRCUIT_HEALER_ENABLED", "false")
 os.environ.setdefault("INDOONE_KINGDOM_AUDITOR_ENABLED", "false")
 # The capability gate is exercised by its own suite.
 os.environ.setdefault("INDOONE_CAPABILITY_GATE_ENABLED", "false")
+

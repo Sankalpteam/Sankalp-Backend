@@ -760,7 +760,8 @@ async def run_tool_loop(
                 "ok": False,
                 "code": "TOOL_RETRY_EXHAUSTED",
                 "message": (
-                    f"{name} has already failed twice in this turn. Do not call it again. "
+                    f"{tool_breaker._spoken(name)} has already failed twice in this turn. "
+                    "Do not call it again. "
                     "Tell the user what is needed, or answer from what you already have."
                 ),
             }

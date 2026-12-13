@@ -270,6 +270,18 @@ def reset_burst_state() -> None:
         _buckets.clear()
 
 
+def reset_api_buckets() -> None:
+    """Clear the per-caller request buckets.
+
+    Two separate stores: the burst limiter above, and this one, which counts requests per subject
+    and address per minute. Only the first had a reset, so a test suite that calls /api/chat more
+    than thirty times in a minute started getting 429s from a bucket no fixture could clear - and
+    which test failed depended on the order they ran in.
+    """
+    with _buckets_lock:
+        _api_buckets.clear()
+
+
 # ---- the daily quota ------------------------------------------------------- #
 
 

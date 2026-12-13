@@ -80,10 +80,30 @@ def reset() -> None:
         _states.clear()
 
 
+def _spoken(tool: str) -> str:
+    """The tool's name as a person would say it.
+
+    The breaker keys on the handler - github_list_branches, prepare_email_to_send - because that is
+    what fails. Those names were reaching the model, and the model repeats what it is told, so a
+    user read "github_list_branches is being skipped" in the middle of a reply. The app calls it
+    GitHub and Email; so does this.
+    """
+    name = str(tool or "").strip()
+    if name.startswith("github_"):
+        return "GitHub"
+    if name.endswith(("_emails", "_email_drafts")) or name.startswith(("prepare_email", "create_email", "update_email")):
+        return "Email"
+    if name.startswith("instagram_"):
+        return "Instagram"
+    if name.startswith("code_"):
+        return "the code tools"
+    return name.replace("_", " ") or "that tool"
+
+
 def skip_message(tool: str) -> str:
     """What the model is told instead of running a tool that is known to be down."""
     return (
-        f"{tool} is being skipped for a short while because it failed repeatedly. "
+        f"{_spoken(tool)} is being skipped for a short while because it failed repeatedly. "
         "Tell the user it is not working right now and what they can do instead. "
         "Do not try it again in this turn."
     )
