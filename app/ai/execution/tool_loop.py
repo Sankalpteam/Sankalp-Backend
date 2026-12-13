@@ -105,12 +105,20 @@ _TOKEN_IN_PAYLOAD = frozenset(
 # runs, or the proposal is never stored and the user's CONFIRM has nothing to
 # replay. The executor still refuses to act without a valid token, so nothing runs
 # unapproved.
-_HOLDING_WRITE_TOOLS = frozenset(
-    {
-        "github_delete_branch",
-        "github_merge_pull_request",
-    }
-)
+# The GitHub writes that hold the proposal themselves, so the registry gate must not also refuse
+# them - the plugin issues the approval token and stores the pending action, and a refusal here
+# would mean the user's CONFIRM had nothing to replay.
+#
+# Derived from the plugin's own list rather than written out again. It was a hand-kept pair, and
+# the moment a third write joined the plugin's held set the two disagreed: the registry gate would
+# have fired first and the plugin's hold - the one that actually stores the proposal - never ran.
+def _holding_write_tools() -> frozenset[str]:
+    from app.plugins.github.chat_tools import _WRITE_TOOLS
+
+    return frozenset(_WRITE_TOOLS)
+
+
+_HOLDING_WRITE_TOOLS = _holding_write_tools()
 _TEXT_ARG_KEYS = ("expression", "text", "json", "code")
 
 
@@ -680,6 +688,23 @@ async def run_tool_loop(
     executed: list[tuple[str, str]] = []
 
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        # The action is resolved before anything keys off the name. One `github` tool covers
+        # seventeen capabilities, and a breaker keyed on "github" would open for all of them
+        # because three branch reads failed - skipping a repository list that would have worked.
+        action = ""
+        if name == github_tool.TOOL_NAME:
+            action = str(arguments.get("action") or "")
+            try:
+                name, arguments = github_tool.expand(arguments)
+            except github_tool.UnknownAction as exc:
+                failed = {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
+                executed.append((github_tool.TOOL_NAME, json.dumps(failed, ensure_ascii=False)))
+                return failed
+            except github_tool.MissingArguments as exc:
+                missing = {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
+                executed.append((github_tool.TOOL_NAME, json.dumps(missing, ensure_ascii=False)))
+                return missing
+
         # A tool that failed repeatedly is skipped, and the model is told why. Without this a
         # connector that is down costs a round and a provider request on every attempt.
         if name != "find_tools" and tool_breaker.is_open(user_id, name):
@@ -735,7 +760,7 @@ async def run_tool_loop(
 
         # The trace records the action, not only the tool. With one `github` covering seventeen
         # capabilities, "github" alone cannot tell a failing branch read from a failing merge.
-        trace.chose(f"{name}:{arguments['action']}" if name == github_tool.TOOL_NAME else name)
+        trace.chose(f"github:{action}" if action else name)
         result = await dispatch_tool(
             user_id,
             conversation_id,

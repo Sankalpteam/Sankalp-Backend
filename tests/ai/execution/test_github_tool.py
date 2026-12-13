@@ -167,3 +167,49 @@ def test_every_declared_requirement_is_a_real_parameter() -> None:
     broken = {action: names for action, names in unknown.items() if names}
 
     assert broken == {}, f"requirements naming parameters that do not exist: {broken}"
+
+
+@pytest.mark.asyncio
+async def test_one_failing_action_does_not_skip_the_others(monkeypatch, tmp_path) -> None:
+    """The breaker keys on the tool name, and one tool now covers seventeen capabilities.
+
+    Keyed on "github", three failed branch reads opened the breaker for every GitHub action - a
+    repository list that would have worked was skipped for a minute. The action is resolved before
+    the breaker sees the name.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_breaker
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    tool_breaker.reset()
+    codes: list[tuple[str, str]] = []
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, **kwargs):
+        for _ in range(3):
+            result = await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
+            codes.append(("list_branches", str(result.get("code") or "ok")))
+        result = await execute_tool("github", {"action": "list_repositories"})
+        codes.append(("list_repositories", str(result.get("code") or "ok")))
+        return "done"
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    await run_tool_loop("u1", "c1", "branches", history=[])
+
+    assert codes[2] == ("list_branches", "TOOL_RETRY_EXHAUSTED")
+    # Attempted, not skipped: the second action has its own breaker key.
+    assert codes[3][0] == "list_repositories"
+    assert codes[3][1] != "TOOL_SKIPPED"
+
+
+def test_the_registry_does_not_double_hold_a_write_the_plugin_holds() -> None:
+    """The plugin stores the proposal and issues the token; a refusal here leaves CONFIRM nothing
+    to replay. The exclusion is derived from the plugin's list so the two cannot disagree."""
+    from app.ai.execution.tool_loop import _HOLDING_WRITE_TOOLS
+    from app.plugins.github.chat_tools import _WRITE_TOOLS
+
+    assert set(_HOLDING_WRITE_TOOLS) == set(_WRITE_TOOLS)
