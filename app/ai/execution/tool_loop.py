@@ -383,6 +383,21 @@ async def dispatch_tool(
     approval_tokens: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Run one model-chosen tool and return a JSON-able result for the model."""
+
+    # One GitHub tool with an action, expanded before anything looks at the name.
+    #
+    # This used to sit further down, after the supervisor route lookup - so a call to `github`
+    # found no supervisor route and fell through to the plugin, which does not scrub. The
+    # supervisor is what strips home paths, credentials, JWTs and private keys out of a response
+    # and truncates a large diff; skipping it sent GitHub's raw payload to the model.
+    if name == github_tool.TOOL_NAME:
+        try:
+            name, arguments = github_tool.expand(arguments)
+        except github_tool.UnknownAction as exc:
+            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
+        except github_tool.MissingArguments as exc:
+            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
+
     if name in _EMAIL_TOOL_NAMES:
         from app.plugins.email.email_tools import execute_email_tool
 
@@ -450,18 +465,6 @@ async def dispatch_tool(
             "code": str(getattr(outcome, "error_code", "") or "GITHUB_ERROR"),
             "message": str(getattr(outcome, "error_message", "") or "The GitHub request could not be completed."),
         }
-
-    # One GitHub tool with an action, expanded back to the handler it names. The seventeen
-    # handlers are untouched; this is the only place the two shapes meet.
-    if name == github_tool.TOOL_NAME:
-        try:
-            name, arguments = github_tool.expand(arguments)
-        except github_tool.UnknownAction as exc:
-            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
-        except github_tool.MissingArguments as exc:
-            # The action is real and something it needs is absent. Saying which is the difference
-            # between the model asking the user for a title and it guessing one.
-            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
 
     if name in _GITHUB_TOOL_NAMES:
         from app.plugins.github.chat_tools import _execute_github_tool

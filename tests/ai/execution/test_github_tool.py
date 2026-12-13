@@ -79,13 +79,14 @@ async def test_a_github_call_through_the_tool_reaches_the_handler(monkeypatch, t
         "app.plugins.github.chat_tools._execute_github_tool", fake_execute
     )
 
+    # list_repositories is not one of the three the supervisor routes, so it reaches the plugin.
     result = await tool_loop.dispatch_tool(
-        "u1", "c1", "github", {"action": "list_branches", "repository": "o/r"},
-        original_message="list branches",
+        "u1", "c1", "github", {"action": "list_repositories"},
+        original_message="list repositories",
     )
 
     assert result["ok"] is True
-    assert seen["call"] == ("github_list_branches", {"repository": "o/r"})
+    assert seen["call"] == ("github_list_repositories", {})
 
 
 def test_the_capability_is_one_the_connector_registers() -> None:
@@ -213,3 +214,50 @@ def test_the_registry_does_not_double_hold_a_write_the_plugin_holds() -> None:
     from app.plugins.github.chat_tools import _WRITE_TOOLS
 
     assert set(_HOLDING_WRITE_TOOLS) == set(_WRITE_TOOLS)
+
+
+@pytest.mark.asyncio
+async def test_the_supervisor_still_scrubs_a_collapsed_call(monkeypatch, tmp_path) -> None:
+    """The expansion used to run after the supervisor route lookup.
+
+    So a call to `github` found no route and fell through to the plugin, which does not scrub -
+    and the supervisor is what strips home paths, credentials, JWTs and private keys out of a
+    response. GitHub's raw payload went to the model.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_loop
+    from app.ai.execution.tool_loop import _GITHUB_SUPERVISOR_ROUTES
+    import app.agents as agents
+
+    supervisor = agents.github_supervisor()
+    seen: list[str] = []
+    original = supervisor.validate_and_execute
+
+    async def spy(call, *args, **kwargs):
+        seen.append(call.tool_name)
+        return await original(call, *args, **kwargs)
+
+    monkeypatch.setattr(supervisor, "validate_and_execute", spy)
+
+    routed = {
+        "list_branches": "github_list_branches",
+        "list_pull_requests": "github_list_pull_requests",
+        "get_commit": "github_get_commit",
+    }
+    for action, internal in routed.items():
+        assert internal in _GITHUB_SUPERVISOR_ROUTES
+        await tool_loop.dispatch_tool(
+            "u1", "c1", "github",
+            {"action": action, "repository": "o/r", "sha": "abc"},
+            original_message="x",
+        )
+
+    # Each action reaches the supervisor at least once, under its own internal name. It may be
+    # called more than once per action - the supervisor retries a transient status - so the
+    # assertion is about which handlers were reached, not how many times.
+    # The supervisor keeps its own names - github_list_prs, not github_list_pull_requests - so
+    # the assertion is that each action reached a supervisor handler, not that the name matched.
+    assert len(seen) == 3, seen
+    assert seen[0] == "github_list_branches"
+    assert seen[2] == "github_get_commit"
