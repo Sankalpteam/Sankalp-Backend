@@ -1,0 +1,88 @@
+name: Tool-selection eval (pull request)
+
+# What this adds to the nightly run
+# ---------------------------------
+# `nightly-tool-eval.yml` measures the model's real choice over 40 cases, once a night.
+# A night is a long time to wait for a regression, so this runs a small sample on every
+# pull request that touches the chat or the tool path: six cases, a few paise, and the
+# job goes red when accuracy drops below the threshold.
+#
+# Six is deliberate. It catches a change that breaks tool selection outright - the
+# failure this replaced, where the model answered from memory because it could not see
+# the tool - and it stays cheap enough to run on every pull request. A smaller regression
+# is what the nightly run is for.
+#
+# When GEMINI_API_KEY is not configured the job skips instead of failing: a fork cannot
+# read the secret, and a red cross for a missing key teaches people to ignore the gate.
+
+on:
+  pull_request:
+    paths:
+      - "app/ai/execution/**"
+      - "app/ai/gateway/**"
+      - "app/ai/eval/**"
+      - "app/api/chat/**"
+      - "data/eval/**"
+      - "scripts/eval/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool-eval-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Is the key configured?
+        id: key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::GEMINI_API_KEY is not configured, so the live eval is skipped. The offline gates still run."
+          fi
+
+      - name: The golden set covers every tool
+        # Free, and it runs whether or not the key exists: a case that names a tool which
+        # was renamed measures nothing, and passes silently.
+        run: python -m pytest tests/ai/execution/test_tool_selection_golden.py -q
+
+      - name: Live eval, small sample
+        if: steps.key.outputs.present == 'yes'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          INDOONE_MODEL_BACKEND: gemini
+          INDOONE_EVAL_SAMPLE: "6"
+          INDOONE_EVAL_THRESHOLD: "0.83"
+          INDOONE_EVAL_REPORT: eval-report.json
+        run: python scripts/eval/live_tool_selection.py
+
+      - name: Upload the report
+        if: always() && steps.key.outputs.present == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tool-selection-eval-pr
+          path: eval-report.json
+          if-no-files-found: warn
+          retention-days: 14
