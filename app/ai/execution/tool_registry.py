@@ -108,7 +108,24 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 }
 
 
+from app.ai.execution import code_tool as _code_tool
 from app.ai.execution import github_tool as _github_tool
+from app.ai.execution import instagram_tool as _instagram_tool
+
+def _connector_parameter_union(prefix: str) -> dict[str, Any]:
+    """Every parameter any handler with this prefix reads.
+
+    Derived for the same reason as the GitHub union: a hand-kept copy lost five parameters there,
+    and one of them made a capability impossible to call.
+    """
+    union: dict[str, Any] = {}
+    for spec in TOOL_SPECS:
+        if not spec.name.startswith(prefix):
+            continue
+        for name, definition in (spec.parameters.get("properties") or {}).items():
+            union.setdefault(name, definition)
+    return union
+
 
 def _github_parameter_union() -> dict[str, Any]:
     """Every parameter any of the seventeen GitHub handlers reads.
@@ -608,7 +625,9 @@ TOOL_SPECS = (
     tuple(
         # The seventeen stay in the catalogue - the dispatcher, the approval rules and the
         # supervisor all resolve them by name - but they are no longer offered to the model.
-        replace(spec, model_facing=False) if spec.name.startswith("github_") else spec
+        replace(spec, model_facing=False)
+        if spec.name.startswith(("github_", "instagram_", "code_"))
+        else spec
         for spec in TOOL_SPECS
     )
     + (
@@ -649,6 +668,46 @@ TOOL_SPECS = (
             # authorization path instead of the expansion one.
             capability="repos.read",
             module="app.ai.execution.github_tool",
+        ),
+        ToolSpec(
+            "instagram",
+            "Read an Instagram account: profile, media list, one media item's details. "
+            "Pick the action first.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "action": {
+                        "type": "STRING",
+                        "enum": list(_instagram_tool.ACTIONS),
+                        "description": "What to do: " + ", ".join(_instagram_tool.ACTIONS) + ".",
+                    },
+                    **_connector_parameter_union("instagram_"),
+                },
+                "required": ["action"],
+            },
+            categories=("instagram", "external"),
+            connector_id="instagram",
+            capability="profile.read",
+            module="app.ai.execution.instagram_tool",
+        ),
+        ToolSpec(
+            "code",
+            "Read or change a code snippet: analyse it, suggest fixes, or transform it. "
+            "Pick the action first.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "action": {
+                        "type": "STRING",
+                        "enum": list(_code_tool.ACTIONS),
+                        "description": "What to do: " + ", ".join(_code_tool.ACTIONS) + ".",
+                    },
+                    **_connector_parameter_union("code_"),
+                },
+                "required": ["action"],
+            },
+            categories=("code",),
+            module="app.ai.execution.code_tool",
         ),
     )
 )

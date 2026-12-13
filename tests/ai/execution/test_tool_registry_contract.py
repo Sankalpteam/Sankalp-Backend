@@ -21,10 +21,11 @@ def test_every_registered_tool_has_runtime_implementation() -> None:
     known = {spec.name for spec in TOOL_SPECS}
     github_actions_resolve = set(github_tool.ACTIONS.values()).issubset(known)
 
+    collapsed = {"github", "email", "instagram", "code"}
     missing = sorted(
         spec.name
         for spec in TOOL_SPECS
-        if spec.name not in TOOLS and spec.name != github_tool.TOOL_NAME
+        if spec.name not in TOOLS and spec.name not in collapsed
     )
     assert missing == []
     assert github_actions_resolve

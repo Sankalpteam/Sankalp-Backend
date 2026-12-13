@@ -1,0 +1,58 @@
+"""Instagram and the code tools, one tool each with an action."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.ai.execution import code_tool, instagram_tool
+from app.ai.execution.tool_loop import model_tool_declarations
+from app.ai.execution.tool_registry import TOOL_SPECS
+
+
+def test_each_app_is_one_tool() -> None:
+    names = {d["name"] for d in model_tool_declarations("", full=True)}
+
+    assert {"instagram", "code"} <= names
+    assert not {n for n in names if n.startswith(("instagram_", "code_"))}
+
+
+def test_the_handlers_are_still_there_but_hidden() -> None:
+    by_name = {spec.name: spec for spec in TOOL_SPECS}
+
+    for module in (instagram_tool, code_tool):
+        for internal in module.ACTIONS.values():
+            assert internal in by_name
+            assert by_name[internal].model_facing is False
+
+
+@pytest.mark.parametrize("module", [instagram_tool, code_tool])
+def test_every_action_maps_to_a_real_handler(module) -> None:
+    known = {spec.name for spec in TOOL_SPECS}
+    assert set(module.ACTIONS.values()) <= known
+
+
+@pytest.mark.parametrize("module", [instagram_tool, code_tool])
+def test_a_missing_argument_says_which_one(module) -> None:
+    action = next(a for a, needed in module.REQUIRED.items() if needed)
+    with pytest.raises(module.MissingArguments) as caught:
+        module.expand({"action": action})
+
+    assert caught.value.missing
+    assert caught.value.missing[0] in str(caught.value)
+
+
+def test_the_capability_words_are_searchable() -> None:
+    """A collapsed tool has no per-capability name, so the action words have to count.
+
+    "branch eshtu ide" used to match the name github_list_branches. With one tool it matched
+    nothing, and a Kannada speaker asking about branches got no GitHub tool at all.
+    """
+    from app.ai.execution.tool_search import search_tool_names
+
+    for query, expected in (
+        ("branch eshtu ide", "github"),
+        ("repo branches torsu", "github"),
+        ("read an email", "email"),
+        ("analyse code", "code"),
+    ):
+        assert expected in search_tool_names(query, limit=5), query

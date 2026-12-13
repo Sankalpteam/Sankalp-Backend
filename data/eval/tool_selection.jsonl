@@ -88,23 +88,23 @@
 {"id": "sel-0088", "language": "kn", "message": "ಈ ಪ್ಯಾರಾದಲ್ಲಿ ಎಷ್ಟು ಪದಗಳು", "query": "count words in text", "expected": "text_stats"}
 {"id": "sel-0089", "language": "en", "message": "summarise the structure of this json", "query": "summarize json structure", "expected": "json_summary"}
 {"id": "sel-0090", "language": "hi", "message": "json की structure बताओ", "query": "summarize json structure", "expected": "json_summary"}
-{"id": "sel-0091", "language": "en", "message": "check this python code for problems", "query": "static code analysis", "expected": "code_analysis"}
-{"id": "sel-0092", "language": "kn", "message": "ಈ ಕೋಡ್ ಪರಿಶೀಲಿಸು", "query": "static code analysis", "expected": "code_analysis"}
-{"id": "sel-0093", "language": "en", "message": "how do I fix this code", "query": "suggest fixes for code", "expected": "code_fix_suggestions"}
-{"id": "sel-0094", "language": "hi", "message": "इस code को कैसे ठीक करूँ", "query": "suggest fixes for code", "expected": "code_fix_suggestions"}
-{"id": "sel-0095", "language": "en", "message": "convert this python to javascript", "query": "transform code to another language", "expected": "code_transform"}
-{"id": "sel-0096", "language": "kn", "message": "ಈ ಕೋಡ್ javascript ಗೆ ಬದಲಿಸು", "query": "transform code to another language", "expected": "code_transform"}
+{"id": "sel-0091", "language": "en", "message": "check this python code for problems", "query": "static code analysis", "expected": "code", "action": "analyse"}
+{"id": "sel-0092", "language": "kn", "message": "ಈ ಕೋಡ್ ಪರಿಶೀಲಿಸು", "query": "static code analysis", "expected": "code", "action": "analyse"}
+{"id": "sel-0093", "language": "en", "message": "how do I fix this code", "query": "suggest fixes for code", "expected": "code", "action": "suggest_fixes"}
+{"id": "sel-0094", "language": "hi", "message": "इस code को कैसे ठीक करूँ", "query": "suggest fixes for code", "expected": "code", "action": "suggest_fixes"}
+{"id": "sel-0095", "language": "en", "message": "convert this python to javascript", "query": "transform code to another language", "expected": "code", "action": "transform"}
+{"id": "sel-0096", "language": "kn", "message": "ಈ ಕೋಡ್ javascript ಗೆ ಬದಲಿಸು", "query": "transform code to another language", "expected": "code", "action": "transform"}
 {"id": "sel-0097", "language": "en", "message": "run this script and show the output", "query": "run code in a sandbox", "expected": "sandbox_execution"}
 {"id": "sel-0098", "language": "hi", "message": "यह script चलाओ", "query": "run code in a sandbox", "expected": "sandbox_execution"}
 {"id": "sel-0099", "language": "en", "message": "analyse this csv and tell me the totals", "query": "analyse a dataset", "expected": "data_analysis"}
 {"id": "sel-0100", "language": "kn", "message": "ಈ csv ವಿಶ್ಲೇಷಿಸು", "query": "analyse a dataset", "expected": "data_analysis"}
 {"id": "sel-0101", "language": "hi", "message": "इस csv का analysis करो", "query": "analyse a dataset", "expected": "data_analysis"}
-{"id": "sel-0102", "language": "en", "message": "show the instagram profile", "query": "instagram profile", "expected": "instagram_get_profile"}
-{"id": "sel-0103", "language": "kn", "message": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಪ್ರೊಫೈಲ್ ತೋರಿಸು", "query": "instagram profile", "expected": "instagram_get_profile"}
-{"id": "sel-0104", "language": "en", "message": "list my instagram posts", "query": "list instagram media", "expected": "instagram_list_media"}
-{"id": "sel-0105", "language": "hi", "message": "instagram posts दिखाओ", "query": "list instagram media", "expected": "instagram_list_media"}
-{"id": "sel-0106", "language": "en", "message": "how many likes did that instagram post get", "query": "instagram media details", "expected": "instagram_get_media_details"}
-{"id": "sel-0107", "language": "kn", "message": "ಆ ಪೋಸ್ಟ್‌ಗೆ ಎಷ್ಟು ಲೈಕ್", "query": "instagram media details", "expected": "instagram_get_media_details"}
+{"id": "sel-0102", "language": "en", "message": "show the instagram profile", "query": "instagram profile", "expected": "instagram", "action": "get_profile"}
+{"id": "sel-0103", "language": "kn", "message": "ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಪ್ರೊಫೈಲ್ ತೋರಿಸು", "query": "instagram profile", "expected": "instagram", "action": "get_profile"}
+{"id": "sel-0104", "language": "en", "message": "list my instagram posts", "query": "list instagram media", "expected": "instagram", "action": "list_media"}
+{"id": "sel-0105", "language": "hi", "message": "instagram posts दिखाओ", "query": "list instagram media", "expected": "instagram", "action": "list_media"}
+{"id": "sel-0106", "language": "en", "message": "how many likes did that instagram post get", "query": "instagram media details", "expected": "instagram", "action": "get_media_details"}
+{"id": "sel-0107", "language": "kn", "message": "ಆ ಪೋಸ್ಟ್‌ಗೆ ಎಷ್ಟು ಲೈಕ್", "query": "instagram media details", "expected": "instagram", "action": "get_media_details"}
 {"id": "sel-0108", "language": "en", "message": "schedule a training build for tonight", "query": "schedule a build task", "expected": "task_schedule_build"}
 {"id": "sel-0109", "language": "hi", "message": "रात के लिए build schedule करो", "query": "schedule a build task", "expected": "task_schedule_build"}
 {"id": "sel-0110", "language": "en", "message": "write a story about a king", "query": "write a story about a king", "expected": null}

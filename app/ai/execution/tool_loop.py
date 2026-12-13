@@ -636,11 +636,11 @@ _COLLAPSED_TOOLS: dict[str, Any] = {}
 
 
 def _collapsed() -> dict[str, Any]:
-    from app.ai.execution import email_tool, github_tool
+    from app.ai.execution import code_tool, email_tool, github_tool, instagram_tool
 
     if not _COLLAPSED_TOOLS:
-        _COLLAPSED_TOOLS[github_tool.TOOL_NAME] = github_tool
-        _COLLAPSED_TOOLS[email_tool.TOOL_NAME] = email_tool
+        for module in (github_tool, email_tool, instagram_tool, code_tool):
+            _COLLAPSED_TOOLS[module.TOOL_NAME] = module
     return _COLLAPSED_TOOLS
 
 

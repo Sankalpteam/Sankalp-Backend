@@ -241,8 +241,15 @@ def _query_terms(text: str) -> list[str]:
     return _query_tokens(text)[0]
 
 
-def _entry(name: str, description: str, parameters: Any) -> _Entry:
-    """One searchable tool: its name, its description, and its argument names."""
+def _entry(
+    name: str, description: str, parameters: Any, also_named: Iterable[str] = ()
+) -> _Entry:
+    """One searchable tool: its name, its description, and its argument names.
+
+    ``also_named`` is for a collapsed tool: `github` covers seventeen capabilities, and the words
+    a user asks with - branch, commit, pull request - are now action values rather than tool names.
+    They count as name tokens, because a capability word is the same evidence a tool name is.
+    """
 
     argument_words: list[str] = []
     if isinstance(parameters, dict):
@@ -252,11 +259,15 @@ def _entry(name: str, description: str, parameters: Any) -> _Entry:
                 argument_words.append(str(key).replace("_", " "))
                 if isinstance(value, dict) and value.get("description"):
                     argument_words.append(str(value["description"]))
-    text = " ".join([description or "", " ".join(argument_words)])
+    extra = list(also_named)
+    text = " ".join([description or "", " ".join(argument_words), " ".join(extra)])
     return _Entry(
         name=name,
         description=str(description or ""),
-        name_tokens=frozenset(_tokens(name.replace("_", " "))),
+        name_tokens=frozenset(
+            set(_tokens(name.replace("_", " ")))
+            | {t for value in extra for t in _tokens(value.replace("_", " "))}
+        ),
         text_tokens=frozenset(_tokens(text)),
     )
 
@@ -264,8 +275,15 @@ def _entry(name: str, description: str, parameters: Any) -> _Entry:
 def _catalogue(extra_declarations: Iterable[dict[str, Any]] = ()) -> list[_Entry]:
     """Every tool that can be discovered, from the one place tools are defined."""
 
+    from app.ai.execution import code_tool, email_tool, github_tool, instagram_tool
+
+    collapsed = {
+        module.TOOL_NAME: tuple(module.ACTIONS)
+        for module in (github_tool, email_tool, instagram_tool, code_tool)
+    }
+
     entries = [
-        _entry(spec.name, spec.description, spec.parameters)
+        _entry(spec.name, spec.description, spec.parameters, collapsed.get(spec.name, ()))
         for spec in TOOL_SPECS
         if getattr(spec, "model_facing", True)
     ]

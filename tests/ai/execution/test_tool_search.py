@@ -33,7 +33,7 @@ def test_it_finds_the_writing_tools_for_a_write_request() -> None:
 def test_it_finds_the_local_tools() -> None:
     assert "json_summary" in tool_search.search_tool_names("summarize a json document")
     assert "data_analysis" in tool_search.search_tool_names("analyze a csv dataset")
-    assert "code_analysis" in tool_search.search_tool_names("run some code")
+    assert "code" in tool_search.search_tool_names("run some code")
 
 
 @pytest.mark.parametrize(
