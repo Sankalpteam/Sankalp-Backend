@@ -524,6 +524,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                             history=history,
                             approval_tokens=body.approval_tokens,
                             extra_system_instruction=extra_instruction,
+                            surface="api",
                         )
                         if tool_reply is not None:
                             _claim_executor(_turn, "tool_loop")

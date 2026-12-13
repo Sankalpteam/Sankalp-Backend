@@ -1,0 +1,96 @@
+"""One row per turn, and it never breaks the turn it is measuring."""
+
+from __future__ import annotations
+
+import asyncio
+
+import pytest
+
+from app.ai.execution import turn_trace
+from app.ai.execution.tool_loop import run_tool_loop
+from app.ai.execution.turn_trace import TurnTrace
+
+
+@pytest.fixture(autouse=True)
+def _db(tmp_path, monkeypatch):
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+
+def test_a_turn_is_recorded_with_what_it_chose() -> None:
+    trace = TurnTrace(user_id="u1", conversation_id="c1", surface="api", tools_offered=43)
+    trace.chose("festival_lookup")
+    trace.chose("calculator")
+    trace.failed("calendar had no entry")
+    trace.close()
+
+    row = turn_trace.recent()[0]
+
+    assert row["user_id"] == "u1"
+    assert row["surface"] == "api"
+    assert row["tools_offered"] == 43
+    assert row["tool_chosen"] == "festival_lookup", "the first tool is the one that matters"
+    assert row["tool_calls"] == 2
+    assert row["outcome"] == "ok"
+    assert row["reason"] == "calendar had no entry"
+
+
+def test_a_trace_that_cannot_be_written_does_not_raise(monkeypatch) -> None:
+    """A trace that breaks a turn is worse than no trace: the user asked a question."""
+
+    def broken():
+        raise RuntimeError("the store is gone")
+
+    monkeypatch.setattr(turn_trace, "ensure_schema", broken)
+
+    trace = TurnTrace(user_id="u1")
+    trace.chose("calculator")
+    trace.close()  # must not raise
+
+
+def test_the_trace_holds_no_message_text() -> None:
+    """The row carries counts and names. What the person typed is not in this table."""
+    trace = TurnTrace(user_id="u1", conversation_id="c1")
+    trace.chose("calculator")
+    trace.failed("Only numeric arithmetic is allowed")
+    trace.close()
+
+    row = turn_trace.recent()[0]
+
+    for column, value in row.items():
+        if isinstance(value, str):
+            assert "what is" not in value, column
+
+
+def test_per_tool_stats_count_outcomes() -> None:
+    for outcome in ("ok", "ok", "tool_failed"):
+        trace = TurnTrace(user_id="u1")
+        trace.chose("festival_lookup")
+        trace.close(outcome)
+
+    stats = turn_trace.tool_stats(since_hours=24)
+    by_outcome = {row["outcome"]: row["turns"] for row in stats if row["tool_chosen"] == "festival_lookup"}
+
+    assert by_outcome == {"ok": 2, "tool_failed": 1}
+
+
+@pytest.mark.asyncio
+async def test_the_loop_writes_a_row_for_the_turn(monkeypatch) -> None:
+    """Every surface comes through run_tool_loop, so this is where the row comes from."""
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, **kwargs):
+        await execute_tool("festival_lookup", {"festival": "Ugadi"})
+        return "Ugadi is on 19 March 2026."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "ಯುಗಾದಿ ಯಾವಾಗ", history=[], surface="channel")
+
+    assert answer == "Ugadi is on 19 March 2026."
+    row = turn_trace.recent()[0]
+    assert row["tool_chosen"] == "festival_lookup"
+    assert row["outcome"] == "ok"
+    assert row["surface"] == "channel"
+    assert row["tools_offered"] > 30

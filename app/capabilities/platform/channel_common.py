@@ -308,6 +308,7 @@ async def _generate_with_history(owner_user_id: str, channel: str, sender_id: st
                 text,
                 history=history,
                 extra_system_instruction=instruction,
+                surface="channel",
             )
         except Exception:
             # The plain reply below is the fallback: one provider hiccup must not cost

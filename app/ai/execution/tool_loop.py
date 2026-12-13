@@ -19,6 +19,7 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
+from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
 from app.ai.gateway.provider_policy import is_primary_backend_enabled
@@ -608,6 +609,7 @@ async def run_tool_loop(
     history: list[tuple[str, str]] | None = None,
     approval_tokens: Iterable[str] | None = None,
     extra_system_instruction: str = "",
+    surface: str = "api",
 ) -> str | None:
     """Run the unified tool loop.
 
@@ -626,6 +628,11 @@ async def run_tool_loop(
     write_done = {"value": False}
     # Once an external write has been attempted, the same invocation cannot be
     # re-executed during this turn, even if Gemini/Groq repeats the tool call.
+    # One row per turn, written at the end whatever happened. Every surface comes through this
+    # function, so this is the one place a trace can be complete.
+    trace = TurnTrace(user_id=user_id, conversation_id=conversation_id, surface=surface)
+    trace.tools_offered = len(model_tool_declarations(user_id, full=True))
+
     # This is request-scoped protection, not cross-request durable idempotency.
     attempted_writes: set[tuple[str, str]] = set()
     # Tools the model asked for with find_tools, so later rounds can call them.
@@ -690,6 +697,7 @@ async def run_tool_loop(
             # remote provider failed to apply a write.
             attempted_writes.add(fingerprint)
 
+        trace.chose(name)
         result = await dispatch_tool(
             user_id,
             conversation_id,
@@ -698,6 +706,8 @@ async def run_tool_loop(
             original_message=message,
             approval_tokens=tokens,
         )
+        if not result.get("ok"):
+            trace.failed(str(result.get("message") or result.get("code") or "tool failed"))
         if name in _EMAIL_WRITE_TOOLS and result.get("ok") is True:
             write_done["value"] = True
         try:
@@ -732,7 +742,9 @@ async def run_tool_loop(
     try:
         answer = await generate_gemini_function_call_reply(message, **_shared)
         if executed and not all(_successful_tool_result(output) for _, output in executed):
+            trace.close("tool_failed")
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."
+        trace.close("ok" if executed else "no_tool")
         return answer
     except ModelBusyError:
         # If Gemini fails before executing a tool, Groq must receive the same
@@ -741,10 +753,13 @@ async def run_tool_loop(
             from app.ai.gateway.groq_service import groq_available
             from app.ai.gateway.groq_tool_service import generate_groq_function_call_reply
             if not groq_available():
+                trace.close("model_failed")
                 raise
             answer = await generate_groq_function_call_reply(message, **_shared)
+            trace.close("ok" if executed else "no_tool")
             return answer
         if any(not _successful_tool_result(output) for _, output in executed):
+            trace.close("tool_failed")
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."
         # Gemini is at its limit. The tools may already have run, so the answer is written from
         # what they returned rather than from nothing: dropping the results here is what made a
@@ -757,8 +772,10 @@ async def run_tool_loop(
         )
 
         if answer is None:
+            trace.close("model_failed")
             raise
 
+        trace.close("ok")
         logger.warning(
             "tool loop fell back to Groq after %d tool result(s): %s",
             len(executed),

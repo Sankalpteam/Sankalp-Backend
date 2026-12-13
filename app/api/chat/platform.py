@@ -171,7 +171,7 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             if tool_reply is None:
                 tool_reply = await run_tool_loop(
                     user_id, conversation_id, body.message, history=history,
-                    extra_system_instruction=accounts,
+                    extra_system_instruction=accounts, surface="stream",
                 )
         except Exception:
             logger.exception("Sankalp streaming tool routing failed")
