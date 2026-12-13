@@ -399,54 +399,15 @@ async def dispatch_tool(
     # found no supervisor route and fell through to the plugin, which does not scrub. The
     # supervisor is what strips home paths, credentials, JWTs and private keys out of a response
     # and truncates a large diff; skipping it sent GitHub's raw payload to the model.
-    if name == github_tool.TOOL_NAME:
-        try:
-            name, arguments = github_tool.expand(arguments)
-        except github_tool.UnknownAction as exc:
-            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
-        except github_tool.MissingArguments as exc:
-            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
-
-    if name == email_tool.TOOL_NAME:
-        try:
-            name, arguments = email_tool.expand(arguments)
-        except email_tool.UnknownAction as exc:
-            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
-        except email_tool.MissingArguments as exc:
-            return {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
-
-    if name in _EMAIL_TOOL_NAMES:
-        from app.plugins.email.email_tools import execute_email_tool
-
-        return await execute_email_tool(
-            user_id, conversation_id, name, arguments, original_message=original_message
-        )
-
-    if name == "execute_python_snippet":
-        # Through agent 15: it checks the shape of the code against an AST whitelist, runs it
-        # in a child process with CPU and memory limits, and reports a killed child as a
-        # timeout rather than as a crash.
-        from app.agents import code_sandbox
-
-        sandbox = code_sandbox()
-        outcome = sandbox.validate_and_execute(
-            sandbox.SandboxToolCall("execute_python_snippet", dict(arguments))
-        )
-        envelope = sandbox.envelope(outcome)
-
-        return {
-            "ok": envelope["status"] == "success",
-            "result": envelope["payload"],
-            "code": str(getattr(outcome, "error_code", "") or "") if envelope["status"] != "success" else "",
-            "message": str(getattr(outcome, "error_message", "") or ""),
-        }
+    name, arguments, _action, failure = resolve_collapsed(name, arguments)
+    if failure is not None:
+        return failure
 
     route = _GITHUB_SUPERVISOR_ROUTES.get(name)
     if route is not None:
-        # Through agent 11, which validates the call, keeps the token out of every
-        # structure it returns, scrubs home paths and credentials out of the payload and
-        # truncates a large diff at 10k characters. The plugin path stays for the tools
-        # the supervisor does not declare.
+        # Through agent 11, which validates the call, keeps the token out of every structure it
+        # returns, scrubs home paths and credentials out of the payload and truncates a large diff
+        # at 10k characters. The plugin path stays for the tools the supervisor does not declare.
         from app.agents import github_supervisor
 
         supervisor = github_supervisor()
@@ -472,8 +433,6 @@ async def dispatch_tool(
             return {
                 "ok": True,
                 "result": envelope["payload"]["data"],
-                # The scrubbed text is what the model reads; the raw data rides along for
-                # anything downstream that needs structure.
                 "sanitized_text": str(getattr(outcome, "sanitized_output", "") or ""),
             }
 
@@ -481,6 +440,32 @@ async def dispatch_tool(
             "ok": False,
             "code": str(getattr(outcome, "error_code", "") or "GITHUB_ERROR"),
             "message": str(getattr(outcome, "error_message", "") or "The GitHub request could not be completed."),
+        }
+
+    if name in _EMAIL_TOOL_NAMES:
+        from app.plugins.email.email_tools import execute_email_tool
+
+        return await execute_email_tool(
+            user_id, conversation_id, name, arguments, original_message=original_message
+        )
+
+    if name == "execute_python_snippet":
+        # Through agent 15: it checks the shape of the code against an AST whitelist, runs it
+        # in a child process with CPU and memory limits, and reports a killed child as a
+        # timeout rather than as a crash.
+        from app.agents import code_sandbox
+
+        sandbox = code_sandbox()
+        outcome = sandbox.validate_and_execute(
+            sandbox.SandboxToolCall("execute_python_snippet", dict(arguments))
+        )
+        envelope = sandbox.envelope(outcome)
+
+        return {
+            "ok": envelope["status"] == "success",
+            "result": envelope["payload"],
+            "code": str(getattr(outcome, "error_code", "") or "") if envelope["status"] != "success" else "",
+            "message": str(getattr(outcome, "error_message", "") or ""),
         }
 
     if name in _GITHUB_TOOL_NAMES:
@@ -643,6 +628,48 @@ async def _answer_from_tool_results(
         return None
 
 
+# The collapsed tools and the module that maps their action back to a handler. One table, so a
+# third collapse cannot be wired into the dispatcher and forgotten in the loop - which is exactly
+# what happened to email: GitHub's action was resolved before the breaker and the trace saw it,
+# and email's was not, so eleven capabilities shared one breaker row and one trace line.
+_COLLAPSED_TOOLS: dict[str, Any] = {}
+
+
+def _collapsed() -> dict[str, Any]:
+    from app.ai.execution import email_tool, github_tool
+
+    if not _COLLAPSED_TOOLS:
+        _COLLAPSED_TOOLS[github_tool.TOOL_NAME] = github_tool
+        _COLLAPSED_TOOLS[email_tool.TOOL_NAME] = email_tool
+    return _COLLAPSED_TOOLS
+
+
+def resolve_collapsed(
+    name: str, arguments: dict[str, Any]
+) -> tuple[str, dict[str, Any], str, dict[str, Any] | None]:
+    """Expand a collapsed tool. Returns (name, arguments, action, failure).
+
+    ``failure`` is a result to return as-is when the action is unknown or short of an argument;
+    the caller hands it back rather than guessing.
+    """
+    module = _collapsed().get(name)
+    if module is None:
+        return name, arguments, "", None
+
+    action = str((arguments or {}).get("action") or "")
+    try:
+        name, arguments = module.expand(arguments)
+    except module.UnknownAction as exc:
+        return name, arguments, action, {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
+    except module.MissingArguments as exc:
+        return name, arguments, action, {
+            "ok": False,
+            "code": "MISSING_ARGUMENTS",
+            "message": str(exc),
+        }
+    return name, arguments, action, None
+
+
 async def run_tool_loop(
     user_id: str,
     conversation_id: str,
@@ -711,19 +738,11 @@ async def run_tool_loop(
         # The action is resolved before anything keys off the name. One `github` tool covers
         # seventeen capabilities, and a breaker keyed on "github" would open for all of them
         # because three branch reads failed - skipping a repository list that would have worked.
-        action = ""
-        if name == github_tool.TOOL_NAME:
-            action = str(arguments.get("action") or "")
-            try:
-                name, arguments = github_tool.expand(arguments)
-            except github_tool.UnknownAction as exc:
-                failed = {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
-                executed.append((github_tool.TOOL_NAME, json.dumps(failed, ensure_ascii=False)))
-                return failed
-            except github_tool.MissingArguments as exc:
-                missing = {"ok": False, "code": "MISSING_ARGUMENTS", "message": str(exc)}
-                executed.append((github_tool.TOOL_NAME, json.dumps(missing, ensure_ascii=False)))
-                return missing
+        requested = name
+        name, arguments, action, failure = resolve_collapsed(name, arguments)
+        if failure is not None:
+            executed.append((name, json.dumps(failure, ensure_ascii=False)))
+            return failure
 
         # A tool that failed repeatedly is skipped, and the model is told why. Without this a
         # connector that is down costs a round and a provider request on every attempt.
@@ -780,7 +799,7 @@ async def run_tool_loop(
 
         # The trace records the action, not only the tool. With one `github` covering seventeen
         # capabilities, "github" alone cannot tell a failing branch read from a failing merge.
-        trace.chose(f"github:{action}" if action else name)
+        trace.chose(f"{requested}:{action}" if action else name)
         result = await dispatch_tool(
             user_id,
             conversation_id,
