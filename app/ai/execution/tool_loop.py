@@ -19,7 +19,7 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
-from app.ai.execution import tool_breaker
+from app.ai.execution import prompt_registry, tool_breaker
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
@@ -749,16 +749,23 @@ async def run_tool_loop(
             executed.append((name, str(result)[:4_000]))
         return result
 
+    # The instruction and the version that produced it, read fresh each turn so a rollback
+    # written to the override file takes effect on the next message rather than a redeploy.
+    _prompt_text, _prompt_version = prompt_registry.instruction_with_version(
+        _UNIFIED_SYSTEM_INSTRUCTION, extra_system_instruction
+    )
+    trace.prompt_version = _prompt_version
+
     _shared = dict(
         history=history,
         # A callable, not a list: the provider asks for the declarations each round so
         # a tool found with find_tools becomes callable immediately.
         tool_declarations=declarations,
         execute_tool=execute_tool,
-        extra_system_instruction=(
-            _UNIFIED_SYSTEM_INSTRUCTION
-            + ("\n\n" + extra_system_instruction.strip() if extra_system_instruction.strip() else "")
-        ),
+        # The prompt carries a version, and the version goes in the trace. Without it a
+        # regression cannot be attributed: the answer got worse and nothing says whether the
+        # model, the tools or the words changed.
+        extra_system_instruction=_prompt_text,
         # AUTO, always: the model decides whether the question needs a tool. "ANY" forced one
         # on every message a regex thought looked like an action.
         tool_mode="AUTO",

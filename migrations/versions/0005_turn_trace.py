@@ -41,6 +41,7 @@ def upgrade() -> None:
             input_tokens INTEGER NOT NULL DEFAULT 0,
             output_tokens INTEGER NOT NULL DEFAULT 0,
             cost_paise REAL NOT NULL DEFAULT 0,
+            prompt_version TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
         """

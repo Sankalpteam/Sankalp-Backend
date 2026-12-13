@@ -47,6 +47,7 @@ class TurnTrace:
     input_tokens: int = 0
     output_tokens: int = 0
     cost_paise: float = 0.0
+    prompt_version: str = ""
     key: str = field(default_factory=lambda: uuid.uuid4().hex)
 
     def chose(self, name: str) -> None:
@@ -93,8 +94,8 @@ def write(trace: TurnTrace) -> None:
             db.execute(
                 "INSERT INTO turn_trace (turn_key, user_id, conversation_id, surface, "
                 "tools_offered, tool_chosen, tool_calls, outcome, reason, rounds, latency_ms, "
-                "input_tokens, output_tokens, cost_paise) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "input_tokens, output_tokens, cost_paise, prompt_version) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
                     trace.key,
                     str(trace.user_id or "")[:256],
@@ -110,6 +111,7 @@ def write(trace: TurnTrace) -> None:
                     max(0, int(trace.input_tokens)),
                     max(0, int(trace.output_tokens)),
                     max(0.0, float(trace.cost_paise)),
+                    str(trace.prompt_version or "")[:64],
                 ),
             )
             db.commit()
