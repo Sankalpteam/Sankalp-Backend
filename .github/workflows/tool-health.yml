@@ -1,0 +1,59 @@
+name: Tool health
+
+# Runs the per-tool check against the production trace and goes red when a tool is failing.
+# It needs the production database, so it reads it from a secret rather than building one:
+# a check against an empty database would report health forever.
+#
+# Without the secret the job skips with a notice. A red cross for a missing secret teaches
+# people to ignore the colour, and this check exists to be believed.
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: "Window to look at"
+        required: false
+        default: "6"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tool-health
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Is the production trace reachable?
+        id: db
+        env:
+          INDOONE_CAPABILITY_DB: ${{ secrets.INDOONE_CAPABILITY_DB }}
+        run: |
+          if [ -n "$INDOONE_CAPABILITY_DB" ]; then
+            echo "present=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::INDOONE_CAPABILITY_DB is not configured, so the tool health check is skipped."
+          fi
+
+      - name: Per-tool health
+        if: steps.db.outputs.present == 'yes'
+        env:
+          INDOONE_CAPABILITY_DB: ${{ secrets.INDOONE_CAPABILITY_DB }}
+        run: python scripts/ops/tool_health.py --hours ${{ github.event.inputs.hours || '6' }}
