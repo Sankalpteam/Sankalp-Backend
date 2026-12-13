@@ -34,11 +34,40 @@ def build_sandbox_request(language: str, code: str) -> dict[str, object]:
 
 
 def sandbox_execution_tool(payload: str) -> str:
+    """Run the code, through agent 15.
+
+    This used to end at build_sandbox_request, which validates the language and returns a
+    description of what would be run. So the tool named "sandbox_execution" never executed
+    anything: the model asked it to run code and got a JSON echo, and the AST whitelist, the CPU
+    limit and the no-network rule were never reached.
+
+    The runner is the same one the internal `execute_python_snippet` name uses. Only Python has a
+    runner; another language says so plainly rather than returning a request object.
+    """
     import json
 
     data = json.loads(payload)
-    language = str(data.get("language", ""))
+    language = str(data.get("language") or "python").strip().lower()
     code = data.get("code", "")
     if not isinstance(code, str):
         raise ValueError("code must be a string")
-    return json.dumps(build_sandbox_request(language, code), ensure_ascii=False, sort_keys=True)
+
+    if language not in {"python", "py", "python3"}:
+        return json.dumps(
+            {
+                "error": (
+                    f"There is no runner for {language} here. Python runs; for anything else, "
+                    "write the equivalent Python or run it yourself."
+                )
+            },
+            ensure_ascii=False,
+        )
+
+    from app.agents import code_sandbox
+
+    runner = code_sandbox()
+    outcome = runner.validate_and_execute(
+        runner.SandboxToolCall("execute_python_snippet", {"code": code})
+    )
+    envelope = runner.envelope(outcome)
+    return json.dumps(envelope.get("payload") or envelope, ensure_ascii=False)

@@ -112,3 +112,29 @@ def test_find_tools_returns_a_tool_the_model_can_actually_call() -> None:
         found = set(search_tool_names(query, limit=5))
         assert not (found & internal), f"{query} returned a hidden name: {found & internal}"
         assert found <= offered
+
+
+@pytest.mark.asyncio
+async def test_the_sandbox_tool_actually_runs_code(monkeypatch, tmp_path) -> None:
+    """It was named `sandbox_execution` and ended at build_sandbox_request.
+
+    That function validates the language and returns a description of what would be run - so the
+    tool never executed anything, and the AST whitelist, the CPU limit and the no-network rule
+    were never reached. Both names reach agent 15's runner now.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+    monkeypatch.setenv("INDOONE_CHAT_SANDBOX_ENABLED", "true")
+    monkeypatch.setenv("INDOONE_APPROVAL_SECRET", "x" * 32)
+
+    from app.ai.execution import tool_loop
+    from app.ai.execution.approval import issue_approval_token
+
+    token = issue_approval_token("u1", "sandbox_execution", ttl_seconds=300)
+    result = await tool_loop.dispatch_tool(
+        "u1", "c1", "sandbox_execution",
+        {"code": "print(6 * 7)", "language": "python"},
+        original_message="run this", approval_tokens=(token,),
+    )
+
+    assert result["ok"] is True
+    assert "42" in result["result"]["stdout"]

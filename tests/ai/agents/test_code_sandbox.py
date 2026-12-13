@@ -23,11 +23,26 @@ def test_sandbox_rejects_invalid_language_and_empty_code() -> None:
         build_sandbox_request("python", "   ")
 
 
-def test_sandbox_tool_returns_json_contract() -> None:
+def test_sandbox_tool_runs_rather_than_describing(monkeypatch) -> None:
+    """It used to return a description of what would be run.
+
+    A tool named sandbox_execution that never executes is worse than no tool: the model asks it to
+    run code, gets a JSON echo, and the AST whitelist and CPU limit are never reached.
+    """
+    monkeypatch.setenv("INDOONE_CHAT_SANDBOX_ENABLED", "true")
+
     payload = json.dumps({"language": "python", "code": "print('hello')"})
     result = json.loads(sandbox_execution_tool(payload))
-    assert result["execution"] == "disabled"
-    assert result["language"] == "python"
+
+    assert "execution" not in result, result
+    assert "hello" in json.dumps(result)
+
+
+def test_another_language_says_there_is_no_runner() -> None:
+    """Rather than returning a request object that looks like a result."""
+    result = json.loads(sandbox_execution_tool(json.dumps({"language": "rust", "code": "fn main(){}"})))
+
+    assert "no runner" in result["error"]
 
 
 def test_agent_requires_approval_for_sandbox_execution() -> None:

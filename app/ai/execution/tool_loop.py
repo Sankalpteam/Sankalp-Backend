@@ -457,7 +457,7 @@ async def dispatch_tool(
 
         sandbox = code_sandbox()
         outcome = sandbox.validate_and_execute(
-            sandbox.SandboxToolCall("execute_python_snippet", dict(arguments))
+            sandbox.SandboxToolCall("execute_python_snippet", {"code": str(arguments.get("code") or "")})
         )
         envelope = sandbox.envelope(outcome)
 
