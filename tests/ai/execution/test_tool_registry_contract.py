@@ -9,8 +9,25 @@ from app.ai.execution.tools import TOOLS
 
 
 def test_every_registered_tool_has_runtime_implementation() -> None:
-    missing = sorted(spec.name for spec in TOOL_SPECS if spec.name not in TOOLS)
+    """Every tool a caller can name has somewhere to run.
+
+    `github` is one tool with an action now: its implementation is the expansion in
+    github_tool.expand plus the seventeen handlers behind it, so it is not a key in TOOLS. The
+    expansion is checked here rather than exempted - an action naming a handler that does not
+    exist would be a tool with nowhere to run.
+    """
+    from app.ai.execution import github_tool
+
+    known = {spec.name for spec in TOOL_SPECS}
+    github_actions_resolve = set(github_tool.ACTIONS.values()).issubset(known)
+
+    missing = sorted(
+        spec.name
+        for spec in TOOL_SPECS
+        if spec.name not in TOOLS and spec.name != github_tool.TOOL_NAME
+    )
     assert missing == []
+    assert github_actions_resolve
 
 
 def test_connector_tools_have_explicit_capability_metadata() -> None:

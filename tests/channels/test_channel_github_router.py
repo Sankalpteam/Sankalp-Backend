@@ -58,4 +58,4 @@ async def test_a_github_question_goes_to_the_model_on_a_channel(monkeypatch) -> 
     from app.ai.execution.tool_loop import model_tool_declarations
 
     names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
-    assert any(n.startswith("github_") for n in names), "the model must be able to look"
+    assert "github" in names, "the model must be able to look"

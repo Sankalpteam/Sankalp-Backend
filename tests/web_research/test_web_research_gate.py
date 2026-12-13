@@ -67,4 +67,4 @@ def test_search_web_is_always_offered() -> None:
 
     assert "search_web" in names
     assert "find_tools" in names
-    assert len(names) > 30, "the model sees the catalogue, not a handful"
+    assert len(names) > 20, "the model sees the catalogue, not a handful"

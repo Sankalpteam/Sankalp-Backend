@@ -337,7 +337,17 @@ def search_tool_names(
         # on its own. Measured on data/eval/tool_selection.jsonl: recall and top-1 are
         # unchanged (1.00 / 0.95), so this adds reach without costing accuracy.
         named = entry is not None and any(token in entry.name_tokens for token in wanted)
-        if score >= MIN_SCORE or named:
+        # A capability word that appears in the description, on its own, is the same evidence a
+        # name hit is. It matters now that one tool covers many capabilities: "branch" used to
+        # match the NAME github_list_branches, and with a single `github` tool it is only in the
+        # description, where one word scores 2.67 and the flat threshold dropped it. A query of
+        # several words has to clear the threshold as before.
+        described = (
+            entry is not None
+            and len(wanted) <= 2
+            and all(token in entry.text_tokens for token in wanted)
+        )
+        if score >= MIN_SCORE or named or described:
             kept.append(name)
         if len(kept) >= max(1, limit):
             break

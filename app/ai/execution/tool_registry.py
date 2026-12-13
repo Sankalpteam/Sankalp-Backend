@@ -21,7 +21,7 @@ file.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 
@@ -107,6 +107,8 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
     },
 }
 
+
+from app.ai.execution import github_tool as _github_tool
 
 TOOL_SPECS: tuple[ToolSpec, ...] = (
     # ---- discovery -------------------------------------------------------- #
@@ -570,6 +572,64 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         categories=("productivity",),
     ),
+)
+
+# ---- one GitHub tool, not seventeen --------------------------------------- #
+#
+# The seventeen handlers above are unchanged and still reachable by name: the approval rules, the
+# supervisor and every test key that names one. What changes is what the model is offered. It gets
+# a single `github` tool with an `action`, because seventeen near-identical names is a choice the
+# model has to make on every repository question, and 2,122 tokens on every round of every
+# message. See app/ai/execution/github_tool.py.
+TOOL_SPECS = (
+    tuple(
+        # The seventeen stay in the catalogue - the dispatcher, the approval rules and the
+        # supervisor all resolve them by name - but they are no longer offered to the model.
+        replace(spec, model_facing=False) if spec.name.startswith("github_") else spec
+        for spec in TOOL_SPECS
+    )
+    + (
+        ToolSpec(
+            "github",
+            # The capability words are in the sentence on purpose. find_tools searches names and
+            # descriptions, and a user asking about "branch" or "commit" has to reach this tool
+            # now that there is no tool called github_list_branches for the name to match.
+            "Read or change a GitHub repository: repositories, branches, branch, pull requests, "
+            "pull request, commits, commit, checks, CI, files, file contents, issues, assigned "
+            "issues, code search, diff, compare, merge. Pick the action first. A change is "
+            "held for the user's approval before it runs.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "action": {
+                        "type": "STRING",
+                        "enum": list(_github_tool.ACTIONS),
+                        "description": "What to do: " + ", ".join(_github_tool.ACTIONS) + ".",
+                    },
+                    "repository": {"type": "STRING", "description": "owner/name, if known."},
+                    "repository_hint": {"type": "STRING", "description": "Repo name the user said."},
+                    "branch": {"type": "STRING", "description": "Branch name."},
+                    "from_ref": {"type": "STRING", "description": "Branch to start from."},
+                    "ref": {"type": "STRING", "description": "Commit, branch or tag."},
+                    "sha": {"type": "STRING", "description": "Commit sha."},
+                    "base": {"type": "STRING", "description": "Branch to merge into."},
+                    "head": {"type": "STRING", "description": "Branch to merge from."},
+                    "path": {"type": "STRING", "description": "File or directory path."},
+                    "content": {"type": "STRING", "description": "New file content."},
+                    "message": {"type": "STRING", "description": "Commit message."},
+                    "query": {"type": "STRING", "description": "Code search text."},
+                    "number": {"type": "INTEGER", "description": "Pull request number."},
+                    "per_page": {"type": "INTEGER", "description": "How many, 1 through 100."},
+                    "limit": {"type": "INTEGER", "description": "How many to return."},
+                },
+                "required": ["action"],
+            },
+            categories=("github", "external"),
+            connector_id="github",
+            capability="github.call",
+            module="app.ai.execution.github_tool",
+        ),
+    )
 )
 
 

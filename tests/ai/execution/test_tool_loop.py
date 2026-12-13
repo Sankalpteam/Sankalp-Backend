@@ -191,7 +191,7 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
     # English words matched, which meant a Kannada or Hindi message matched nothing and the
     # model saw no tools at all.
     assert captured["count"] == len(tool_loop.model_tool_declarations("u1", full=True))
-    assert captured["count"] > 30, "the model should see the catalogue, not a handful"
+    assert captured["count"] > 20, "the model should see the catalogue, not a handful"
 
 
 def test_find_tools_finds_the_github_tools() -> None:
@@ -199,7 +199,7 @@ def test_find_tools_finds_the_github_tools() -> None:
 
     assert result["ok"] is True
     names = [item["name"] for item in result["result"]["tools"]]
-    assert "github_list_repositories" in names
+    assert "github" in names
 
 
 def test_discovery_is_not_hidden_by_a_missing_connector() -> None:
@@ -213,7 +213,7 @@ def test_discovery_is_not_hidden_by_a_missing_connector() -> None:
 
     assert result["ok"] is True
     names = [item["name"] for item in result["result"]["tools"]]
-    assert "github_list_repositories" in names
+    assert "github" in names
 
 
 def test_find_tools_says_nothing_matches_a_story() -> None:
@@ -272,7 +272,7 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
     english = tool_loop.model_tool_declarations("u1", full=True)
     names = {d.get("name") for d in english}
 
-    assert len(english) > 30
+    assert len(english) > 20
     assert "find_tools" in names
     assert "calculator" in names
 

@@ -15,7 +15,7 @@ from app.ai.execution import tool_search
 def test_it_finds_the_github_tools_for_a_github_request() -> None:
     names = tool_search.search_tool_names("list my github repositories")
 
-    assert names[0] == "github_list_repositories"
+    assert names[0] == "github"
 
 
 def test_it_finds_email_tools_for_an_email_request() -> None:
@@ -57,7 +57,7 @@ def test_a_request_that_needs_no_tool_finds_nothing(query: str) -> None:
 def test_a_name_match_ranks_above_a_description_match() -> None:
     scored = dict(tool_search.score_tools("email"))
 
-    assert scored["read_email"] > scored.get("github_list_repositories", 0.0)
+    assert scored["read_email"] > scored.get("github", 0.0)
 
 
 def test_it_returns_at_most_the_limit() -> None:
@@ -97,7 +97,7 @@ def test_discovery_does_not_depend_on_what_is_connected() -> None:
     """
     names = tool_search.search_tool_names("list my github repositories")
 
-    assert "github_list_repositories" in names
+    assert "github" in names
 
 
 # ---- a query written in the user's language ------------------------------- #
@@ -110,10 +110,10 @@ def test_discovery_does_not_depend_on_what_is_connected() -> None:
 @pytest.mark.parametrize(
     "query,expected",
     [
-        ("ಬ್ರಾಂಚ್ ಎಷ್ಟಿದೆ", "github_list_branches"),
-        ("ರೆಪೊದಲ್ಲಿ ಎಷ್ಟು ಬ್ರಾಂಚ್ ಇದೆ", "github_list_branches"),
+        ("ಬ್ರಾಂಚ್ ಎಷ್ಟಿದೆ", "github"),
+        ("ರೆಪೊದಲ್ಲಿ ಎಷ್ಟು ಬ್ರಾಂಚ್ ಇದೆ", "github"),
         ("ಇಮೇಲ್ ಓದು", "read_email"),
-        ("ಕಮಿಟ್ ತೋರಿಸು", "github_list_repository_commits"),
+        ("ಕಮಿಟ್ ತೋರಿಸು", "github"),
     ],
 )
 def test_a_kannada_query_finds_the_english_tool(query: str, expected: str) -> None:
@@ -123,9 +123,9 @@ def test_a_kannada_query_finds_the_english_tool(query: str, expected: str) -> No
 @pytest.mark.parametrize(
     "query,expected",
     [
-        ("branch eshtu ide", "github_list_branches"),
-        ("repo branches torsu", "github_list_branches"),
-        ("commit ella torsu", "github_list_repository_commits"),
+        ("branch eshtu ide", "github"),
+        ("repo branches torsu", "github"),
+        ("commit ella torsu", "github"),
     ],
 )
 def test_a_romanised_kannada_query_finds_the_tool(query: str, expected: str) -> None:
@@ -167,9 +167,9 @@ def test_a_kannada_word_that_names_no_capability_finds_nothing() -> None:
 @pytest.mark.parametrize(
     "query,expected",
     [
-        ("branch", "github_list_branches"),
-        ("ಬ್ರಾಂಚ್", "github_list_branches"),
-        ("commit", "github_get_commit"),
+        ("branch", "github"),
+        ("ಬ್ರಾಂಚ್", "github"),
+        ("commit", "github"),
     ],
 )
 def test_a_single_capability_word_finds_its_tool(query: str, expected: str) -> None:
@@ -181,7 +181,7 @@ def test_a_name_hit_does_not_push_out_a_better_match() -> None:
 
     names = tool_search.search_tool_names("list github branches in my repository")
 
-    assert names[0] == "github_list_branches"
+    assert names[0] == "github"
 
 
 def test_a_query_with_no_capability_still_matches_nothing() -> None:

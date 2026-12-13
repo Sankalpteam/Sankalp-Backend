@@ -47,7 +47,14 @@ def _cases() -> list[dict[str, object]]:
 
 
 def _catalogue_names() -> set[str]:
-    names = {spec.name for spec in TOOL_SPECS}
+    """The tools the model is offered, which is what the eval can score.
+
+    The seventeen github_* handlers are still in the registry - the dispatcher resolves them by
+    name - but they are no longer offered to the model. A case expecting one of them would be
+    scoring a name the model can never choose, so they are excluded, and `github` stands for
+    all of them.
+    """
+    names = {spec.name for spec in TOOL_SPECS if spec.model_facing}
     names |= {str(item["name"]) for item in EMAIL_TOOL_DECLARATIONS}
     names.add("search_web")
     # find_tools is not a capability a user asks for; it is always in the catalogue, so

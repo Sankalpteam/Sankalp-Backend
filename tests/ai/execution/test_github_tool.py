@@ -1,0 +1,88 @@
+"""One GitHub tool with an action, and the seventeen handlers still behind it."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from app.ai.execution import github_tool
+from app.ai.execution.tool_loop import model_tool_declarations
+from app.ai.execution.tool_registry import TOOL_SPECS
+
+
+def test_the_model_is_offered_one_github_tool() -> None:
+    """Seventeen near-identical names is a choice the model makes on every repository question."""
+    names = [d["name"] for d in model_tool_declarations("", full=True)]
+
+    assert "github" in names
+    assert not [name for name in names if name.startswith("github_")]
+
+
+def test_the_seventeen_handlers_still_exist() -> None:
+    """They are hidden from the model, not deleted: the dispatcher resolves them by name."""
+    by_name = {spec.name: spec for spec in TOOL_SPECS}
+    internal = set(github_tool.ACTIONS.values())
+
+    assert internal.issubset(by_name)
+    for name in internal:
+        assert by_name[name].model_facing is False
+
+
+def test_every_action_maps_to_a_real_handler() -> None:
+    known = {spec.name for spec in TOOL_SPECS}
+    unknown = sorted(set(github_tool.ACTIONS.values()) - known)
+
+    assert unknown == [], f"actions naming handlers that do not exist: {unknown}"
+
+
+def test_the_action_is_removed_before_the_handler_sees_it() -> None:
+    """The handlers never took an action, and an unknown key in their payload is a bug."""
+    name, arguments = github_tool.expand({"action": "read_file", "path": "a.py", "repository": "o/r"})
+
+    assert name == "github_read_repository_file"
+    assert arguments == {"path": "a.py", "repository": "o/r"}
+    assert "action" not in arguments
+
+
+def test_an_unknown_action_is_refused_and_names_the_options() -> None:
+    with pytest.raises(github_tool.UnknownAction) as caught:
+        github_tool.expand({"action": "launch_rocket"})
+
+    message = str(caught.value)
+    assert "launch_rocket" in message
+    assert "list_branches" in message
+
+
+def test_the_catalogue_is_smaller_than_it_was() -> None:
+    """The saving this change exists for: 43 declarations and 5,144 tokens down to 27 and 3,507."""
+    declarations = model_tool_declarations("", full=True)
+    tokens = len(json.dumps(declarations, ensure_ascii=False)) // 4
+
+    assert len(declarations) < 30
+    assert tokens < 4_000
+
+
+@pytest.mark.asyncio
+async def test_a_github_call_through_the_tool_reaches_the_handler(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_loop
+
+    seen = {}
+
+    async def fake_execute(user_id, name, arguments):
+        seen["call"] = (name, arguments)
+        return {"ok": True, "result": {"branches": []}}
+
+    monkeypatch.setattr(
+        "app.plugins.github.chat_tools._execute_github_tool", fake_execute
+    )
+
+    result = await tool_loop.dispatch_tool(
+        "u1", "c1", "github", {"action": "list_branches", "repository": "o/r"},
+        original_message="list branches",
+    )
+
+    assert result["ok"] is True
+    assert seen["call"] == ("github_list_branches", {"repository": "o/r"})

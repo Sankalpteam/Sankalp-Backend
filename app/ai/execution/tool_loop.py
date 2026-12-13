@@ -19,7 +19,7 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
-from app.ai.execution import prompt_registry, tool_breaker
+from app.ai.execution import github_tool, prompt_registry, tool_breaker
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
@@ -442,6 +442,14 @@ async def dispatch_tool(
             "code": str(getattr(outcome, "error_code", "") or "GITHUB_ERROR"),
             "message": str(getattr(outcome, "error_message", "") or "The GitHub request could not be completed."),
         }
+
+    # One GitHub tool with an action, expanded back to the handler it names. The seventeen
+    # handlers are untouched; this is the only place the two shapes meet.
+    if name == github_tool.TOOL_NAME:
+        try:
+            name, arguments = github_tool.expand(arguments)
+        except github_tool.UnknownAction as exc:
+            return {"ok": False, "code": "UNKNOWN_ACTION", "message": str(exc)}
 
     if name in _GITHUB_TOOL_NAMES:
         from app.plugins.github.chat_tools import _execute_github_tool

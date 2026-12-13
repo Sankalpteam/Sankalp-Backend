@@ -71,7 +71,7 @@ def test_a_github_request_reaches_the_model_with_the_github_tools(monkeypatch) -
     from app.ai.execution.tool_loop import model_tool_declarations
 
     names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
-    assert any(n.startswith("github_") for n in names), "the model must be able to look"
+    assert "github" in names, "the model must be able to look"
 
 
 def test_an_ordinary_message_still_reaches_the_model(monkeypatch) -> None:
