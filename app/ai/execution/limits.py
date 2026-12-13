@@ -28,6 +28,8 @@ production plan could be trusted.
 
 from __future__ import annotations
 
+import logging
+
 import os
 import threading
 import time
@@ -47,6 +49,8 @@ _DEFAULT_PER_MINUTE = 30.0
 _DEFAULT_BURST = 10
 # A day's worth of chat for one account. Five hundred messages is far more than a
 # person types, and it is the number that bounds what one account can cost.
+logger = logging.getLogger("sankalp.limits")
+
 _DEFAULT_DAILY_QUOTA = 500
 
 # The variable names are written at each call site rather than kept in constants on
@@ -356,6 +360,15 @@ def usage_today(user_id: str, *, window: str | None = None) -> int:
 # ---- the one function the request path calls ------------------------------- #
 
 
+_quota_failure_logged = False
+
+
+def reset_quota_failure_log() -> None:
+    """For tests, and for an operator who has just fixed the store."""
+    global _quota_failure_logged
+    _quota_failure_logged = False
+
+
 def admit(user_id: str, *, client_ip: str = "") -> Admission:
     """Decide whether this request may run, and charge it if it may.
 
@@ -392,4 +405,17 @@ def admit(user_id: str, *, client_ip: str = "") -> Admission:
         # A store that cannot answer must not lock every user out of the product. The
         # burst limiter has already run, so the request is still bounded in rate; the
         # quota is the layer that is skipped, and that is the safer failure.
+        #
+        # It is not a silent failure. It used to be: a missing table or a locked database
+        # turned the daily quota off and nothing said so, so the limit existed on paper and
+        # enforced nothing. Once per process is enough to notice, and it is not a line per
+        # request.
+        global _quota_failure_logged
+        if not _quota_failure_logged:
+            _quota_failure_logged = True
+            logger.warning(
+                "daily quota could not be charged; it is not being enforced: %s",
+                "see the traceback",
+                exc_info=True,
+            )
         return _ALLOWED
