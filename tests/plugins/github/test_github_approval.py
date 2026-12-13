@@ -146,13 +146,19 @@ def test_a_pending_is_per_conversation(monkeypatch):
 def test_the_write_intents_are_all_known():
     """Every declared write tool has wording, and the held ones are a subset of them.
 
-    Creating and updating run as soon as they are asked for; deleting a branch and
-    merging a pull request are held, so those two are the held set.
+    A commit is held now too. It used to be held only on a protected branch, so a model-proposed
+    commit to a feature branch ran without the user confirming it - and a feature branch is where
+    a proposed change is most likely to land. The rule is the same as for the other two: an
+    explicit request in the user's own message runs, a model's proposal waits.
     """
     from app.ai.execution.tool_registry import GITHUB_WRITE_TOOL_DECLARATIONS
 
     declared = {declaration["name"] for declaration in GITHUB_WRITE_TOOL_DECLARATIONS}
     for name in declared:
         assert name in chat_tools._WRITE_INTENT, name
-    assert chat_tools._WRITE_TOOLS == {"github_delete_branch", "github_merge_pull_request"}
+    assert chat_tools._WRITE_TOOLS == {
+        "github_delete_branch",
+        "github_merge_pull_request",
+        "github_update_repository_file",
+    }
     assert chat_tools._WRITE_TOOLS <= declared

@@ -654,6 +654,13 @@ _WRITE_REQUEST_PATTERNS = {
     "github_delete_branch": r"\b(?:delete|remove|drop)\b[^.\n]{0,40}\bbranch\b",
     "github_create_pull_request": r"\b(?:create|open|raise|make|file)\b[^.\n]{0,40}\b(?:pull\s*request|pr)\b",
     "github_merge_pull_request": r"\bmerge\b[^.\n]{0,40}\b(?:pull\s*request|pr|branch)\b|\b(?:pull\s*request|pr)\b[^.\n]{0,40}\bmerge\b",
+    # The wording for this one existed in the plugin and the pattern did not, so a user who
+    # said "commit that file change" was asked to confirm their own request.
+    "github_update_repository_file": (
+        r"\b(?:commit|write|save|update|edit|change|push)\b[^.\n]{0,40}\b(?:file|code)\b"
+        r"|\bfile\b[^.\n]{0,40}\b(?:commit|update|save|change)\b"
+        r"|\bcommit\b[^.\n]{0,30}\b(?:madi|maadu|ಮಾಡು|ಮಾಡಿ)\b"
+    ),
 }
 
 

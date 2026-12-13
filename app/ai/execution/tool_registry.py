@@ -490,7 +490,8 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
     ),
     ToolSpec(
         "github_update_repository_file",
-        "Commit a user-confirmed text-file update to an accessible GitHub repository.",
+        "Commit a text-file change to a GitHub repository. Held for the user's approval unless "
+        "they asked for it in their own message.",
         parameters=_object(
             {
                 "repository": {"type": "STRING", "description": "Exact repository owner/name."},
@@ -503,6 +504,11 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
             },
             ("repository", "path", "content", "message"),
         ),
+        # risk stays "external", not "write", on purpose: this deployment holds only the
+        # irreversible writes at the registry gate - a deleted branch takes its commits with it,
+        # a merged pull request cannot be un-merged, and a file can be written again. The hold
+        # that matters for a commit is in the plugin (see _WRITE_TOOLS), where a model-proposed
+        # change waits and an explicitly requested one runs.
         risk="external",
         max_output_chars=4000,
         categories=("github", "external", "write"),

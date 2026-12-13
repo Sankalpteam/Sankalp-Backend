@@ -924,6 +924,11 @@ _PROTECTED_BRANCH_WRITES = frozenset(
 
 _WRITE_TOOLS = frozenset({
     "github_delete_branch", "github_merge_pull_request",
+    # A file commit changes code. It was held only when the branch was protected, so a commit
+    # to any feature branch ran without the user confirming it - and a feature branch is where
+    # a model-proposed change is most likely to land. Held now like the other two: an explicit
+    # request in the user's own message still goes through, a model's proposal waits.
+    "github_update_repository_file",
 })
 
 
