@@ -19,6 +19,7 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
+from app.ai.execution import tool_breaker
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
@@ -631,6 +632,7 @@ async def run_tool_loop(
     # One row per turn, written at the end whatever happened. Every surface comes through this
     # function, so this is the one place a trace can be complete.
     trace = TurnTrace(user_id=user_id, conversation_id=conversation_id, surface=surface)
+    attempts = tool_breaker.TurnAttempts()
     trace.tools_offered = len(model_tool_declarations(user_id, full=True))
 
     # This is request-scoped protection, not cross-request durable idempotency.
@@ -666,6 +668,28 @@ async def run_tool_loop(
     executed: list[tuple[str, str]] = []
 
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        # A tool that failed repeatedly is skipped, and the model is told why. Without this a
+        # connector that is down costs a round and a provider request on every attempt.
+        if name != "find_tools" and tool_breaker.is_open(user_id, name):
+            skipped = {
+                "ok": False,
+                "code": "TOOL_SKIPPED",
+                "message": tool_breaker.skip_message(name),
+            }
+            executed.append((name, json.dumps(skipped, ensure_ascii=False)))
+            return skipped
+        # The same tool failing twice in one turn is a loop, not a recovery.
+        if name != "find_tools" and attempts.exhausted(name):
+            stopped = {
+                "ok": False,
+                "code": "TOOL_RETRY_EXHAUSTED",
+                "message": (
+                    f"{name} has already failed twice in this turn. Do not call it again. "
+                    "Tell the user what is needed, or answer from what you already have."
+                ),
+            }
+            executed.append((name, json.dumps(stopped, ensure_ascii=False)))
+            return stopped
         if name == "find_tools":
             result = _find_tools_result(str(arguments.get("query") or ""), user_id)
             return result
@@ -706,8 +730,17 @@ async def run_tool_loop(
             original_message=message,
             approval_tokens=tokens,
         )
-        if not result.get("ok"):
-            trace.failed(str(result.get("message") or result.get("code") or "tool failed"))
+        if result.get("ok"):
+            tool_breaker.record_success(user_id, name)
+        else:
+            reason = str(result.get("message") or result.get("code") or "tool failed")
+            trace.failed(reason)
+            tool_breaker.record_failure(user_id, name)
+            attempts.failed(name)
+            # The failure goes back as the tool's result, with a sentence saying what to do
+            # instead. Handing back the raw error let the model repeat the same call.
+            result = dict(result)
+            result["message"] = tool_breaker.retry_hint(name, reason)
         if name in _EMAIL_WRITE_TOOLS and result.get("ok") is True:
             write_done["value"] = True
         try:
