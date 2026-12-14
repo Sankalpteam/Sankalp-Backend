@@ -58,6 +58,16 @@ class TurnTrace:
         if clean:
             self.tool_calls += 1
 
+    def reached_round(self, count: int) -> None:
+        """Record how many model calls the provider has made.
+
+        `rounds` was in the schema and in the table from the start and nothing ever incremented
+        it, so every row said zero - a one-round turn and an eight-round one were
+        indistinguishable, and rounds are the number that drives both cost and latency. The
+        provider owns the loop, so it reports; this records the highest it hears.
+        """
+        self.rounds = max(self.rounds, max(0, int(count)))
+
     def failed(self, reason: str) -> None:
         """Record why, without overwriting a successful outcome with a later note."""
         clean = " ".join(str(reason or "").split())[:MAX_REASON]

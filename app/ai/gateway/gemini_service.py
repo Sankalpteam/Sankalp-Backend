@@ -602,6 +602,7 @@ async def generate_gemini_function_call_reply(
     execute_tool: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
     extra_system_instruction: str,
     max_tool_rounds: int = 4,
+    on_round: Callable[[int], None] | None = None,
     tool_mode: str = "ANY",
     return_none_when_no_tool: bool = False,
     reuse_first_text_when_no_tool: bool = False,
@@ -655,6 +656,10 @@ async def generate_gemini_function_call_reply(
 
     async with httpx.AsyncClient(timeout=timeout) as client:
         for round_index in range(max_rounds + 1):
+            # One model call. The turn trace counts these; rounds are what drive cost and latency,
+            # and only this loop knows how many there were.
+            if on_round is not None:
+                on_round(round_index + 1)
             payload: dict[str, Any] = {
                 "systemInstruction": {"parts": [{"text": system_instruction}]},
                 "contents": contents,

@@ -94,3 +94,32 @@ async def test_the_loop_writes_a_row_for_the_turn(monkeypatch) -> None:
     assert row["outcome"] == "ok"
     assert row["surface"] == "channel"
     assert row["tools_offered"] > 10
+
+
+@pytest.mark.asyncio
+async def test_the_trace_counts_the_rounds(monkeypatch, tmp_path) -> None:
+    """`rounds` was in the schema and in the table from the start and never incremented.
+
+    Every row said zero, so a one-round turn and an eight-round one looked the same - and rounds
+    are the number that drives both cost and latency. The provider owns the loop, so it reports.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        for count in range(1, 4):
+            if on_round is not None:
+                on_round(count)
+            await execute_tool("code", {"action": "analyse", "language": "python", "code": "x=1"})
+        return "done"
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    await run_tool_loop("u1", "c1", "analyse this", history=[])
+
+    assert turn_trace.recent()[0]["rounds"] == 3

@@ -857,6 +857,9 @@ async def run_tool_loop(
         # Both providers already clamp it (1..6); naming it here is what makes it one
         # policy for both instead of two defaults that happen to agree today.
         max_tool_rounds=_max_tool_rounds(),
+        # Rounds are counted where they happen. The provider owns the loop, so it reports each
+        # model call; the trace records the highest number it hears, not a guess.
+        on_round=trace.reached_round,
     )
     try:
         answer = await generate_gemini_function_call_reply(message, **_shared)
@@ -874,6 +877,7 @@ async def run_tool_loop(
             if not groq_available():
                 trace.close("model_failed")
                 raise
+            trace.round_trip()
             answer = await generate_groq_function_call_reply(message, **_shared)
             trace.close("ok" if executed else "no_tool")
             return answer

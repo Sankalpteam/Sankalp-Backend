@@ -168,7 +168,10 @@ async def test_run_tool_loop_requires_verified_actions_and_discovers_tools(monke
         return_none_when_no_tool=False,
         max_tool_rounds=4,
         reuse_first_text_when_no_tool=False,
+        on_round=None,
     ):
+        if on_round is not None:
+            on_round(1)
         captured["mode"] = tool_mode
         # A callable: the loop asks each round so discovery can add to it.
         captured["count"] = len(tool_declarations())
