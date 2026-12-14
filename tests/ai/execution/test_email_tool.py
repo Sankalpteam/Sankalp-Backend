@@ -157,3 +157,18 @@ def test_no_path_forces_a_tool_call() -> None:
             offenders.append(str(path.relative_to(root)))
 
     assert offenders == [], f"these force a tool call: {offenders}"
+
+
+def test_find_tools_is_not_offered() -> None:
+    """It searched the catalogue the model is already holding.
+
+    Since the loop started offering every tool on every round, find_tools could only return names
+    the model was looking at - at 114 tokens a round, and a whole extra round whenever the model
+    took the prompt's advice to call it first.
+    """
+    from app.ai.execution.tool_loop import model_tool_declarations
+
+    names = {d["name"] for d in model_tool_declarations("", full=True)}
+
+    assert "find_tools" not in names
+    assert "search_web" in names

@@ -66,5 +66,7 @@ def test_search_web_is_always_offered() -> None:
     names = _names(model_tool_declarations(""))
 
     assert "search_web" in names
-    assert "find_tools" in names
-    assert len(names) > 10, "the model sees the catalogue, not a handful"
+    # find_tools is hidden: with every tool offered on every round it could only return what the
+    # model already had, at the cost of 114 tokens and an extra round.
+    assert "find_tools" not in names
+    assert len(names) > 8, "the model sees the catalogue, not a handful"

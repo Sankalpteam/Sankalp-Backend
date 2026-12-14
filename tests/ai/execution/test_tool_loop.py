@@ -239,7 +239,9 @@ def test_the_tool_instruction_carries_the_answer_rules() -> None:
     from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, TOOL_SYSTEM_INSTRUCTION
 
     assert TOOL_SYSTEM_INSTRUCTION.startswith(ANSWER_SYSTEM_INSTRUCTION)
-    assert "find_tools" in TOOL_SYSTEM_INSTRUCTION
+    # find_tools is no longer offered: it searched the catalogue the model already holds.
+    assert "find_tools" not in TOOL_SYSTEM_INSTRUCTION
+    assert "search_web" in TOOL_SYSTEM_INSTRUCTION
 
 
 # ---- a connected connector's read tools are there on the first round ------ #
@@ -278,8 +280,8 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
     english = tool_loop.model_tool_declarations("u1", full=True)
     names = {d.get("name") for d in english}
 
-    assert len(english) > 10
-    assert "find_tools" in names
+    assert len(english) > 8
+    assert "email" in names and "github" in names
     assert "calculator" in names
 
 

@@ -148,6 +148,14 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
     # ---- discovery -------------------------------------------------------- #
     # The catalogue is no longer sent whole: the model gets a handful of tools and this
     # one, and asks for anything else. See app/ai/execution/tool_search.py.
+    # Hidden from the model. It searches the same catalogue the model is already holding - since
+    # the tool loop started offering every tool on every round, find_tools cannot return anything
+    # the model does not already have. It cost 114 tokens on every round and a whole extra round
+    # whenever the model took the prompt's advice to call it first, and it answered with names of
+    # tools the model was looking at.
+    #
+    # Kept in the registry because the deterministic agent path and the client API still resolve it
+    # by name; the loop simply stops offering it.
     ToolSpec(
         "find_tools",
         "Find the tools that can do something the tools you already have cannot. "
@@ -160,6 +168,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         ),
         payload_style="text",
         categories=("reasoning",),
+        model_facing=False,
     ),
     # ---- local reasoning / text ------------------------------------------ #
     ToolSpec(
