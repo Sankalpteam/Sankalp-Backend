@@ -313,3 +313,19 @@ def test_a_real_value_is_stripped_rather_than_rejected() -> None:
 
     assert arguments["repository"] == "o/r"
     assert arguments["branch"] == "feat"
+
+
+def test_a_list_where_a_name_belongs_is_named() -> None:
+    """It reached the URL builder, and the failure came back as a transport problem.
+
+    So the model's shape was blamed on GitHub, which sends the user to retry something that cannot
+    work however many times they try.
+    """
+    with pytest.raises(github_tool.BadArgument) as caught:
+        github_tool.expand(
+            {"action": "create_branch", "repository": ["o/r"], "branch": "b"}
+        )
+
+    message = str(caught.value)
+    assert "repository" in message
+    assert "single value" in message

@@ -71,6 +71,24 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         )
 
     rest = {key: value for key, value in (arguments or {}).items() if key != "action"}
+    # A string argument has to be a string. A list where a repository name belongs reached the
+    # URL builder and came back as a transport failure, which blamed GitHub for the model's shape.
+    for key, value in list(rest.items()):
+        if isinstance(value, (list, dict, tuple, set)):
+            raise BadArgument(
+                f"{TOOL_NAME} {action}: {key} has to be a single value, and that is a "
+                f"{type(value).__name__}."
+            )
+
+    # A string argument has to be a string. A list where a repository name belongs reached the URL
+    # builder and came back as a transport failure, which blamed the service for the model's shape.
+    for key, value in list(rest.items()):
+        if isinstance(value, (list, dict, tuple, set)):
+            raise BadArgument(
+                f"{TOOL_NAME} {action}: {key} has to be a single value, and that is a "
+                f"{type(value).__name__}."
+            )
+
     # A required string that is only spaces is not supplied.
     for key, value in list(rest.items()):
         if isinstance(value, str):
