@@ -979,13 +979,28 @@ async def run_tool_loop(
         )
         return answer
     except Exception:
-        # Any other failure still gets a row. A provider crash is the turn most worth being able
-        # to see afterwards, and it was the one turn that wrote nothing: the handler below only
-        # caught ModelBusyError, so anything else escaped before the trace was closed - and the
-        # health report showed an outage as silence.
+        # Any other failure still gets a row - a provider crash is the turn most worth being able
+        # to see afterwards, and it used to be the one turn that wrote nothing.
+        #
+        # But this must not swallow the fallback: written as a bare catch-all it caught Gemini's
+        # failure before the ModelBusyError handler could hand the turn to Groq, and the fallback
+        # stopped happening at all. So the fallback is tried here too, and only a turn where Groq
+        # also cannot answer is recorded as failed.
+        failure = type(sys.exc_info()[1]).__name__
         try:
-            trace.failed(type(sys.exc_info()[1]).__name__)
+            from app.ai.gateway.groq_service import groq_available
+            from app.ai.gateway.groq_tool_service import generate_groq_function_call_reply
+
+            if groq_available():
+                # The provider reports its own rounds; there is no round_trip() to call here.
+                answer = await generate_groq_function_call_reply(message, **_shared)
+                if (answer or "").strip():
+                    trace.close("ok" if executed else "no_tool")
+                    logger.warning("tool loop fell back to Groq after %s", failure)
+                    return answer
         except Exception:
-            pass
+            logger.warning("the Groq fallback also failed", exc_info=True)
+
+        trace.failed(failure)
         trace.close("model_failed")
         raise
