@@ -71,6 +71,11 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         )
 
     rest = {key: value for key, value in (arguments or {}).items() if key != "action"}
+    # A required string that is only spaces is not supplied.
+    for key, value in list(rest.items()):
+        if isinstance(value, str):
+            rest[key] = value.strip()
+
     missing = [name for name in REQUIRED.get(action, ()) if rest.get(name) in (None, "", [])]
     if missing:
         raise MissingArguments(action, missing)

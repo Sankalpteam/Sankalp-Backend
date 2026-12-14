@@ -295,3 +295,21 @@ def test_a_number_sent_as_a_string_is_accepted() -> None:
     _name, arguments = github_tool.expand({"action": "list_branches", "per_page": "5"})
 
     assert arguments["per_page"] == 5
+
+
+def test_a_required_string_of_spaces_is_not_supplied() -> None:
+    """It passed, so a branch named "  " reached GitHub - a name that looks empty and is not."""
+    with pytest.raises(github_tool.MissingArguments) as caught:
+        github_tool.expand({"action": "create_branch", "repository": "o/r", "branch": "   "})
+
+    assert caught.value.missing == ("branch",)
+
+
+def test_a_real_value_is_stripped_rather_than_rejected() -> None:
+    """Padding is not an error; a name with a trailing space is still that name."""
+    _name, arguments = github_tool.expand(
+        {"action": "create_branch", "repository": " o/r ", "branch": " feat "}
+    )
+
+    assert arguments["repository"] == "o/r"
+    assert arguments["branch"] == "feat"
