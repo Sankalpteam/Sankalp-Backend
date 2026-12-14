@@ -14,6 +14,7 @@ from typing import Any
 
 import httpx
 
+from app.ai.execution.history_window import history_window
 from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 
@@ -56,7 +57,10 @@ def _messages(
     messages: list[dict[str, str]] = [{"role": "system", "content": system}]
 
     if history:
-        for role, content in history[-_MAX_HISTORY_TURNS:]:
+        # The same window Gemini uses. It was six here and twenty there, so a conversation that
+        # fell back to Groq silently lost fourteen messages of context and the same question got a
+        # different answer depending on which provider happened to serve it.
+        for role, content in history_window(history):
             text = " ".join(str(content).split()).strip()
 
             if not text or role not in {"user", "assistant"}:
