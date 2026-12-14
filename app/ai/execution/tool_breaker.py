@@ -91,7 +91,10 @@ def _spoken(tool: str) -> str:
     name = str(tool or "").strip()
     if name.startswith("github_"):
         return "GitHub"
-    if name.endswith(("_emails", "_email_drafts")) or name.startswith(("prepare_email", "create_email", "update_email")):
+    if name.endswith(("_email", "_emails", "_email_drafts")) or name.startswith(
+        ("prepare_email", "create_email", "update_email", "search_email", "read_email",
+         "list_email", "list_recent_email", "count_inbox")
+    ):
         return "Email"
     if name.startswith("instagram_"):
         return "Instagram"
@@ -113,7 +116,9 @@ def retry_hint(tool: str, reason: str) -> str:
     """The failure, said in a way that asks for a different next step."""
     clean = " ".join(str(reason or "").split())[:200]
     return (
-        f"{tool} did not succeed: {clean}. "
+        # _spoken, not the raw name: "read_email did not succeed" reached the user, because the
+        # model repeats what it is told. The skip message was fixed for this and this one was not.
+        f"{_spoken(tool)} did not succeed: {clean}. "
         "Do not call it again with the same arguments. Either fix what it asked for, "
         "call a different tool, or tell the user what is needed."
     )

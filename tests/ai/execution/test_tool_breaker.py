@@ -65,7 +65,10 @@ def test_the_hint_asks_for_a_different_next_step() -> None:
     """Handing back the raw error let the model repeat the same call."""
     hint = tool_breaker.retry_hint("search_emails", "no email account is connected")
 
-    assert "search_emails" in hint
+    # The handler name reached the model, and the model repeats what it is told, so a user read
+    # "search_emails did not succeed" mid-reply. It says Email.
+    assert "search_emails" not in hint
+    assert "Email" in hint
     assert "no email account is connected" in hint
     assert "Do not call it again" in hint
 
@@ -94,3 +97,13 @@ async def test_the_loop_skips_a_tool_that_is_known_to_be_down(monkeypatch, tmp_p
     await run_tool_loop("u1", "c1", "check my email", history=[])
 
     assert codes == ["TOOL_SKIPPED"]
+
+
+def test_no_message_puts_a_handler_name_in_front_of_the_user() -> None:
+    """Two of the three did. The skip message was fixed and the retry hint was not."""
+    import re
+
+    for tool in ("read_email", "search_emails", "github_list_branches",
+                 "prepare_email_to_send", "instagram_get_profile", "code_analysis"):
+        for text in (tool_breaker.skip_message(tool), tool_breaker.retry_hint(tool, "boom")):
+            assert not re.search(r"\b[a-z]+_[a-z_]+\b", text.split(":")[0]), text
