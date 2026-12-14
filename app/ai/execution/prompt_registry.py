@@ -42,6 +42,19 @@ def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
+def _code_version() -> str:
+    """The version of the prompt the code is holding, derived from its text.
+
+    It used to be a hand-bumped constant with a comment saying "bump this when the wording in
+    ai_rules changes". The wording changed twice in one day and the constant did not, so two
+    different prompts recorded the same version - and the trace exists to tell them apart. A
+    digest cannot be forgotten.
+    """
+    from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
+
+    return f"{CURRENT_PROMPT_VERSION}-{_digest(TOOL_SYSTEM_INSTRUCTION)}"
+
+
 def active_version() -> str:
     """The version in force: the override when it is readable, the code's own otherwise."""
     try:
@@ -50,14 +63,14 @@ def active_version() -> str:
         version = str(payload.get("version") or "").strip()
         if version:
             return version
-        logger.warning("prompt override has no version; using %s", CURRENT_PROMPT_VERSION)
+        logger.warning("prompt override has no version; using %s", _code_version())
     except FileNotFoundError:
         pass
     except Exception:
         logger.warning(
-            "prompt override could not be read; using %s", CURRENT_PROMPT_VERSION, exc_info=True
+            "prompt override could not be read; using %s", _code_version(), exc_info=True
         )
-    return CURRENT_PROMPT_VERSION
+    return _code_version()
 
 
 def instruction_with_version(base: str, extra: str = "") -> tuple[str, str]:

@@ -17,7 +17,7 @@ def _override(tmp_path, monkeypatch):
 
 
 def test_without_an_override_the_code_version_is_in_force() -> None:
-    assert prompt_registry.active_version() == prompt_registry.CURRENT_PROMPT_VERSION
+    assert prompt_registry.active_version() == prompt_registry._code_version()
 
 
 def test_a_rollback_takes_effect_without_a_restart(_override) -> None:
@@ -31,7 +31,7 @@ def test_clearing_it_returns_to_the_code_version() -> None:
     prompt_registry.rollback_to("tools-2026-11-c")
     prompt_registry.clear_rollback()
 
-    assert prompt_registry.active_version() == prompt_registry.CURRENT_PROMPT_VERSION
+    assert prompt_registry.active_version() == prompt_registry._code_version()
 
 
 def test_a_broken_override_falls_back_instead_of_breaking_chat(_override) -> None:
@@ -39,7 +39,7 @@ def test_a_broken_override_falls_back_instead_of_breaking_chat(_override) -> Non
     _override.parent.mkdir(parents=True, exist_ok=True)
     _override.write_text("{ this is not json")
 
-    assert prompt_registry.active_version() == prompt_registry.CURRENT_PROMPT_VERSION
+    assert prompt_registry.active_version() == prompt_registry._code_version()
 
 
 def test_an_empty_version_is_refused() -> None:
@@ -75,4 +75,20 @@ def test_a_turn_records_the_version(monkeypatch, tmp_path) -> None:
     asyncio.run(run_tool_loop("u1", "c1", "hi", history=[]))
 
     row = turn_trace.recent()[0]
-    assert row["prompt_version"] == prompt_registry.CURRENT_PROMPT_VERSION
+    assert row["prompt_version"] == prompt_registry._code_version()
+
+
+def test_the_version_changes_when_the_wording_does(monkeypatch) -> None:
+    """It was a hand-bumped constant with a comment asking for it to be bumped.
+
+    The wording changed twice in one day and the constant did not, so two different prompts
+    recorded the same version - and telling them apart is the whole reason the trace has the field.
+    """
+    before = prompt_registry.active_version()
+
+    monkeypatch.setattr(
+        "app.ai.gateway.ai_rules.TOOL_SYSTEM_INSTRUCTION",
+        "a different instruction entirely",
+    )
+
+    assert prompt_registry.active_version() != before
