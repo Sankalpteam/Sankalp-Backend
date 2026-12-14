@@ -910,6 +910,17 @@ async def run_tool_loop(
     try:
         answer = await generate_gemini_function_call_reply(message, **_shared)
         _record_usage()
+
+        # A provider that answers with nothing has not answered. Returning None handed the caller
+        # a value it cannot put in a reply, and the trace recorded it as an ordinary turn with no
+        # tool - so an empty response counted as a success in the health report.
+        if not (answer or "").strip():
+            trace.failed("the model returned no text")
+            trace.close("model_failed")
+            return (
+                "The model returned nothing for that. Try asking again, or put it another way."
+            )
+
         if executed and not all(_successful_tool_result(output) for _, output in executed):
             trace.close("tool_failed")
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."

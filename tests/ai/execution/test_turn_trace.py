@@ -233,3 +233,31 @@ async def test_a_provider_crash_still_writes_a_row(monkeypatch, tmp_path) -> Non
     row = turn_trace.recent()[0]
     assert row["outcome"] == "model_failed"
     assert "RuntimeError" in row["reason"]
+
+
+@pytest.mark.asyncio
+async def test_an_empty_answer_is_a_failure_not_a_success(monkeypatch, tmp_path) -> None:
+    """A provider that answers with nothing has not answered.
+
+    run_tool_loop returned None - a value the caller cannot put in a reply - and the trace
+    recorded it as an ordinary turn with no tool, so an empty response counted as healthy.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        return None
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "hello", history=[])
+
+    assert answer and "returned nothing" in answer
+    row = turn_trace.recent()[0]
+    assert row["outcome"] == "model_failed"
+    assert "no text" in row["reason"]
