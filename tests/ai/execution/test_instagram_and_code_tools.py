@@ -56,3 +56,24 @@ def test_the_capability_words_are_searchable() -> None:
         ("analyse code", "code"),
     ):
         assert expected in search_tool_names(query, limit=5), query
+
+
+def test_the_system_prompt_names_no_tool_that_does_not_exist() -> None:
+    """It told the model to use github_list_branches, github_create_branch and
+    github_delete_branch - none of which the model can see any more.
+
+    A prompt that names a tool the catalogue does not offer is the model's cue to call something
+    and get UNKNOWN_TOOL, or to say it has no access to a capability the product does.
+    """
+    import re
+
+    from app.ai.execution.tool_loop import model_tool_declarations
+    from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
+
+    offered = {d["name"] for d in model_tool_declarations("", full=True)}
+    # every snake_case word in the prompt that looks like a tool name
+    mentioned = set(re.findall(r"\b(?:github|email|code|instagram|find|search|sandbox)_[a-z_]+\b",
+                               ANSWER_SYSTEM_INSTRUCTION))
+
+    stale = sorted(mentioned - offered)
+    assert stale == [], f"the prompt names tools that are not offered: {stale}"

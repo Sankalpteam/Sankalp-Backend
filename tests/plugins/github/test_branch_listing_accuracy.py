@@ -106,6 +106,8 @@ def test_the_cap_is_reported_rather_than_hidden(monkeypatch) -> None:
 def test_the_model_is_told_to_use_the_tool_for_branches() -> None:
     instruction = TOOL_SYSTEM_INSTRUCTION
 
-    assert "github_create_branch" in instruction
+    # The action, not a tool name: github_create_branch is a handler the model never sees.
+    assert "create_branch" in instruction
+    assert "github_create_branch" not in instruction
     assert "Never answer with git commands" in instruction
     assert "never state a branch count" in instruction
