@@ -998,8 +998,11 @@ async def run_tool_loop(
                     trace.close("ok" if executed else "no_tool")
                     logger.warning("tool loop fell back to Groq after %s", failure)
                     return answer
-        except Exception:
+        except Exception as fallback_error:
             logger.warning("the Groq fallback also failed", exc_info=True)
+            # Both providers are down. The reason should say so, and say which error came from
+            # which - "RuntimeError" alone does not tell an operator where to look.
+            failure = f"gemini: {failure}; groq: {type(fallback_error).__name__}"
 
         trace.failed(failure)
         trace.close("model_failed")
