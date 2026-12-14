@@ -76,7 +76,19 @@ def _bounded_number(value: int | float) -> int | float:
 
 
 def _calculate(expression: str) -> str:
-    tree = ast.parse(expression, mode="eval")
+    text = str(expression or "").strip()
+    if not text:
+        raise ValueError(
+            "There is no expression to calculate. Give me the sum itself, for example 12*(3+4)."
+        )
+    try:
+        tree = ast.parse(text, mode="eval")
+    except SyntaxError:
+        # ast.parse's own message is "invalid syntax (<unknown>, line 0)", which reached the user.
+        raise ValueError(
+            f"{text!r} is not a sum I can calculate. Use numbers and + - * / % only, "
+            "for example 12*(3+4)."
+        ) from None
     allowed = {
         ast.Add: operator.add,
         ast.Sub: operator.sub,

@@ -172,3 +172,24 @@ def test_find_tools_is_not_offered() -> None:
 
     assert "find_tools" not in names
     assert "search_web" in names
+
+
+@pytest.mark.asyncio
+async def test_the_calculator_does_not_leak_a_python_error(monkeypatch, tmp_path) -> None:
+    """An empty expression raised SyntaxError, and ast's own words reached the user.
+
+    "invalid syntax (<unknown>, line 0)" is a message about a parser, not about the sum someone
+    asked for.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_loop
+
+    for expression in ("", "   ", "asdf"):
+        result = await tool_loop.dispatch_tool(
+            "u1", "c1", "calculator", {"expression": expression}, original_message="x"
+        )
+        message = str(result.get("message") or "")
+        assert result["ok"] is False
+        assert "invalid syntax" not in message, message
+        assert "<unknown>" not in message, message
