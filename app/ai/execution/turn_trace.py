@@ -25,6 +25,11 @@ from app.storage.migrations import ensure_schema
 
 logger = logging.getLogger("sankalp.trace")
 
+# Gemini 2.5 Flash list prices, in paise per million tokens: $0.30 input and $2.50 output at
+# roughly 88 rupees to the dollar.
+_PAISE_PER_MILLION_INPUT = 2_640.0
+_PAISE_PER_MILLION_OUTPUT = 22_000.0
+
 MAX_TOOL_NAME = 64
 MAX_REASON = 240
 MAX_TOOL_LIST = 900
@@ -57,6 +62,29 @@ class TurnTrace:
             self.tool_chosen = clean
         if clean:
             self.tool_calls += 1
+
+    def record_usage(self, input_tokens: int, output_tokens: int) -> None:
+        """Record what the provider said it used, and what that cost.
+
+        The columns existed and were never filled: the provider reports usage per call, the
+        observability module adds it up per span, and nothing carried it across. So the turn trace
+        - which exists to answer "what did this cost" - said zero for every turn.
+
+        The rates are the published Gemini 2.5 Flash ones in paise per million tokens, and the
+        cached-input rate is what the prompt cache makes the tool catalogue cost. They are a
+        constant here rather than a config value because a wrong number in a config file is
+        harder to notice than a wrong number in a constant with its arithmetic next to it.
+        """
+        self.input_tokens = max(0, int(input_tokens))
+        self.output_tokens = max(0, int(output_tokens))
+        self.cost_paise = round(
+            (
+                self.input_tokens * _PAISE_PER_MILLION_INPUT
+                + self.output_tokens * _PAISE_PER_MILLION_OUTPUT
+            )
+            / 1_000_000,
+            4,
+        )
 
     def reached_round(self, count: int) -> None:
         """Record how many model calls the provider has made.

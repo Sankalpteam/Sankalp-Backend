@@ -861,8 +861,19 @@ async def run_tool_loop(
         # model call; the trace records the highest number it hears, not a guess.
         on_round=trace.reached_round,
     )
+    def _record_usage() -> None:
+        # The provider reports tokens per call and observability adds them per span; the trace
+        # reads them back here, once, when the turn is over.
+        try:
+            from app.ai.gateway.observability import current_model_usage
+
+            trace.record_usage(*current_model_usage())
+        except Exception:  # never let accounting break a reply
+            pass
+
     try:
         answer = await generate_gemini_function_call_reply(message, **_shared)
+        _record_usage()
         if executed and not all(_successful_tool_result(output) for _, output in executed):
             trace.close("tool_failed")
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."

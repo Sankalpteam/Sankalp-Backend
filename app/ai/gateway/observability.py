@@ -313,6 +313,22 @@ def add_model_usage(input_tokens: int, output_tokens: int) -> None:
     span.attributes["output_tokens"] = int(span.attributes.get("output_tokens") or 0) + max(0, int(output_tokens))
 
 
+def current_model_usage() -> tuple[int, int]:
+    """The tokens the provider has reported for the open span.
+
+    The tool loop makes several calls inside one span and this module already adds their counts
+    up. Nothing read them back, so the turn trace - which has input_tokens, output_tokens and
+    cost_paise columns - recorded zero for every turn. Two sets of books, one of them empty.
+    """
+    span = _open_model_span.get()
+    if span is None:
+        return (0, 0)
+    return (
+        int(span.attributes.get("input_tokens") or 0),
+        int(span.attributes.get("output_tokens") or 0),
+    )
+
+
 def measured_model_call(provider: str):
     """Measure one provider entry point as a single model span.
 

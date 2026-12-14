@@ -123,3 +123,29 @@ async def test_the_trace_counts_the_rounds(monkeypatch, tmp_path) -> None:
     await run_tool_loop("u1", "c1", "analyse this", history=[])
 
     assert turn_trace.recent()[0]["rounds"] == 3
+
+
+def test_the_trace_records_what_the_turn_cost() -> None:
+    """The columns existed and were never filled.
+
+    The provider reports usage per call, observability adds it per span, and nothing carried it to
+    the trace - so the table that exists to answer "what did this cost" said zero for every turn.
+    """
+    from app.ai.execution.turn_trace import TurnTrace
+
+    trace = TurnTrace(surface="api")
+    trace.record_usage(6_400, 300)
+
+    assert trace.input_tokens == 6_400
+    assert trace.output_tokens == 300
+    # 6400 input at 2640 paise/M plus 300 output at 22000 paise/M.
+    assert 23.0 < trace.cost_paise < 24.0, trace.cost_paise
+
+
+def test_a_turn_with_no_usage_costs_nothing_rather_than_raising() -> None:
+    from app.ai.execution.turn_trace import TurnTrace
+
+    trace = TurnTrace(surface="api")
+    trace.record_usage(0, 0)
+
+    assert trace.cost_paise == 0.0
