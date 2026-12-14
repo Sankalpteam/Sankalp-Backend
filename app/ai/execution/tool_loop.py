@@ -474,6 +474,17 @@ async def dispatch_tool(
         return await _execute_github_tool(user_id, name, arguments)
 
     if name == "search_web":
+        # An empty query is the caller's problem, not the search provider's. It came back as
+        # "The web search could not be completed", which reads as an outage and tells the model
+        # nothing about what to change.
+        query = str(arguments.get("query") or "").strip()
+        if not query:
+            return {
+                "ok": False,
+                "code": "SEARCH_EMPTY_QUERY",
+                "message": "There is nothing to search for. Say what to look up, in a few words.",
+            }
+        arguments = {**arguments, "query": query}
         # Through agent 14, not around it. The supervisor owns the perimeter - it drops
         # private hosts, strips tracking parameters, purifies HTML and truncates at a
         # sentence boundary - and running the search here instead would leave all of that

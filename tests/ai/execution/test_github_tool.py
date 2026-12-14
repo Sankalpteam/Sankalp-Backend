@@ -329,3 +329,22 @@ def test_a_list_where_a_name_belongs_is_named() -> None:
     message = str(caught.value)
     assert "repository" in message
     assert "single value" in message
+
+
+@pytest.mark.asyncio
+async def test_an_empty_search_says_so(monkeypatch, tmp_path) -> None:
+    """It came back as "The web search could not be completed".
+
+    That reads as an outage, and tells the model nothing about what to change - the same family as
+    a bad argument blamed on the service.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_loop
+
+    for query in ("", "   "):
+        result = await tool_loop.dispatch_tool(
+            "u1", "c1", "search_web", {"query": query}, original_message="x"
+        )
+        assert result["code"] == "SEARCH_EMPTY_QUERY"
+        assert "nothing to search for" in result["message"]
