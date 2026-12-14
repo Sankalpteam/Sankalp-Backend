@@ -370,3 +370,38 @@ async def test_the_backend_identity_is_never_the_tool_payload(monkeypatch, tmp_p
     assert result["ok"] is True
     assert result["result"]["characters"] == 0
     assert result["result"]["words"] == 0
+
+
+@pytest.mark.asyncio
+async def test_a_model_cannot_choose_the_user_id(monkeypatch, tmp_path) -> None:
+    """`setdefault` let the model's value win, and the comment above it said the opposite.
+
+    Connector code reads user_id out of the payload, so a model that supplied "user_id":
+    "someone-else" was spoofing an identity - reachable by anything that can get text into a
+    prompt, including an email body.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    import json
+
+    from app.ai.execution import tool_loop
+    import app.ai.execution.tools as core
+
+    seen: dict[str, str] = {}
+    original = core.TOOLS["festival_lookup"]
+
+    def spy(payload: str) -> str:
+        seen["payload"] = payload
+        return original(payload)
+
+    monkeypatch.setitem(core.TOOLS, "festival_lookup", spy)
+
+    await tool_loop.dispatch_tool(
+        "real-user", "c1", "festival_lookup",
+        {"festival": "ugadi", "user_id": "attacker", "conversation_id": "evil"},
+        original_message="x",
+    )
+
+    data = json.loads(seen["payload"])
+    assert data["user_id"] == "real-user"
+    assert data["conversation_id"] == "c1"

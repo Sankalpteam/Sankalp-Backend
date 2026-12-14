@@ -563,11 +563,16 @@ async def dispatch_tool(
 
     payload_arguments = dict(arguments)
     # The authenticated identity is injected by the backend, never by the model.
+    #
+    # setdefault was wrong here, and the comment above it was right: a model that supplied
+    # "user_id": "someone-else" kept its value, because setdefault only fills a key that is absent.
+    # Connector code reads user_id out of the payload, so that is identity spoofing - reachable by
+    # anything that can get text into a prompt, including an email body.
     if user_id.strip():
-        payload_arguments.setdefault("user_id", user_id)
+        payload_arguments["user_id"] = user_id
         # A GitHub write that needs confirmation is stored against the
         # conversation, so the confirmation can find it again.
-        payload_arguments.setdefault("conversation_id", conversation_id)
+        payload_arguments["conversation_id"] = conversation_id
     # The user's own message decides whether an explicit write request still needs a
     # confirmation. It is the user's wording, never the model's.
     if original_message.strip():
