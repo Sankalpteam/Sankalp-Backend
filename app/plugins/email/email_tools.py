@@ -733,10 +733,15 @@ async def handle_email_chat_with_tools(
     async def fallback_to_groq():
         if write_action_completed:
             return "The email operation was handled by the backend; it will not be run again."
+        # AUTO, not ANY. ANY forces a tool call, so a reply that needs none - "thanks", a
+        # question the model can answer from what it already has - still had to pick one, and the
+        # model picked the nearest thing. That is the keyword-flow behaviour this backend removed
+        # everywhere else; this fallback kept it. With AUTO the model chooses, including choosing
+        # nothing.
         return await generate_groq_function_call_reply(
             text,
             **_shared,
-            tool_mode="ANY",
+            tool_mode="AUTO",
             return_none_when_no_tool=True,
             reuse_first_text_when_no_tool=False,
         )

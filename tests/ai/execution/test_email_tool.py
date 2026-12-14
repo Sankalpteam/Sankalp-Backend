@@ -138,3 +138,22 @@ async def test_the_sandbox_tool_actually_runs_code(monkeypatch, tmp_path) -> Non
 
     assert result["ok"] is True
     assert "42" in result["result"]["stdout"]
+
+
+def test_no_path_forces_a_tool_call() -> None:
+    """The keyword flow forced one; so did one fallback that survived its removal.
+
+    `tool_mode="ANY"` tells the model it must call a tool. A reply that needs none - "thanks", or
+    a question it can answer from what it already has - still had to pick one, and picked the
+    nearest thing. The email plugin's Groq fallback kept that after the routers lost it.
+    """
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parents[3] / "app"
+    offenders = []
+    for path in root.rglob("*.py"):
+        text = path.read_text()
+        if 'tool_mode="ANY"' in text:
+            offenders.append(str(path.relative_to(root)))
+
+    assert offenders == [], f"these force a tool call: {offenders}"
