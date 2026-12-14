@@ -204,3 +204,32 @@ def test_the_health_report_does_not_say_ok_next_to_a_failure() -> None:
 
     assert 'mark = "WARN "' in text
     assert rows[0].failed == 1
+
+
+@pytest.mark.asyncio
+async def test_a_provider_crash_still_writes_a_row(monkeypatch, tmp_path) -> None:
+    """A provider crash is the turn most worth being able to see afterwards.
+
+    It was the one turn that wrote nothing: the handler caught only ModelBusyError, so anything
+    else escaped before the trace was closed - and an outage looked like silence in the health
+    report.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        raise RuntimeError("provider down")
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    with pytest.raises(RuntimeError):
+        await run_tool_loop("u1", "c1", "hello", history=[])
+
+    row = turn_trace.recent()[0]
+    assert row["outcome"] == "model_failed"
+    assert "RuntimeError" in row["reason"]

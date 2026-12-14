@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 import os
 from typing import Any, Iterable
 
@@ -951,3 +952,14 @@ async def run_tool_loop(
             message[:60],
         )
         return answer
+    except Exception:
+        # Any other failure still gets a row. A provider crash is the turn most worth being able
+        # to see afterwards, and it was the one turn that wrote nothing: the handler below only
+        # caught ModelBusyError, so anything else escaped before the trace was closed - and the
+        # health report showed an outage as silence.
+        try:
+            trace.failed(type(sys.exc_info()[1]).__name__)
+        except Exception:
+            pass
+        trace.close("model_failed")
+        raise
