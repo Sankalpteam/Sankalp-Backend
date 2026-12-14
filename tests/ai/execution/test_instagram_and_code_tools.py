@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.ai.execution import code_tool, instagram_tool
+from app.ai.execution import code_tool, email_tool, instagram_tool
 from app.ai.execution.tool_loop import model_tool_declarations
 from app.ai.execution.tool_registry import TOOL_SPECS
 
@@ -77,3 +77,24 @@ def test_the_system_prompt_names_no_tool_that_does_not_exist() -> None:
 
     stale = sorted(mentioned - offered)
     assert stale == [], f"the prompt names tools that are not offered: {stale}"
+
+
+@pytest.mark.parametrize(
+    "module, action, argument",
+    [
+        (instagram_tool, "list_media", {"limit": "abc"}),
+        (email_tool, "list_recent", {"limit": "many"}),
+    ],
+)
+def test_a_bad_number_is_named_not_blamed_on_the_service(module, action, argument) -> None:
+    """The same bug GitHub had, in the other two collapsed tools.
+
+    Without this the string reaches int() inside the handler, and that failure is caught by the
+    code that reports a transport problem - so a typo comes back as "the service is not responding".
+    """
+    with pytest.raises(module.BadArgument) as caught:
+        module.expand({"action": action, **argument})
+
+    message = str(caught.value)
+    assert "whole number" in message
+    assert "{" not in message and "}" not in message

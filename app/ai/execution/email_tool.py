@@ -52,6 +52,16 @@ WRITE_ACTIONS = frozenset({"reply", "create_draft", "update_draft", "send", "del
 TOOL_NAME = "email"
 
 
+# Arguments that must be whole numbers. A model sends "many" as often as 20, and without this the
+# string reaches int() inside the handler, where the failure is caught by the same code that
+# reports a transport problem - so a typo comes back as "the service is not responding".
+NUMERIC: tuple[str, ...] = ('limit',)
+
+
+class BadArgument(ValueError):
+    """An argument that is present but cannot be used."""
+
+
 class UnknownAction(ValueError):
     """An action outside the enum. Raised rather than guessed at."""
 
@@ -101,6 +111,17 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         )
 
     rest = {key: value for key, value in (arguments or {}).items() if key != "action"}
+
+    for name in NUMERIC:
+        value = rest.get(name)
+        if value in (None, ""):
+            continue
+        try:
+            rest[name] = int(value)
+        except (TypeError, ValueError):
+            raise BadArgument(
+                f"{TOOL_NAME} {action}: {name} has to be a whole number, and {value!r} is not one."
+            ) from None
 
     missing = [name for name in REQUIRED.get(action, ()) if rest.get(name) in (None, "", [])]
     if missing:
