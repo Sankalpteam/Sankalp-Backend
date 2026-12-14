@@ -348,3 +348,25 @@ async def test_an_empty_search_says_so(monkeypatch, tmp_path) -> None:
         )
         assert result["code"] == "SEARCH_EMPTY_QUERY"
         assert "nothing to search for" in result["message"]
+
+
+@pytest.mark.asyncio
+async def test_the_backend_identity_is_never_the_tool_payload(monkeypatch, tmp_path) -> None:
+    """text_stats with no text reported "2 characters".
+
+    The backend injects user_id, conversation_id and original_message before the payload is built,
+    and the text-style fallback handed the first string it found to the tool. So the tool counted
+    "u1" - and any text-style tool with no recognised key would have been given the authenticated
+    identity, or the user's message, as its input.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import tool_loop
+
+    result = await tool_loop.dispatch_tool(
+        "u1", "c1", "text_stats", {}, original_message="count the words in this"
+    )
+
+    assert result["ok"] is True
+    assert result["result"]["characters"] == 0
+    assert result["result"]["words"] == 0

@@ -368,7 +368,20 @@ def _core_payload(spec: Any, arguments: dict[str, Any]) -> str:
         for key in _TEXT_ARG_KEYS:
             if key in arguments:
                 return str(arguments[key])
-        for value in arguments.values():
+        # The backend injects these before the payload is built, and the fallback below used to
+        # hand the first string it found to the tool. So text_stats with no text received the
+        # user's id and reported "2 characters" - and any text-style tool with no recognised key
+        # would have been given the authenticated identity as its input.
+        injected = {
+            "user_id",
+            "conversation_id",
+            "approval_token",
+            "client_turn_id",
+            "original_message",
+        }
+        for key, value in arguments.items():
+            if key in injected or str(key).startswith("_"):
+                continue
             if isinstance(value, str):
                 return value
         return ""
