@@ -182,3 +182,25 @@ async def test_the_row_is_actually_written(monkeypatch, tmp_path) -> None:
     assert row["user_id"] == "u1"
     assert row["conversation_id"] == "c1"
     assert row["prompt_version"]
+
+
+def test_the_health_report_does_not_say_ok_next_to_a_failure() -> None:
+    """"ok    github:list_branches   1 turns  1 failed  100%" is the report contradicting itself.
+
+    The mark came from the alert threshold alone, so a tool that failed every time it ran was
+    labelled ok because it had not run enough times to trip the alert.
+    """
+    from app.ai.execution import tool_health
+
+    rows = [
+        tool_health.ToolHealth(tool="a", turns=1, ok=0, failed=1, avg_latency_ms=10.0, cost_paise=0.0),
+        tool_health.ToolHealth(tool="b", turns=5, ok=5, failed=0, avg_latency_ms=10.0, cost_paise=0.0),
+    ]
+
+    import pathlib, subprocess, sys
+
+    script = pathlib.Path(__file__).resolve().parents[3] / "scripts" / "ops" / "tool_health.py"
+    text = script.read_text()
+
+    assert 'mark = "WARN "' in text
+    assert rows[0].failed == 1

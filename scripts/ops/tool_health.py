@@ -46,7 +46,15 @@ def main(argv: list[str] | None = None) -> int:
         if not report["tools"]:
             print(f"no tool calls in the last {args.hours}h")
         for tool in report["tools"]:
-            mark = "ALERT" if tool["alerting"] else "ok   "
+            # Three states, not two. "ok" next to "1 failed 100%" is the report contradicting
+            # itself on one line: the threshold decides ALERT, but a tool that failed every time
+            # it ran is not ok just because it ran once.
+            if tool["alerting"]:
+                mark = "ALERT"
+            elif tool["failed"]:
+                mark = "WARN "
+            else:
+                mark = "ok   "
             print(
                 f"{mark} {tool['tool']:<34} {tool['turns']:>5} turns "
                 f"{tool['failed']:>4} failed  {tool['failure_rate']:.0%}  "
