@@ -71,6 +71,12 @@ WRITE_ACTIONS = frozenset(
 
 TOOL_NAME = "github"
 
+# The arguments that must be whole numbers. A model that sends "abc" for one of them used to reach
+# int() inside the plugin, and the ValueError was caught by the same handler that reports a
+# transport failure - so a typo in the arguments came back as "GitHub is not responding right now",
+# which is not true and sends the user away to retry a call that can never work.
+NUMERIC: tuple[str, ...] = ("per_page", "limit", "number")
+
 # The union of what the seventeen tools needed, with one line each. Anything an action does not
 # use is ignored by its handler, which already reads only the keys it knows.
 _PARAMETERS: dict[str, Any] = {
@@ -118,6 +124,10 @@ class UnknownAction(ValueError):
     """An action outside the enum. Raised rather than guessed at."""
 
 
+class BadArgument(ValueError):
+    """An argument that is present but cannot be used."""
+
+
 class MissingArguments(ValueError):
     """An action that cannot run without something the model did not supply."""
 
@@ -151,6 +161,17 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         rest["per_page"] = rest["limit"]
     if rest.get("limit") in (None, "") and rest.get("per_page") not in (None, ""):
         rest["limit"] = rest["per_page"]
+
+    for name in NUMERIC:
+        value = rest.get(name)
+        if value in (None, ""):
+            continue
+        try:
+            rest[name] = int(value)
+        except (TypeError, ValueError):
+            raise BadArgument(
+                f"github {action}: {name} has to be a whole number, and {value!r} is not one."
+            ) from None
 
     missing = [
         name for name in REQUIRED.get(action, ())

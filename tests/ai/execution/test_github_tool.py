@@ -274,3 +274,24 @@ def test_a_count_reaches_the_handler_whichever_name_the_model_used() -> None:
 
     assert from_limit["per_page"] == 5
     assert from_per_page["limit"] == 7
+
+
+def test_a_bad_number_is_named_rather_than_blamed_on_github() -> None:
+    """`per_page: "abc"` reached int() inside the plugin.
+
+    The ValueError was caught by the handler that reports transport failures, so a typo in the
+    arguments came back as "GitHub is not responding right now" - which is not true, and sends the
+    user away to retry a call that can never work.
+    """
+    with pytest.raises(github_tool.BadArgument) as caught:
+        github_tool.expand({"action": "list_branches", "repository": "o/r", "per_page": "abc"})
+
+    assert "per_page" in str(caught.value)
+    assert "whole number" in str(caught.value)
+
+
+def test_a_number_sent_as_a_string_is_accepted() -> None:
+    """Models send "5" as often as 5, and that is not an error."""
+    _name, arguments = github_tool.expand({"action": "list_branches", "per_page": "5"})
+
+    assert arguments["per_page"] == 5

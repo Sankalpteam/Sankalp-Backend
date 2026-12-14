@@ -667,6 +667,12 @@ def resolve_collapsed(
             "code": "MISSING_ARGUMENTS",
             "message": str(exc),
         }
+    except getattr(module, "BadArgument", ()) as exc:
+        return name, arguments, action, {
+            "ok": False,
+            "code": "BAD_ARGUMENT",
+            "message": str(exc),
+        }
     return name, arguments, action, None
 
 

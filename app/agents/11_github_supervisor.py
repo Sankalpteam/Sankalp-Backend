@@ -122,6 +122,14 @@ _MESSAGES = {
         "hi": "वह नहीं मिला। क्या नाम सही है?",
         "en": "That was not found. Please check the name.",
     },
+    # A user who has not connected GitHub is not an outage. "GitHub is not responding right now.
+    # Please try again shortly" sends them to retry a call that can never work until they connect
+    # the account, which is a different sentence and a different action.
+    "NOT_CONNECTED": {
+        "kn": "ನಿಮ್ಮ ಖಾತೆಗೆ GitHub ಸಂಪರ್ಕವಾಗಿಲ್ಲ. Plugin ನಲ್ಲಿ ಸಂಪರ್ಕಿಸಿ, ನಂತರ ಮತ್ತೆ ಕೇಳಿ.",
+        "hi": "आपके खाते से GitHub जुड़ा नहीं है। Plugin में जोड़ें, फिर दोबारा पूछें।",
+        "en": "GitHub is not connected to your account. Connect it in Plugins, then ask again.",
+    },
     "UNAVAILABLE": {
         "kn": "GitHub ಈಗ ಲಭ್ಯವಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.",
         "hi": "GitHub अभी उपलब्ध नहीं है। थोड़ी देर बाद कोशिश करें।",
@@ -455,6 +463,13 @@ async def validate_and_execute(
     try:
         raw = await executor(call.tool_name, arguments, token)
     except Exception as exc:  # every failure becomes a result, not a crash
+        # A missing connection is not a transport failure, and telling the user the service is
+        # down sends them to retry something that cannot work until they connect the account.
+        text = f"{type(exc).__name__} {exc}".lower()
+        if any(word in text for word in ("not connected", "no github token", "no token", "connect github")):
+            result = _error("NOT_CONNECTED", language)
+            result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
+            return result
         result = _error_for_status(_status_of(exc), language)
         result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
         return result
