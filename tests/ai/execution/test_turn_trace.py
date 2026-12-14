@@ -149,3 +149,36 @@ def test_a_turn_with_no_usage_costs_nothing_rather_than_raising() -> None:
     trace.record_usage(0, 0)
 
     assert trace.cost_paise == 0.0
+
+
+@pytest.mark.asyncio
+async def test_the_row_is_actually_written(monkeypatch, tmp_path) -> None:
+    """Every INSERT failed, silently, because a column was missing from the table.
+
+    0005 created turn_trace and prompt_version was added to that migration afterwards. Alembic had
+    already recorded 0005 as applied, so the table kept its old shape and every write naming the
+    column failed - the trace wrote nothing at all. Rounds, cost and the prompt version were all
+    invisible because the row they lived in did not exist.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if on_round is not None:
+            on_round(1)
+        return "an answer"
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    await run_tool_loop("u1", "c1", "hello", history=[])
+
+    row = turn_trace.recent()[0]
+    assert row.get("id"), "the row has an id, so it came from the table"
+    assert row["user_id"] == "u1"
+    assert row["conversation_id"] == "c1"
+    assert row["prompt_version"]
