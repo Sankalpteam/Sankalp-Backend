@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -143,6 +143,21 @@ def _events(year: int | None = None) -> tuple[dict, ...]:
     return calendars.get(year, ())
 
 
+def _nearest_year(year: int | None = None) -> int | None:
+    """The year to prefer when the caller did not name one.
+
+    "Omit for the nearest" was returning the first match in file order, which is the earliest
+    year on disk - so in December 2026 a question about Deepavali answered with 2025-10-22, a date
+    more than a year in the past, confidently. The nearest is the current year; if the calendar
+    has no file for it, the closest year it does have.
+    """
+    years = sorted(_by_year())
+    if not years:
+        return None
+    wanted = year or datetime.now(timezone.utc).year
+    return min(years, key=lambda value: (abs(value - wanted), value))
+
+
 def _parse(item: dict) -> tuple[date, dict] | None:
     try:
         return datetime.strptime(str(item["date"]), "%Y-%m-%d").date(), item
@@ -182,7 +197,10 @@ def find_by_name(query: str, *, year: int | None = None) -> list[dict]:
     wanted = {target for alias, target in _ALIASES.items() if mentions(text, alias)}
     matches = []
 
-    for item in _events(year):
+    # Without a year, prefer the nearest one rather than every year on disk in file order.
+    scope = _events(year if year is not None else _nearest_year())
+
+    for item in scope:
         name = f"{item.get('name_en', '')} {item.get('name_kn', '')}".casefold()
         key = str(item.get("name_en", "")).casefold()
 
@@ -196,6 +214,14 @@ def find_by_name(query: str, *, year: int | None = None) -> list[dict]:
 
         if hit:
             matches.append(item)
+
+    if not matches and year is None:
+        # Nothing in the nearest year - a festival that only the other file has. Search them all
+        # rather than report it missing.
+        for item in _events(None):
+            name = f"{item.get('name_en', '')} {item.get('name_kn', '')}".casefold()
+            if any(target and mentions(name, target) for target in wanted) or mentions(name, text):
+                matches.append(item)
 
     return sorted(matches, key=lambda item: str(item.get("date")))
 
