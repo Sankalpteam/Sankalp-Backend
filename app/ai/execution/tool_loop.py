@@ -921,9 +921,24 @@ async def run_tool_loop(
                 "The model returned nothing for that. Try asking again, or put it another way."
             )
 
-        if executed and not all(_successful_tool_result(output) for _, output in executed):
+        # Only a failed WRITE discards the model's answer. The rule is "no unverified action is
+        # reported as complete" - and it was firing for a failed read too, so a user who asked
+        # 1/0 got the model's correct "the calculator could not do that" thrown away and replaced
+        # with a canned sentence about a tool operation.
+        failed_writes = [
+            name
+            for name, output in executed
+            if not _successful_tool_result(output)
+            and (get_tool_spec(name) is None or getattr(get_tool_spec(name), "risk", "") == "write")
+        ]
+        if failed_writes:
+            trace.failed(f"{failed_writes[0]} did not complete")
             trace.close("tool_failed")
             return "The tool operation failed or was incomplete. No unverified action is reported as complete."
+
+        if executed and not all(_successful_tool_result(output) for _, output in executed):
+            trace.close("tool_failed")
+            return answer
         trace.close("ok" if executed else "no_tool")
         return answer
     except ModelBusyError:

@@ -261,3 +261,29 @@ async def test_an_empty_answer_is_a_failure_not_a_success(monkeypatch, tmp_path)
     row = turn_trace.recent()[0]
     assert row["outcome"] == "model_failed"
     assert "no text" in row["reason"]
+
+
+@pytest.mark.asyncio
+async def test_a_failed_read_keeps_the_models_answer(monkeypatch, tmp_path) -> None:
+    """The rule is "no unverified action is reported as complete", and it fired for reads too.
+
+    A user who asked 1/0 got the model's correct "the calculator could not do that" thrown away and
+    replaced with a canned sentence about a tool operation.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        await execute_tool("calculator", {"expression": "1/0"})
+        return "The calculator could not do that."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "what is 1/0", history=[])
+
+    assert answer == "The calculator could not do that."
+    assert "No unverified action" not in answer
