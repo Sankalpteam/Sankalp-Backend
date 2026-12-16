@@ -40,7 +40,7 @@ def test_the_numbers_follow_the_configuration(client, monkeypatch) -> None:
     body = client.get("/v1/limits", headers={"Authorization": f"Bearer {_token()}"}).json()
 
     assert body["tiers"][0]["requestsPerDay"] == 42
-    assert body["tiers"][0]["requestsPerMonth"] == 42 * 30
+    assert body["tiers"][0]["requestsPerMonth"] == 42 * 31
 
 
 def test_there_is_one_tier_and_it_is_the_real_one(client) -> None:

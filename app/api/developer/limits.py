@@ -14,7 +14,10 @@ from typing import Any
 from app.ai.execution import limits as chat_limits
 
 _DAY_SECONDS = 86_400
-_DAYS_IN_MONTH = 30
+# The most days any month has. The monthly figure is derived from the daily quota, and deriving it
+# from 30 understates a 31-day month: 15,000 on the screen, 15,500 actually allowed. On a billing
+# figure the error should round towards the customer, not away from them.
+_DAYS_IN_MONTH = 31
 
 
 def report() -> dict[str, Any]:
