@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import tempfile
 import hashlib
 import hmac
 import time
@@ -37,11 +38,18 @@ def client(monkeypatch, tmp_path):
 
 
 def test_an_empty_upload_is_a_bad_request(client) -> None:
-    response = client.post(
-        "/voice/transcribe",
-        headers={"Authorization": f"Bearer {_token()}"},
-        files={"audio": ("a.wav", b"", "audio/wav")},
-    )
+    # A file this test owns and closes. Passing raw bytes made the client spool its own temporary
+    # file and never close it, and this suite runs with -W error, where a leaked handle fails the
+    # run. The leak was the request body, so the request body is what changed.
+    with tempfile.NamedTemporaryFile(suffix=".wav") as audio:
+        audio.write(b"")
+        audio.flush()
+        with open(audio.name, "rb") as handle:
+            response = client.post(
+                "/voice/transcribe",
+                headers={"Authorization": f"Bearer {_token()}"},
+                files={"audio": ("a.wav", handle, "audio/wav")},
+            )
 
     assert response.status_code == 400
 

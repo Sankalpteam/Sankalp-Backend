@@ -451,23 +451,32 @@ async def voice_transcribe(request: Request) -> dict[str, object]:
     # cheapest denial of service there is. Its twin at /api/voice/transcribe declares a 16 MB cap in
     # its model; this one, being two implementations of the same operation, had none.
     limit = _MAX_VOICE_UPLOAD_BYTES
-    declared = getattr(upload, "size", None)
-    if isinstance(declared, int) and declared > limit:
-        raise HTTPException(
-            status_code=413,
-            detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
-        )
 
-    audio = await upload.read()
+    # Closed however this ends. The upload is a spooled temporary file, and nothing here closed it -
+    # so every request that failed the size check, or sent nothing, left a handle open until the
+    # garbage collector noticed. In production that is a file descriptor per bad request.
+    try:
+        declared = getattr(upload, "size", None)
+        if isinstance(declared, int) and declared > limit:
+            raise HTTPException(
+                status_code=413,
+                detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
+            )
 
-    if len(audio) > limit:
-        raise HTTPException(
-            status_code=413,
-            detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
-        )
+        audio = await upload.read()
 
-    if not audio:
-        raise HTTPException(status_code=400, detail="No audio was sent.")
+        if len(audio) > limit:
+            raise HTTPException(
+                status_code=413,
+                detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
+            )
+
+        if not audio:
+            raise HTTPException(status_code=400, detail="No audio was sent.")
+    finally:
+        close = getattr(upload, "close", None)
+        if callable(close):
+            await close()
 
     try:
         result = await gateway.transcribe(
