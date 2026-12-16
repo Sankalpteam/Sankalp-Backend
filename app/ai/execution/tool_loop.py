@@ -736,7 +736,8 @@ async def run_tool_loop(
     # function, so this is the one place a trace can be complete.
     trace = TurnTrace(user_id=user_id, conversation_id=conversation_id, surface=surface)
     attempts = tool_breaker.TurnAttempts()
-    trace.tools_offered = len(model_tool_declarations(user_id, full=True))
+    declared_count = len(model_tool_declarations(user_id, full=True))
+    trace.tools_offered = declared_count
 
     # This is request-scoped protection, not cross-request durable idempotency.
     attempted_writes: set[tuple[str, str]] = set()
@@ -914,6 +915,33 @@ async def run_tool_loop(
         # A provider that answers with nothing has not answered. Returning None handed the caller
         # a value it cannot put in a reply, and the trace recorded it as an ordinary turn with no
         # tool - so an empty response counted as a success in the health report.
+        # A turn that used no tool, when tools were offered, gets one more chance with a nudge.
+        #
+        # This is the gap the keyword router used to cover: the model may answer a question about
+        # the user's own repository, inbox or account from memory, and it will do so fluently -
+        # "your repo has 3 branches: main, develop, feature/login". Nothing forced it to look.
+        #
+        # One retry, only on a no-tool turn, and only when there were tools to call. No keyword
+        # decides anything: the same model, with the same catalogue, is told plainly that a fact
+        # about the user's data has to come from a tool. If it still answers without one, that
+        # answer is the user's - the loop does not get to call the model a liar on its own.
+        if not executed and declared_count > 0 and not getattr(trace, "_retried_no_tool", False):
+            trace._retried_no_tool = True
+            nudge = (
+                "\n\nBefore answering: if this needs a fact about the user's own repositories, "
+                "email, calendar or account, call the tool and use what it returns. If it does "
+                "not, answer directly."
+            )
+            try:
+                # No round_trip() here: the provider reports its own rounds through on_round.
+                retried = await generate_gemini_function_call_reply(
+                    message, **{**_shared, "extra_system_instruction": _prompt_text + nudge}
+                )
+                if executed and (retried or "").strip():
+                    answer = retried
+            except Exception:
+                logger.warning("the no-tool retry failed; using the first answer", exc_info=True)
+
         if not (answer or "").strip():
             trace.failed("the model returned no text")
             trace.close("model_failed")
@@ -950,7 +978,9 @@ async def run_tool_loop(
             if not groq_available():
                 trace.close("model_failed")
                 raise
-            trace.round_trip()
+            # No round_trip() here. It was removed when the provider took over counting rounds,
+            # and this call kept raising AttributeError - which the catch-all below then swallowed
+            # by running the fallback a second time, so the tests passed and this path was dead.
             answer = await generate_groq_function_call_reply(message, **_shared)
             trace.close("ok" if executed else "no_tool")
             return answer

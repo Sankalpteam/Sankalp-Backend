@@ -348,3 +348,37 @@ async def test_both_providers_failing_says_so(monkeypatch, tmp_path) -> None:
 
     reason = turn_trace.recent()[0]["reason"]
     assert "gemini" in reason and "groq" in reason
+
+
+@pytest.mark.asyncio
+async def test_a_no_tool_answer_gets_one_more_chance(monkeypatch, tmp_path) -> None:
+    """The gap the keyword router used to cover.
+
+    The model may answer a question about the user's own repository from memory, fluently, and
+    nothing forced it to look. One retry, only on a no-tool turn, with the same catalogue and a
+    plain nudge - no keyword decides anything.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    calls = {"n": 0}
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return "Your repo has 3 branches: main, develop, feature/login."
+        await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
+        return "I could not read your branches - GitHub is not connected."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "how many branches in my repo", history=[])
+
+    assert calls["n"] == 2, "the turn was retried once"
+    assert "feature/login" not in answer
+    assert turn_trace.recent()[0]["tool_chosen"] == "github:list_branches"
