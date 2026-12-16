@@ -456,18 +456,18 @@ async def test_a_fallback_answer_is_checked_too(monkeypatch, tmp_path) -> None:
                    extra_system_instruction, on_round=None, **kwargs):
         if "Answer to check" in message:
             checked["n"] += 1
-            return "The branches could not be read - GitHub is not connected."
-        await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
-        return "Your repo has 3 branches: main, develop, feature/login."
+            return "Your text has 2 words."
+        await execute_tool("text_stats", {"text": "hello world"})
+        return "Your text has 2 words and 99 sentences."
 
     monkeypatch.setattr(
         "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
     )
 
-    answer = await run_tool_loop("u1", "c1", "how many branches", history=[])
+    answer = await run_tool_loop("u1", "c1", "count the words", history=[])
 
     assert checked["n"] == 1
-    assert "feature/login" not in answer
+    assert "99" not in answer
 
 
 def test_a_plain_answer_does_not_pay_for_a_retry() -> None:
@@ -587,3 +587,33 @@ def test_a_real_correction_is_not_mistaken_for_a_refusal() -> None:
         assert not _REFUSAL_PATTERN.search(text), text
     for text in ("I cannot verify this answer.", "Sorry, I can't check that.", "Unable to verify."):
         assert _REFUSAL_PATTERN.search(text), text
+
+
+@pytest.mark.asyncio
+async def test_a_failed_tool_does_not_pay_for_a_check(monkeypatch, tmp_path) -> None:
+    """A turn whose only tool failed has no result to check the answer against.
+
+    The call was still made, on every failed connector call - asking a model to verify an answer
+    against nothing.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    checks = {"n": 0}
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            checks["n"] += 1
+            return "OK"
+        await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
+        return "GitHub is not connected."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    await run_tool_loop("u1", "c1", "how many branches", history=[])
+
+    assert checks["n"] == 0

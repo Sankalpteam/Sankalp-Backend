@@ -1118,7 +1118,11 @@ async def run_tool_loop(
         ]
         # Only when a tool ran, and only after the answer survived the write check. This is the
         # one thing that can tell a real number from an invented one in the same sentence.
-        if executed and not failed_writes:
+        # Only when a tool actually returned something. A turn whose only tool failed has no
+        # result to check the answer against, so the call would be spent asking a model to verify
+        # against nothing - and it still ran, on every failed connector call.
+        succeeded = [name for name, output in executed if _successful_tool_result(output)]
+        if succeeded and not failed_writes:
             checked = await _verify_against_tools(
                 answer, executed, shared=_shared
             )
