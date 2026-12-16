@@ -45,3 +45,16 @@ def test_blank_items_in_a_list_are_dropped() -> None:
     for field in ("file_ids", "approval_tokens"):
         assert getattr(ChatRequest(message="hi", **{field: ["  ", "", "x"]}), field) == ["x"]
         assert getattr(ChatRequest(message="hi", **{field: ["  "]}), field) == []
+
+
+def test_attachment_fields_of_spaces_are_refused() -> None:
+    """Fourth time: a field of spaces is not a value.
+
+    A filename of three spaces shows as an unnamed attachment and a mime_type of spaces is refused
+    much later, by a message about the file rather than about the input.
+    """
+    from app.api.chat.chat import ChatMediaAttachment
+
+    for field in ("filename", "mime_type", "content_base64"):
+        with pytest.raises(ValidationError):
+            ChatMediaAttachment(**{**{"filename": "f", "mime_type": "m", "content_base64": "AAAA"}, field: "   "})

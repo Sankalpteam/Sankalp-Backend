@@ -75,6 +75,22 @@ class ChatMediaAttachment(BaseModel):
     mime_type: str = Field(min_length=1, max_length=120)
     content_base64: str = Field(min_length=1, max_length=MAX_CHAT_ATTACHMENT_BASE64_CHARS)
 
+    @field_validator("filename", "mime_type", "content_base64", mode="before")
+    @classmethod
+    def _not_spaces(cls, value: object) -> object:
+        """Fourth time: a field of spaces is not a value.
+
+        min_length counts characters. A filename of three spaces shows as an unnamed attachment and
+        a mime_type of spaces is refused much later, by a message that talks about the file rather
+        than about the input.
+        """
+        if value is None:
+            return None
+        text = str(value).strip()
+        if not text:
+            raise ValueError("must contain something other than spaces")
+        return text
+
 
 class CodeEditSuggestionRequest(BaseModel):
     repository: str = Field(min_length=3, max_length=200)
