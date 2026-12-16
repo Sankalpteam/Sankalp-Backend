@@ -25,4 +25,12 @@ def history_window(
     if not history:
         return []
 
-    return list(history[-max(1, limit):])
+    kept = list(history[-max(1, limit):])
+
+    # Start on the user's turn. An odd limit - or a history that does not alternate cleanly - left
+    # the window opening with an assistant reply, which is an answer to a question the model can
+    # no longer see. One message is dropped rather than sending a reply with no prompt.
+    while kept and str(kept[0][0]).strip().lower() != "user":
+        kept.pop(0)
+
+    return kept
