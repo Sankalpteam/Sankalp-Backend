@@ -437,3 +437,34 @@ async def test_a_supported_answer_is_left_alone(monkeypatch, tmp_path) -> None:
     answer = await run_tool_loop("u1", "c1", "count the words", history=[])
 
     assert answer == "Your text has 2 words."
+
+
+@pytest.mark.asyncio
+async def test_a_fallback_answer_is_checked_too(monkeypatch, tmp_path) -> None:
+    """The check was only in the Gemini path.
+
+    So a fallback answer written from tool results - exactly the answer most likely to be padded -
+    was the one answer nothing verified.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    checked = {"n": 0}
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            checked["n"] += 1
+            return "The branches could not be read - GitHub is not connected."
+        await execute_tool("github", {"action": "list_branches", "repository": "o/r"})
+        return "Your repo has 3 branches: main, develop, feature/login."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "how many branches", history=[])
+
+    assert checked["n"] == 1
+    assert "feature/login" not in answer

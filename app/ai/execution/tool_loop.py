@@ -1039,6 +1039,14 @@ async def run_tool_loop(
             # and this call kept raising AttributeError - which the catch-all below then swallowed
             # by running the fallback a second time, so the tests passed and this path was dead.
             answer = await generate_groq_function_call_reply(message, **_shared)
+            # The check has to run here too. It was only in the Gemini path, so a fallback answer
+            # written from tool results - exactly the answer most likely to be padded - was the
+            # one answer nothing verified.
+            if executed:
+                checked = await _verify_against_tools(answer, executed, shared=_shared)
+                if checked != answer:
+                    trace.failed("the answer was corrected against the tool results")
+                    answer = checked
             trace.close("ok" if executed else "no_tool")
             return answer
         if any(not _successful_tool_result(output) for _, output in executed):
@@ -1057,6 +1065,12 @@ async def run_tool_loop(
         if answer is None:
             trace.close("model_failed")
             raise
+
+        # Same check as the other two paths: this answer was written from tool results too.
+        checked = await _verify_against_tools(answer, executed, shared=_shared)
+        if checked != answer:
+            trace.failed("the answer was corrected against the tool results")
+            answer = checked
 
         trace.close("ok")
         logger.warning(
