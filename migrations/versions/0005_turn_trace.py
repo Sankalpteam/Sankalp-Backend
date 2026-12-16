@@ -20,11 +20,27 @@ branch_labels = None
 depends_on = None
 
 
+def _auto_id() -> str:
+    """An auto-incrementing primary key, in the dialect being migrated.
+
+    AUTOINCREMENT is SQLite's word. Postgres rejects the whole statement on it, so this migration
+    could never run against Postgres at all - which the postgres-store job has been reporting on
+    every commit while the SQLite run stayed green. One schema, two dialects, one column definition
+    that has to be written twice.
+    """
+    name = op.get_bind().dialect.name
+
+    if name == "postgresql":
+        return "BIGSERIAL PRIMARY KEY"
+
+    return "INTEGER PRIMARY KEY AUTOINCREMENT"
+
+
 def upgrade() -> None:
     op.execute(
-        """
+        f"""
         CREATE TABLE IF NOT EXISTS turn_trace (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {_auto_id()},
             turn_key TEXT NOT NULL,
             user_id TEXT NOT NULL,
             conversation_id TEXT NOT NULL DEFAULT '',
