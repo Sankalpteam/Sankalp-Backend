@@ -205,9 +205,10 @@ def test_the_endpoint_answers_with_a_snapshot(monkeypatch) -> None:
 
     response = TestClient(app).get("/health/kingdom")
 
-    assert response.status_code == 200
     body = response.json()
     assert body["status"] in {"HEALTHY", "DEGRADED", "CRITICAL"}
+    # The code follows the body: CRITICAL is 503, because a monitor polls the code.
+    assert response.status_code == (503 if body["status"] == "CRITICAL" else 200)
     assert "subsystems" in body
     assert "summary" in body
 
@@ -234,8 +235,9 @@ def test_the_kingdom_endpoint_is_reachable_without_a_token(monkeypatch) -> None:
 
     response = TestClient(app).get("/health/kingdom")
 
-    assert response.status_code == 200
-    assert response.json()["status"] in {"HEALTHY", "DEGRADED", "CRITICAL"}
+    body = response.json()
+    assert body["status"] in {"HEALTHY", "DEGRADED", "CRITICAL"}
+    assert response.status_code == (503 if body["status"] == "CRITICAL" else 200)
 
 
 def test_a_chat_request_is_still_refused_without_a_token(monkeypatch) -> None:

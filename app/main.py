@@ -476,7 +476,7 @@ async def voice_speak(body: dict[str, object]) -> Response:
 
 
 @app.get("/health/kingdom")
-async def health_kingdom() -> dict[str, object]:
+async def health_kingdom(response: Response) -> dict[str, object]:
     """The whole fleet in one JSON, for a monitor or a human at 3 a.m.
 
     Deliberately a NEW path: ``/health`` is what the deploy script curls and what the
@@ -486,6 +486,12 @@ async def health_kingdom() -> dict[str, object]:
     from app.agents import kingdom_auditor
 
     snapshot = kingdom_auditor().collect_from_fleet()
+
+    # The status code has to agree with the body. This answered 200 whatever the fleet said, so a
+    # monitor polling it - and it is public, because a monitor has no token - saw green while the
+    # JSON said CRITICAL. DEGRADED stays 200: it is under pressure and still serving.
+    if str(snapshot.overall_status).upper() == "CRITICAL":
+        response.status_code = 503
 
     return {
         "status": snapshot.overall_status,
