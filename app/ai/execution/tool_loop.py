@@ -706,6 +706,53 @@ def resolve_collapsed(
     return name, arguments, action, None
 
 
+_VERIFY_PROMPT = (
+    "You are checking one answer before it is shown. You have the tool results it was written "
+    "from. If every fact in the answer is supported by those results, reply with exactly: OK. "
+    "If the answer states anything the results do not support - a number, a name, a count, a date "
+    "that is not in them - reply with the corrected answer only, in the same language and the same "
+    "tone, using only what the results contain. Never add anything of your own."
+)
+
+
+async def _verify_against_tools(
+    answer: str, executed: list[tuple[str, str]], *, shared: dict[str, Any]
+) -> str:
+    """Check an answer against the tool results it was written from.
+
+    A model can look at a tool, get {"words": 2}, and answer "2 words and 99 sentences". The first
+    number is real and the second is invented, and nothing in the loop could tell them apart.
+
+    One extra call, only on a turn where a tool actually ran, so a plain conversation pays nothing.
+    If the checker says the answer is unsupported it returns a corrected one; if it says OK, or if
+    the call fails, the answer stands unchanged. It can only replace an answer with one built from
+    the same results - it cannot invent, and it cannot refuse.
+    """
+    from app.ai.gateway.gemini_service import generate_gemini_function_call_reply
+
+    evidence = "\n\n".join(
+        f"{name}: {output[:2000]}" for name, output in executed[-4:]
+    )
+    try:
+        verdict = await generate_gemini_function_call_reply(
+            f"Tool results:\n{evidence}\n\nAnswer to check:\n{answer}",
+            **{
+                **shared,
+                "tool_declarations": [],
+                "extra_system_instruction": _VERIFY_PROMPT,
+                "max_tool_rounds": 0,
+            },
+        )
+    except Exception:
+        logger.warning("the answer check could not run; the answer stands", exc_info=True)
+        return answer
+
+    text = str(verdict or "").strip()
+    if not text or text.upper().startswith("OK"):
+        return answer
+    return text
+
+
 async def run_tool_loop(
     user_id: str,
     conversation_id: str,
@@ -959,6 +1006,16 @@ async def run_tool_loop(
             if not _successful_tool_result(output)
             and (get_tool_spec(name) is None or getattr(get_tool_spec(name), "risk", "") == "write")
         ]
+        # Only when a tool ran, and only after the answer survived the write check. This is the
+        # one thing that can tell a real number from an invented one in the same sentence.
+        if executed and not failed_writes:
+            checked = await _verify_against_tools(
+                answer, executed, shared=_shared
+            )
+            if checked != answer:
+                trace.failed("the answer was corrected against the tool results")
+                answer = checked
+
         if failed_writes:
             trace.failed(f"{failed_writes[0]} did not complete")
             trace.close("tool_failed")

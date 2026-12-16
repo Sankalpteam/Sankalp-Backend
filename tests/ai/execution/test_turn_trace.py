@@ -367,6 +367,8 @@ async def test_a_no_tool_answer_gets_one_more_chance(monkeypatch, tmp_path) -> N
 
     async def fake(message, *, history, tool_declarations, execute_tool,
                    extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "OK"
         calls["n"] += 1
         if calls["n"] == 1:
             return "Your repo has 3 branches: main, develop, feature/login."
@@ -382,3 +384,56 @@ async def test_a_no_tool_answer_gets_one_more_chance(monkeypatch, tmp_path) -> N
     assert calls["n"] == 2, "the turn was retried once"
     assert "feature/login" not in answer
     assert turn_trace.recent()[0]["tool_chosen"] == "github:list_branches"
+
+
+@pytest.mark.asyncio
+async def test_an_invented_detail_is_corrected_against_the_tool_result(monkeypatch, tmp_path) -> None:
+    """The model looked at a tool, got {"words": 2}, and answered "2 words and 99 sentences".
+
+    The first number is real and the second is invented, and nothing in the loop could tell them
+    apart. One extra call, only on a turn where a tool ran, checks the answer against the results.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution import turn_trace
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "Your text has 2 words."
+        await execute_tool("text_stats", {"text": "hello world"})
+        return "Your text has 2 words and 99 sentences."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "count the words", history=[])
+
+    assert answer == "Your text has 2 words."
+    assert "99" not in answer
+    assert "corrected" in turn_trace.recent()[0]["reason"]
+
+
+@pytest.mark.asyncio
+async def test_a_supported_answer_is_left_alone(monkeypatch, tmp_path) -> None:
+    """The checker may only replace an answer with one built from the same results."""
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "OK"
+        await execute_tool("text_stats", {"text": "hello world"})
+        return "Your text has 2 words."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "count the words", history=[])
+
+    assert answer == "Your text has 2 words."
