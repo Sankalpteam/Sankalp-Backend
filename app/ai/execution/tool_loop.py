@@ -742,6 +742,38 @@ def _asserts_specifics(answer: str) -> bool:
 # wrong one was - but not unboundedly.
 _MAX_CORRECTION_CHARS = 2_000
 
+# Enough to tell a script apart, not a language detector: Latin, Devanagari, Kannada, Tamil and
+# the rest of the Brahmic family each sit in their own Unicode block.
+_SCRIPTS: tuple[tuple[str, tuple[int, int]], ...] = (
+    ("kannada", (0x0C80, 0x0CFF)),
+    ("devanagari", (0x0900, 0x097F)),
+    ("bengali", (0x0980, 0x09FF)),
+    ("tamil", (0x0B80, 0x0BFF)),
+    ("telugu", (0x0C00, 0x0C7F)),
+    ("malayalam", (0x0D00, 0x0D7F)),
+    ("gujarati", (0x0A80, 0x0AFF)),
+    ("gurmukhi", (0x0A00, 0x0A7F)),
+    ("oriya", (0x0B00, 0x0B7F)),
+    ("arabic", (0x0600, 0x06FF)),
+)
+
+
+def _script(text: str) -> str:
+    """The script most of the letters in this text are written in."""
+    counts: dict[str, int] = {}
+    for character in str(text or ""):
+        point = ord(character)
+        for name, (low, high) in _SCRIPTS:
+            if low <= point <= high:
+                counts[name] = counts.get(name, 0) + 1
+                break
+        else:
+            if character.isalpha():
+                counts["latin"] = counts.get("latin", 0) + 1
+    if not counts:
+        return "none"
+    return max(counts, key=lambda name: counts[name])
+
 _VERIFY_PROMPT = (
     "You are checking one answer before it is shown. You have the tool results it was written "
     "from. If every fact in the answer is supported by those results, reply with exactly: OK. "
@@ -785,6 +817,17 @@ async def _verify_against_tools(
 
     text = str(verdict or "").strip()
     if not text or text.upper().startswith("OK"):
+        return answer
+
+    # The correction must be in the answer's own language. The prompt says so, and a model
+    # ignored it: a Kannada answer came back in English. A user who asked in Kannada and gets
+    # English has been answered in the wrong language, which the product promises not to do.
+    if _script(answer) != _script(text) and _script(text) == "latin":
+        logger.warning(
+            "the answer check returned %s for a %s answer; keeping the original",
+            _script(text),
+            _script(answer),
+        )
         return answer
 
     # A correction is a corrected answer, not an essay. The checker is a model, and a model asked

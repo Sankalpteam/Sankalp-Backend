@@ -511,3 +511,41 @@ async def test_an_oversized_correction_is_ignored(monkeypatch, tmp_path) -> None
 
     assert len(answer) < 100
     assert "99" in answer, "the original answer stands when the correction is not usable"
+
+
+@pytest.mark.asyncio
+async def test_the_check_cannot_change_the_language(monkeypatch, tmp_path) -> None:
+    """The prompt says "in the same language" and a model ignored it.
+
+    A Kannada answer came back in English. A user who asked in Kannada and gets English has been
+    answered in the wrong language, which the product promises not to do.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    kannada_answer = "ನಿಮ್ಮ ಪಠ್ಯದಲ್ಲಿ 2 ಪದಗಳು ಮತ್ತು 99 ವಾಕ್ಯಗಳಿವೆ."
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "Your text has 2 words."
+        await execute_tool("text_stats", {"text": "hello world"})
+        return kannada_answer
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "ಪದಗಳನ್ನು ಎಣಿಸು", history=[])
+
+    assert answer == kannada_answer
+
+
+def test_a_correction_in_the_same_script_is_applied() -> None:
+    """The guard is about the script, not about refusing corrections."""
+    from app.ai.execution.tool_loop import _script
+
+    assert _script("ನಿಮ್ಮ ಪಠ್ಯದಲ್ಲಿ 2 ಪದಗಳಿವೆ.") == "kannada"
+    assert _script("Your text has 2 words.") == "latin"
+    assert _script("नमस्ते दुनिया") == "devanagari"
