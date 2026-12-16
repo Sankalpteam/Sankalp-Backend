@@ -96,3 +96,22 @@ def test_a_turn_from_years_ago_is_outside_the_window(client) -> None:
     month = next(iter(http.get("/v1/usage", headers={"Authorization": f"Bearer {_token('u1')}"}).json()["usage"].values()))
 
     assert month["requests"] == 1, "only the recent turn is in the window"
+
+
+def test_the_log_screen_gets_the_rows_it_reads(client) -> None:
+    """The screen was written against a `recent` key this endpoint never returned.
+
+    `(body.recent || [])` is silent about a shape that never arrived, so it rendered an empty table
+    with no error at all.
+    """
+    http, database = client
+    _turn(database, "t1", "u1", tool="github:list_branches", tokens_in=1200, tokens_out=300, cost=7)
+
+    body = http.get("/v1/usage", headers={"Authorization": f"Bearer {_token('u1')}"}).json()
+
+    assert len(body["recent"]) == 1
+    row = body["recent"][0]
+    assert row["alias"] == "github"
+    assert row["inputTokens"] == 1200
+    assert row["status"] == "ok"
+    assert isinstance(row["at"], int) and row["at"] > 0

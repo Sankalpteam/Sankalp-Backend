@@ -86,7 +86,8 @@ async def get_models(request: Request) -> dict[str, Any]:
 @router.get("/usage")
 async def get_usage(request: Request) -> dict[str, Any]:
     """The months this account has spent in, from the trace rows that recorded it."""
-    return {"usage": usage.for_user(_owner(request))}
+    owner = _owner(request)
+    return {"usage": usage.for_user(owner), "recent": usage.recent(owner)}
 
 
 @router.post("/keys")

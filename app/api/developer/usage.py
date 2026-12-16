@@ -36,6 +36,44 @@ def _months_ago(count: int) -> str:
     return f"{year:04d}-{month:02d}-01"
 
 
+# How many individual turns the log screen shows. It renders a table of rows, not a summary, so it
+# needs the turns themselves - and a page of them is enough to see what happened.
+_RECENT_TURNS = 100
+
+
+def recent(user_id: str) -> list[dict[str, Any]]:
+    """The last few turns, newest first, in the shape the log screen reads.
+
+    The screen was written against a `recent` key this endpoint never returned, so it rendered an
+    empty table with no error: `(body.recent || [])` is silent about a shape that never arrived.
+    """
+    owner = str(user_id or "").strip()
+    if not owner:
+        return []
+
+    with connect() as connection:
+        rows = connection.execute(
+            "SELECT id, created_at, tool_chosen, input_tokens, output_tokens, cost_paise, outcome "
+            "FROM turn_trace WHERE user_id=? ORDER BY id DESC LIMIT ?",
+            (owner, _RECENT_TURNS),
+        ).fetchall()
+
+    out: list[dict[str, Any]] = []
+    for row in rows:
+        seconds = _seconds(row["created_at"])
+        out.append(
+            {
+                "id": str(row["id"]),
+                "at": seconds,
+                "alias": str(row["tool_chosen"] or "").split(":", 1)[0] or "—",
+                "inputTokens": int(row["input_tokens"] or 0),
+                "outputTokens": int(row["output_tokens"] or 0),
+                "status": "ok" if str(row["outcome"] or "") == "ok" else "bad",
+            }
+        )
+    return out
+
+
 def _month_key(created_at: object) -> str:
     """The month an IST user would call this, as YYYY-MM.
 
@@ -48,6 +86,15 @@ def _month_key(created_at: object) -> str:
     """
     import datetime
     import time
+
+    stamp = _seconds(created_at)
+    shifted = time.gmtime(stamp + _IST_OFFSET_SECONDS)
+    return f"{shifted.tm_year:04d}-{shifted.tm_mon:02d}"
+
+
+def _seconds(created_at: object) -> int:
+    """A timestamp as unix seconds, whichever of the two shapes this column holds."""
+    import datetime
 
     raw = created_at
 
@@ -65,8 +112,7 @@ def _month_key(created_at: object) -> str:
     else:
         raise ValueError(f"unreadable created_at: {raw!r}")
 
-    stamp = time.gmtime(seconds + _IST_OFFSET_SECONDS)
-    return f"{stamp.tm_year:04d}-{stamp.tm_mon:02d}"
+    return seconds
 
 
 def for_user(user_id: str) -> dict[str, dict[str, Any]]:
