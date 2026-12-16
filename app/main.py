@@ -386,8 +386,37 @@ app.include_router(instagram_webhooks_router, prefix="/api")
 app.include_router(instagram_automation_router, prefix="/api")
 
 
+def _database_is_reachable() -> bool:
+    """Whether the one dependency every request needs can be opened and read.
+
+    Cheap on purpose: a connection and a SELECT 1. This endpoint is called by a load balancer, so
+    it has to be fast - but "fast" is not "unchecked", which is what it was.
+    """
+    from app.storage.database import connect
+
+    try:
+        connection = connect()
+        try:
+            connection.execute("SELECT 1")
+        finally:
+            connection.close()
+        return True
+    except Exception:
+        logger.warning("health check could not reach the database", exc_info=True)
+        return False
+
+
 @app.get("/health")
-async def health() -> dict[str, str]:
+async def health(response: Response) -> dict[str, str]:
+    """Liveness, and the one dependency that makes a reply possible.
+
+    It returned a literal {"status": "ok"} - so a server whose database could not be written still
+    read as healthy. A deploy check, a load balancer and an uptime monitor all see green while
+    every request that touches storage fails. An unwritable path answered 200 ok.
+    """
+    if not _database_is_reachable():
+        response.status_code = 503
+        return {"status": "degraded", "database": "unreachable"}
     return {"status": "ok"}
 
 
