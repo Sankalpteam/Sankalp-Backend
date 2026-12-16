@@ -73,3 +73,26 @@ def test_an_account_with_no_turns_has_no_months(client) -> None:
     http, _ = client
 
     assert http.get("/v1/usage", headers={"Authorization": f"Bearer {_token('nobody')}"}).json()["usage"] == {}
+
+
+def test_a_turn_from_years_ago_is_outside_the_window(client) -> None:
+    """The query read every row the account had ever written.
+
+    A developer with a hundred thousand turns loaded a hundred thousand rows into memory to produce
+    twelve numbers. The screen only asks for recent months.
+    """
+    http, database = client
+    _turn(database, "recent", "u1", tool="", tokens_in=10, tokens_out=5, cost=1)
+
+    connection = sqlite3.connect(database)
+    connection.execute(
+        "INSERT INTO turn_trace (turn_key,user_id,surface,tools_offered,tool_chosen,tool_calls,"
+        "outcome,reason,rounds,latency_ms,input_tokens,output_tokens,cost_paise,prompt_version,"
+        "created_at) VALUES ('ancient','u1','api',12,'',0,'ok','',1,1,10,5,1,'p1','2019-01-01 00:00:00')"
+    )
+    connection.commit()
+    connection.close()
+
+    month = next(iter(http.get("/v1/usage", headers={"Authorization": f"Bearer {_token('u1')}"}).json()["usage"].values()))
+
+    assert month["requests"] == 1, "only the recent turn is in the window"

@@ -17,6 +17,25 @@ from app.storage.database import connect
 _IST_OFFSET_SECONDS = 5 * 3600 + 1800
 
 
+# How far back the usage screen is allowed to look. A year, plus one so the oldest month it shows is
+# whole rather than cut at the start of the window.
+_MONTHS_KEPT = 13
+
+
+def _months_ago(count: int) -> str:
+    """A cutoff in the same text format the column holds."""
+    import datetime
+
+    now = datetime.datetime.now(datetime.timezone.utc)
+    year, month = now.year, now.month - count
+
+    while month <= 0:
+        month += 12
+        year -= 1
+
+    return f"{year:04d}-{month:02d}-01"
+
+
 def _month_key(created_at: object) -> str:
     """The month an IST user would call this, as YYYY-MM.
 
@@ -61,10 +80,21 @@ def for_user(user_id: str) -> dict[str, dict[str, Any]]:
         return {}
 
     with connect() as connection:
+        # Thirteen months, not everything ever written.
+        #
+        # This read every trace row the account had ever produced and aggregated them in Python, so
+        # a developer with a hundred thousand turns loaded a hundred thousand rows into memory to
+        # produce twelve numbers. The screen only ever asks for recent months.
+        #
+        # created_at is ISO text, and ISO text compares chronologically, so a string comparison is a
+        # date comparison here - which keeps this working on both SQLite and Postgres without a
+        # dialect branch.
+        cutoff = _months_ago(_MONTHS_KEPT)
+
         rows = connection.execute(
             "SELECT created_at, input_tokens, output_tokens, cost_paise, tool_chosen "
-            "FROM turn_trace WHERE user_id=?",
-            (owner,),
+            "FROM turn_trace WHERE user_id=? AND created_at >= ?",
+            (owner, cutoff),
         ).fetchall()
 
     months: dict[str, dict[str, Any]] = {}
