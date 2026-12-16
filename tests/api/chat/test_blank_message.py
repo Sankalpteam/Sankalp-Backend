@@ -34,3 +34,14 @@ def test_an_id_of_spaces_is_not_an_id() -> None:
             ChatRequest(message="hi", **{field: "   "})
 
         assert getattr(ChatRequest(message="hi", **{field: "  x  "}), field) == "x"
+
+
+def test_blank_items_in_a_list_are_dropped() -> None:
+    """The single ids were fixed and the lists were not.
+
+    ["  "] passed, so a file lookup ran for an id that cannot exist and an approval token of spaces
+    was compared against every stored one.
+    """
+    for field in ("file_ids", "approval_tokens"):
+        assert getattr(ChatRequest(message="hi", **{field: ["  ", "", "x"]}), field) == ["x"]
+        assert getattr(ChatRequest(message="hi", **{field: ["  "]}), field) == []

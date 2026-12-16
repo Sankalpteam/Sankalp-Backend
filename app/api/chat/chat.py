@@ -114,6 +114,26 @@ class ChatRequest(BaseModel):
             raise ValueError("must contain something other than spaces")
         return text
 
+    @field_validator("file_ids", "approval_tokens", mode="before")
+    @classmethod
+    def _list_items_are_not_spaces(cls, value: object) -> object:
+        """A blank item in a list is not an item.
+
+        The single ids were fixed and the lists were not: ["  "] passed, so a file lookup ran for
+        an id that cannot exist and an approval token of spaces was compared against every stored
+        one. Blank items are dropped, and a list that was only blanks becomes empty.
+        """
+        if value is None:
+            return None
+        if isinstance(value, str):
+            return value
+        items = [
+            str(item).strip()
+            for item in value
+            if item is not None and str(item).strip()
+        ]
+        return items
+
     @field_validator("message")
     @classmethod
     def _message_must_say_something(cls, value: str) -> str:
