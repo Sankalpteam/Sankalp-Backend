@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
 from app.ai.memory.conversation_store import ConversationStore
@@ -97,6 +97,20 @@ class ChatRequest(BaseModel):
     # One ID per user action, shared between /chat and /chat/stream.
     # Legacy clients may omit it; new clients must keep it stable on retries.
     client_turn_id: str | None = Field(default=None, min_length=8, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$")
+
+    @field_validator("message")
+    @classmethod
+    def _message_must_say_something(cls, value: str) -> str:
+        """A message of spaces is an empty message.
+
+        min_length counts characters, so three spaces passed - and an empty prompt reached the
+        model, cost a call and came back as a confused answer. The tools reject a required string
+        of spaces; the request never did.
+        """
+        text = str(value or "").strip()
+        if not text:
+            raise ValueError("message must contain something other than spaces")
+        return text
 
 
 def _decode_chat_attachment(body: ChatRequest) -> dict[str, object] | None:
