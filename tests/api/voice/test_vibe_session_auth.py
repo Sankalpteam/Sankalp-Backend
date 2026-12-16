@@ -44,7 +44,21 @@ def test_the_first_message_may_carry_the_token(monkeypatch) -> None:
     token = _token(monkeypatch)
     socket = FakeSocket([{"type": "auth", "token": token}])
 
-    assert asyncio.run(vibe_module._await_websocket_auth(socket)) == "user-one"
+    # The principal, the name and the language. Both extras are optional and empty when the client
+    # is an older one that sends neither.
+    assert asyncio.run(vibe_module._await_websocket_auth(socket)) == ("user-one", "", "")
+
+
+def test_the_first_message_may_carry_a_name_and_a_language(monkeypatch) -> None:
+    """So the session can open by greeting someone by name, in the language they chose."""
+    token = _token(monkeypatch)
+    socket = FakeSocket([{"type": "auth", "token": token, "name": "Yashwanth", "language": "kn-IN"}])
+
+    principal, name, language = asyncio.run(vibe_module._await_websocket_auth(socket))
+
+    assert principal == "user-one"
+    assert name == "Yashwanth"
+    assert language == "kn-IN"
 
 
 def test_a_first_message_that_is_not_auth_is_refused(monkeypatch) -> None:

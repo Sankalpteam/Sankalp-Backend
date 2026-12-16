@@ -137,6 +137,27 @@ def _generation_config(model: str, voice: str, thinking_level: str) -> dict[str,
     return config
 
 
+def _greeting_line(name: str, language: str) -> str:
+    """How to open the conversation.
+
+    A voice assistant that waits silently for the first word feels like a machine. A person says
+    hello, by name, in the language you speak. The model is told to do that, and to use the name it
+    was given rather than inventing one - and the name is only ever what the client sent, never
+    inferred from the account.
+    """
+    who = str(name or "").strip()
+    if not who:
+        return ""
+
+    lang = str(language or "").strip() or "en-IN"
+
+    return (
+        f"Open the conversation yourself, without waiting to be spoken to: greet the user by name "
+        f"({who}) in the language {lang}, once, briefly, and then stop and listen. "
+        f"If they have not chosen a language, greet them in English."
+    )
+
+
 def _setup_message(
     model: str,
     voice: str,
@@ -739,7 +760,9 @@ async def _run_live_proxy(websocket: WebSocket, gemini, api_key: str, user_id: s
                 task.cancel()
         await asyncio.gather(*tasks, *tool_tasks, return_exceptions=True)
 
-async def _await_websocket_auth(websocket: WebSocket) -> str:
+async def _await_websocket_auth(
+    websocket: WebSocket,
+) -> tuple[str, str, str]:
     """Read the caller's token from the first message of an accepted socket.
 
     A browser cannot set a header on a WebSocket - the API has no parameter for
@@ -771,7 +794,13 @@ async def _await_websocket_auth(websocket: WebSocket) -> str:
         if not token:
             raise ValueError("auth message carried no token")
 
-        return extract_principal(f"Bearer {token}")
+        # The name and the language ride along with the token so the session can open by greeting
+        # someone by name, in the language they chose. Both are optional: an older client sends
+        # neither, and the greeting falls back to English.
+        name = str(message.get("name") or "").strip()[:60]
+        language = str(message.get("language") or "").strip()[:12]
+
+        return extract_principal(f"Bearer {token}"), name, language
 
 
 async def _vibe_live_session(websocket: WebSocket) -> None:
@@ -782,6 +811,11 @@ async def _vibe_live_session(websocket: WebSocket) -> None:
         # The native app: the token travels in the header.
         try:
             user_id = extract_principal(header)
+            # The native app authenticates with a header and sends no name, so there is no greeting
+            # to build. Without these two the websocket path sets them and this one raised
+            # UnboundLocalError - my own bug, and the tests caught it.
+            greeting_name = ""
+            greeting_language = ""
         except Exception:
             # WebSockets bypass the HTTP request middleware, so authenticate explicitly.
             logger.warning("Vibe websocket rejected: authentication failed")
@@ -792,7 +826,7 @@ async def _vibe_live_session(websocket: WebSocket) -> None:
         await websocket.accept()
         accepted = True
         try:
-            user_id = await _await_websocket_auth(websocket)
+            user_id, greeting_name, greeting_language = await _await_websocket_auth(websocket)
         except Exception as exc:
             logger.warning("Vibe websocket rejected: authentication failed (%s)", exc)
             await websocket.close(code=1008, reason="authentication required")
@@ -824,7 +858,13 @@ async def _vibe_live_session(websocket: WebSocket) -> None:
             max_size=_MAX_WS_MESSAGE_BYTES,
         ) as gemini:
             context_line = " ".join(
-                line for line in (_user_name_line(user_id), _now_line()) if line
+                line
+                for line in (
+                    _user_name_line(user_id),
+                    _now_line(),
+                    _greeting_line(greeting_name, greeting_language),
+                )
+                if line
             )
             await gemini.send(
                 json.dumps(
