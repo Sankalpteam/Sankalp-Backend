@@ -98,6 +98,22 @@ class ChatRequest(BaseModel):
     # Legacy clients may omit it; new clients must keep it stable on retries.
     client_turn_id: str | None = Field(default=None, min_length=8, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$")
 
+    @field_validator("conversation_id", "file_id", mode="before")
+    @classmethod
+    def _ids_are_not_spaces(cls, value: str | None) -> str | None:
+        """An id of spaces is not an id.
+
+        The message was fixed and these were not: "   " passed min_length, so a lookup ran against
+        a conversation that cannot exist and the user got a not-found for something they never
+        typed. client_turn_id was already safe, because it has a pattern.
+        """
+        if value is None:
+            return None
+        text = str(value).strip()
+        if not text:
+            raise ValueError("must contain something other than spaces")
+        return text
+
     @field_validator("message")
     @classmethod
     def _message_must_say_something(cls, value: str) -> str:

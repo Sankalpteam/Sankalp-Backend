@@ -21,3 +21,16 @@ def test_a_message_of_spaces_is_refused() -> None:
 
 def test_a_real_message_is_trimmed_not_refused() -> None:
     assert ChatRequest(message="  hi  ").message == "hi"
+
+
+def test_an_id_of_spaces_is_not_an_id() -> None:
+    """The message was fixed and these were not.
+
+    "   " passed min_length, so a lookup ran against a conversation that cannot exist and the user
+    got a not-found for something they never typed.
+    """
+    for field in ("conversation_id", "file_id"):
+        with pytest.raises(ValidationError):
+            ChatRequest(message="hi", **{field: "   "})
+
+        assert getattr(ChatRequest(message="hi", **{field: "  x  "}), field) == "x"
