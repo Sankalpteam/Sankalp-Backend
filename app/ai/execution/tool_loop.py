@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 import os
 from typing import Any, Iterable
@@ -706,6 +707,37 @@ def resolve_collapsed(
     return name, arguments, action, None
 
 
+# A retry costs a call, and it fired on every turn that used no tool - which is every ordinary
+# question. So "hi" cost two calls and "what is 2+2" cost two calls, to guard against a failure
+# that only happens when an answer asserts something checkable.
+#
+# The gate is on the ANSWER, not the question: a retry is worth paying for when the answer states
+# specifics - a number, or a list of things - because that is the shape of an invented branch list
+# or an invented count. A greeting, a thank you, an explanation of a concept, a piece of writing:
+# none of those assert a checkable fact, and none of them pay.
+# A digit, a real list (two or more separators, not one comma in a sentence), or "there are three
+# branches" - the shapes that go wrong when a model answers from memory. One comma is punctuation,
+# not evidence: "Thanks, happy to help" is not a list.
+_SPECIFIC_PATTERN = re.compile(
+    r"\d"
+    r"|(?:[,;]\s*\S+){2,}"
+    r"|\b(?:is|are|has|have)\b[^.\n]{0,40}\b(?:branches?|files?|commits?|emails?|messages?|tasks?|events?|repos?)\b",
+    re.IGNORECASE,
+)
+
+
+def _asserts_specifics(answer: str) -> bool:
+    """Whether an answer states something a tool could have told it.
+
+    Numbers, lists and sentences of the form "there are three branches" are the shapes that go
+    wrong when a model answers from memory. Everything else does not pay for a retry.
+    """
+    text = str(answer or "").strip()
+    if len(text) < 12:
+        return False
+    return bool(_SPECIFIC_PATTERN.search(text))
+
+
 _VERIFY_PROMPT = (
     "You are checking one answer before it is shown. You have the tool results it was written "
     "from. If every fact in the answer is supported by those results, reply with exactly: OK. "
@@ -972,7 +1004,12 @@ async def run_tool_loop(
         # decides anything: the same model, with the same catalogue, is told plainly that a fact
         # about the user's data has to come from a tool. If it still answers without one, that
         # answer is the user's - the loop does not get to call the model a liar on its own.
-        if not executed and declared_count > 0 and not getattr(trace, "_retried_no_tool", False):
+        if (
+            not executed
+            and declared_count > 0
+            and not getattr(trace, "_retried_no_tool", False)
+            and _asserts_specifics(answer)
+        ):
             trace._retried_no_tool = True
             nudge = (
                 "\n\nBefore answering: if this needs a fact about the user's own repositories, "

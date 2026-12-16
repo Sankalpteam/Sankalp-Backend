@@ -468,3 +468,21 @@ async def test_a_fallback_answer_is_checked_too(monkeypatch, tmp_path) -> None:
 
     assert checked["n"] == 1
     assert "feature/login" not in answer
+
+
+def test_a_plain_answer_does_not_pay_for_a_retry() -> None:
+    """The retry fired on every no-tool turn, so "hi" cost two calls.
+
+    The gate is on the answer, not the question: a retry is worth paying for when the answer
+    states specifics - a number, a list - which is the shape of an invented branch list.
+    """
+    from app.ai.execution.tool_loop import _asserts_specifics
+
+    assert not _asserts_specifics("Hello! How can I help?")
+    assert not _asserts_specifics("Thanks, happy to help.")
+    assert not _asserts_specifics("Sure.")
+    assert not _asserts_specifics("A pull request is a proposal to merge code.")
+
+    assert _asserts_specifics("Your repo has 3 branches: main, develop, feature/login.")
+    assert _asserts_specifics("You have 12 unread emails.")
+    assert _asserts_specifics("There are five files in that folder.")
