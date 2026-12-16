@@ -549,3 +549,41 @@ def test_a_correction_in_the_same_script_is_applied() -> None:
     assert _script("ನಿಮ್ಮ ಪಠ್ಯದಲ್ಲಿ 2 ಪದಗಳಿವೆ.") == "kannada"
     assert _script("Your text has 2 words.") == "latin"
     assert _script("नमस्ते दुनिया") == "devanagari"
+
+
+@pytest.mark.asyncio
+async def test_a_refusing_checker_does_not_become_the_reply(monkeypatch, tmp_path) -> None:
+    """A checker can refuse instead of correcting.
+
+    "I cannot verify this answer" is indistinguishable from a correction unless it is looked for,
+    and it replaced a correct answer with a sentence about the checking.
+    """
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    original = "Your text has 2 words."
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "I cannot verify this answer."
+        await execute_tool("text_stats", {"text": "hello world"})
+        return original
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "count the words", history=[])
+
+    assert answer == original
+
+
+def test_a_real_correction_is_not_mistaken_for_a_refusal() -> None:
+    from app.ai.execution.tool_loop import _REFUSAL_PATTERN
+
+    for text in ("Your text has 2 words.", "The answer is three branches.", "I found 4 files."):
+        assert not _REFUSAL_PATTERN.search(text), text
+    for text in ("I cannot verify this answer.", "Sorry, I can't check that.", "Unable to verify."):
+        assert _REFUSAL_PATTERN.search(text), text

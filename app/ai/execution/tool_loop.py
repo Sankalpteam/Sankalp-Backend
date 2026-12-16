@@ -742,6 +742,14 @@ def _asserts_specifics(answer: str) -> bool:
 # wrong one was - but not unboundedly.
 _MAX_CORRECTION_CHARS = 2_000
 
+# A correction is an answer. These are remarks about the checking itself, and they are never what
+# the user asked for.
+_REFUSAL_PATTERN = re.compile(
+    r"^\s*(?:i (?:cannot|can't|am unable|'m unable)|unable to|sorry,? i)"
+    r"|\b(?:cannot verify|cannot check|cannot confirm|not able to verify)\b",
+    re.IGNORECASE,
+)
+
 # Enough to tell a script apart, not a language detector: Latin, Devanagari, Kannada, Tamil and
 # the rest of the Brahmic family each sit in their own Unicode block.
 _SCRIPTS: tuple[tuple[str, tuple[int, int]], ...] = (
@@ -817,6 +825,13 @@ async def _verify_against_tools(
 
     text = str(verdict or "").strip()
     if not text or text.upper().startswith("OK"):
+        return answer
+
+    # A checker can refuse instead of correcting - "I cannot verify this answer" - and that string
+    # is indistinguishable from a correction unless it is looked for. It replaced a correct answer
+    # with a sentence about the checking, which the user never asked about.
+    if _REFUSAL_PATTERN.search(text):
+        logger.warning("the answer check refused instead of correcting; keeping the original")
         return answer
 
     # The correction must be in the answer's own language. The prompt says so, and a model
