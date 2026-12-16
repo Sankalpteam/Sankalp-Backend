@@ -31,7 +31,10 @@ def _turn(database: str, key: str, user: str, *, tool: str, tokens_in: int, toke
         "INSERT INTO turn_trace (turn_key,user_id,surface,tools_offered,tool_chosen,tool_calls,"
         "outcome,reason,rounds,latency_ms,input_tokens,output_tokens,cost_paise,prompt_version,"
         "created_at) VALUES (?,?,'api',12,?,1,'ok','',2,900,?,?,?,'p1',?)",
-        (key, user, tool, tokens_in, tokens_out, cost, int(time.time())),
+        # The real column is a text timestamp. An integer here is what let the crash through: the
+        # fixture did not match the database it stood in for.
+        (key, user, tool, tokens_in, tokens_out, cost,
+         time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime())),
     )
     connection.commit()
     connection.close()

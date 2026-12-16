@@ -17,11 +17,36 @@ from app.storage.database import connect
 _IST_OFFSET_SECONDS = 5 * 3600 + 1800
 
 
-def _month_key(created_at: int) -> str:
-    """The month an IST user would call this, as YYYY-MM."""
+def _month_key(created_at: object) -> str:
+    """The month an IST user would call this, as YYYY-MM.
+
+    ``created_at`` is a text timestamp in this table, not unix seconds - which I assumed, and the
+    endpoint crashed with ValueError the first time it met a real row. The tests passed because they
+    inserted integers, so the fixture did not match the database it was standing in for.
+
+    Both shapes are accepted now, because both have existed in this schema at different times and a
+    reader should not care which one it is looking at.
+    """
+    import datetime
     import time
 
-    stamp = time.gmtime(int(created_at) + _IST_OFFSET_SECONDS)
+    raw = created_at
+
+    if isinstance(raw, (int, float)):
+        seconds = int(raw)
+    elif isinstance(raw, str):
+        text = raw.strip()
+        try:
+            seconds = int(text)
+        except ValueError:
+            parsed = datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                parsed = parsed.replace(tzinfo=datetime.timezone.utc)
+            seconds = int(parsed.timestamp())
+    else:
+        raise ValueError(f"unreadable created_at: {raw!r}")
+
+    stamp = time.gmtime(seconds + _IST_OFFSET_SECONDS)
     return f"{stamp.tm_year:04d}-{stamp.tm_mon:02d}"
 
 
