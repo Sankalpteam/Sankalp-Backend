@@ -119,7 +119,11 @@ def list_for(user_id: str) -> list[dict[str, Any]]:
     with connect() as connection:
         rows = connection.execute(
             "SELECT id, name, prefix, env, revoked, created_at, last_used_at "
-            "FROM api_keys WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
+            # Live keys first, then newest. Ordering by created_at alone let revoked keys push a
+            # live one off the end of the list: sixty revoked keys made after it, and the key that
+            # still works is not on the screen at all - so the console's revoke-all iterates what it
+            # can see and leaves the one credential that matters.
+            "FROM api_keys WHERE user_id=? ORDER BY revoked ASC, created_at DESC LIMIT ?",
             (owner, _MAX_KEYS_PER_ACCOUNT),
         ).fetchall()
 

@@ -232,3 +232,23 @@ def test_the_cap_is_enforced_inside_the_insert(client) -> None:
 
     assert outcomes.count("ok") == 1
     assert len(key_store.list_for("u1")) == 50
+
+
+def test_a_live_key_is_never_pushed_off_the_list_by_revoked_ones(client) -> None:
+    """Ordering by created_at alone let revoked keys hide a live one.
+
+    Sixty revoked keys made after it, and the key that still works is not on the screen at all - so
+    the console's revoke-all iterates what it can see and leaves the one credential that matters.
+    """
+    from app.api.developer import keys as key_store
+
+    live = key_store.create("u1", "the live one")
+    for index in range(60):
+        stale = key_store.create("u1", f"old{index}")
+        key_store.revoke("u1", stale["id"])
+
+    rows = key_store.list_for("u1")
+
+    assert len(rows) == 50
+    assert any(row["id"] == live["id"] for row in rows), "a live key must stay visible"
+    assert rows[0]["revoked"] is False
