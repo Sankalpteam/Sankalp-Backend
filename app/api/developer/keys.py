@@ -31,7 +31,6 @@ _MAX_KEYS_PER_ACCOUNT = 50
 _LAST_USED_GRANULARITY_SECONDS = 60
 
 _LIVE_PREFIX = "sk_live_"
-_TEST_PREFIX = "sk_test_"
 
 
 def _hash(key: str) -> str:
@@ -50,8 +49,20 @@ def create(user_id: str, name: str, *, env: str = "live") -> dict[str, Any]:
         raise ValueError("a key needs an owner")
 
     label = str(name or "").strip()[:60] or "Untitled key"
-    kind = "test" if str(env).strip().lower() == "test" else "live"
-    stem = _LIVE_PREFIX if kind == "live" else _TEST_PREFIX
+
+    # No test keys until there is something for them to be a test of.
+    #
+    # A sk_test_ key authenticated exactly like a live one, so it spent real money - the one thing a
+    # test key exists to avoid. Rather than mint a key that lies about what it is, the request is
+    # refused until a sandbox exists to point it at.
+    if str(env).strip().lower() == "test":
+        raise ValueError(
+            "test keys are not available yet: there is no sandbox for them to use, and a test key "
+            "that spends real money is worse than none"
+        )
+
+    kind = "live"
+    stem = _LIVE_PREFIX
 
     with connect() as connection:
         held = connection.execute(

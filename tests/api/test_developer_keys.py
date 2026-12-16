@@ -185,3 +185,18 @@ def test_last_used_is_written_at_most_once_a_minute(client) -> None:
         ).fetchone()[0]
 
     assert int(refreshed) > fresh - 120
+
+
+def test_a_test_key_is_refused_until_there_is_a_sandbox(client) -> None:
+    """A sk_test_ key authenticated exactly like a live one, so it spent real money.
+
+    That is the one thing a test key exists to avoid.
+    """
+    refused = client.post("/v1/keys", headers=_h("u1"), json={"name": "t", "env": "test"})
+
+    assert refused.status_code == 409
+    # The app's error shape, not FastAPI's default: this file was reading "detail" and the body has
+    # always been {code, message}.
+    assert "sandbox" in str(refused.json().get("message") or refused.json())
+
+    assert client.post("/v1/keys", headers=_h("u1"), json={"name": "live"}).status_code == 200
