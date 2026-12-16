@@ -18,3 +18,6 @@ psycopg[binary]>=3.2,<4.0
 python-docx>=1.2,<2.0
 openpyxl>=3.1,<4.0
 defusedxml>=0.7,<1.0
+# Starlette needs this to parse a form, and /voice/transcribe parses one to receive audio. It was
+# not declared, so a fresh deploy raised AssertionError on every call to that endpoint.
+python-multipart>=0.0.9,<0.1

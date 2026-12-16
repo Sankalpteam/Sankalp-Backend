@@ -420,6 +420,10 @@ async def health(response: Response) -> dict[str, str]:
     return {"status": "ok"}
 
 
+# The same ceiling the capability endpoint declares in its model.
+_MAX_VOICE_UPLOAD_BYTES = 16_000_000
+
+
 @app.post("/voice/transcribe")
 async def voice_transcribe(request: Request) -> dict[str, object]:
     """Audio in, text out - and the text goes through the same chat pipeline as typing.
@@ -439,7 +443,28 @@ async def voice_transcribe(request: Request) -> dict[str, object]:
     if upload is None or not hasattr(upload, "read"):
         raise HTTPException(status_code=400, detail="No audio was sent.")
 
+    # A limit, before the read. This endpoint took a raw upload and called .read() on it with no
+    # size check at all - so a 1 GB post was read into memory on a box with far less, which is the
+    # cheapest denial of service there is. Its twin at /api/voice/transcribe declares a 16 MB cap in
+    # its model; this one, being two implementations of the same operation, had none.
+    limit = _MAX_VOICE_UPLOAD_BYTES
+    declared = getattr(upload, "size", None)
+    if isinstance(declared, int) and declared > limit:
+        raise HTTPException(
+            status_code=413,
+            detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
+        )
+
     audio = await upload.read()
+
+    if len(audio) > limit:
+        raise HTTPException(
+            status_code=413,
+            detail=f"That audio is too large. The limit is {limit // 1_000_000} MB.",
+        )
+
+    if not audio:
+        raise HTTPException(status_code=400, detail="No audio was sent.")
 
     try:
         result = await gateway.transcribe(
