@@ -486,3 +486,28 @@ def test_a_plain_answer_does_not_pay_for_a_retry() -> None:
     assert _asserts_specifics("Your repo has 3 branches: main, develop, feature/login.")
     assert _asserts_specifics("You have 12 unread emails.")
     assert _asserts_specifics("There are five files in that folder.")
+
+
+@pytest.mark.asyncio
+async def test_an_oversized_correction_is_ignored(monkeypatch, tmp_path) -> None:
+    """The checker is a model, and a model asked to correct one sentence can return fifty thousand
+    characters - which then became the user's reply. Tool output is capped; this was not."""
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+
+    from app.ai.execution.tool_loop import run_tool_loop
+
+    async def fake(message, *, history, tool_declarations, execute_tool,
+                   extra_system_instruction, on_round=None, **kwargs):
+        if "Answer to check" in message:
+            return "x" * 50_000
+        await execute_tool("text_stats", {"text": "hello world"})
+        return "Your text has 2 words and 99 sentences."
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake
+    )
+
+    answer = await run_tool_loop("u1", "c1", "count the words", history=[])
+
+    assert len(answer) < 100
+    assert "99" in answer, "the original answer stands when the correction is not usable"

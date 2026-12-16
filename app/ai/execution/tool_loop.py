@@ -738,6 +738,10 @@ def _asserts_specifics(answer: str) -> bool:
     return bool(_SPECIFIC_PATTERN.search(text))
 
 
+# A correction may be longer than the answer it replaces - it can add the right number where a
+# wrong one was - but not unboundedly.
+_MAX_CORRECTION_CHARS = 2_000
+
 _VERIFY_PROMPT = (
     "You are checking one answer before it is shown. You have the tool results it was written "
     "from. If every fact in the answer is supported by those results, reply with exactly: OK. "
@@ -781,6 +785,17 @@ async def _verify_against_tools(
 
     text = str(verdict or "").strip()
     if not text or text.upper().startswith("OK"):
+        return answer
+
+    # A correction is a corrected answer, not an essay. The checker is a model, and a model asked
+    # to correct one sentence can return fifty thousand characters - which then became the user's
+    # reply, unbounded, because nothing here had a limit. Tool output is capped; this was not.
+    if len(text) > max(_MAX_CORRECTION_CHARS, len(answer) * 3):
+        logger.warning(
+            "the answer check returned %d characters for a %d character answer; ignoring it",
+            len(text),
+            len(answer),
+        )
         return answer
     return text
 
