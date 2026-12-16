@@ -871,6 +871,35 @@ async def _vibe_live_session(websocket: WebSocket) -> None:
                     _setup_message(model, voice, thinking_level, context_line, user_id)
                 )
             )
+            # An instruction alone does not make a live model speak: it answers, it does not open.
+            # The setup carries what to say, and this turn is what asks it to say it - the same way
+            # a person is prompted by someone picking up the phone rather than by a rule on a wall.
+            if greeting_name:
+                await gemini.send(
+                    json.dumps(
+                        {
+                            "clientContent": {
+                                "turns": [
+                                    {
+                                        "role": "user",
+                                        "parts": [
+                                            {
+                                                "text": (
+                                                    f"(The call has connected. Greet "
+                                                    f"{greeting_name} now, by name, in "
+                                                    f"{greeting_language or 'en-IN'}, in one short "
+                                                    f"sentence, then wait for them.)"
+                                                )
+                                            }
+                                        ],
+                                    }
+                                ],
+                                "turnComplete": True,
+                            }
+                        }
+                    )
+                )
+
             first_message = await asyncio.wait_for(gemini.recv(), timeout=30)
             try:
                 setup_response = json.loads(first_message)
