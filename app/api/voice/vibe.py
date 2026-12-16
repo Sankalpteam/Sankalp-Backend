@@ -811,11 +811,13 @@ async def _vibe_live_session(websocket: WebSocket) -> None:
         # The native app: the token travels in the header.
         try:
             user_id = extract_principal(header)
-            # The native app authenticates with a header and sends no name, so there is no greeting
-            # to build. Without these two the websocket path sets them and this one raised
-            # UnboundLocalError - my own bug, and the tests caught it.
-            greeting_name = ""
-            greeting_language = ""
+
+            # The native app authenticates with a header, so the greeting rides along in headers -
+            # the same two facts the web sends in its opening message, by the only route a native
+            # socket has. Without these the app would never greet anyone, and without the defaults
+            # this path raised UnboundLocalError.
+            greeting_name = str(websocket.headers.get("x-sankalp-name") or "").strip()[:60]
+            greeting_language = str(websocket.headers.get("x-sankalp-language") or "").strip()[:12]
         except Exception:
             # WebSockets bypass the HTTP request middleware, so authenticate explicitly.
             logger.warning("Vibe websocket rejected: authentication failed")
