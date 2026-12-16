@@ -123,3 +123,24 @@ def test_an_api_key_cannot_manage_api_keys(client) -> None:
 
     # A session still can, or the console would be unusable.
     assert client.post("/v1/keys", headers=_h("u1"), json={"name": "second"}).status_code == 200
+
+
+def test_an_account_cannot_hold_unlimited_keys(client) -> None:
+    """Without a cap a script creates a hundred thousand rows.
+
+    The list endpoint reading them all is the second half of the same problem.
+    """
+    codes = [client.post("/v1/keys", headers=_h("u1"), json={"name": f"k{i}"}).status_code for i in range(52)]
+
+    assert codes.count(200) == 50
+    assert codes.count(409) == 2
+
+
+def test_revoking_makes_room_for_another(client) -> None:
+    created = [client.post("/v1/keys", headers=_h("u1"), json={"name": f"k{i}"}).json() for i in range(50)]
+
+    assert client.post("/v1/keys", headers=_h("u1"), json={"name": "one too many"}).status_code == 409
+
+    client.post("/v1/keys/revoke", headers=_h("u1"), json={"key_id": created[0]["id"]})
+
+    assert client.post("/v1/keys", headers=_h("u1"), json={"name": "now there is room"}).status_code == 200

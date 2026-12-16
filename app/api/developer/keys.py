@@ -21,6 +21,11 @@ from app.storage.database import connect
 # short enough that a screenshot of the table is not a credential.
 _PREFIX_LENGTH = 12
 
+# How many live keys one account may hold. A key is a long-lived credential and nobody has fifty
+# servers; without a cap a script creates a hundred thousand rows, and the list endpoint that reads
+# them all is the second half of the same problem.
+_MAX_KEYS_PER_ACCOUNT = 50
+
 _LIVE_PREFIX = "sk_live_"
 _TEST_PREFIX = "sk_test_"
 
@@ -43,6 +48,17 @@ def create(user_id: str, name: str, *, env: str = "live") -> dict[str, Any]:
     label = str(name or "").strip()[:60] or "Untitled key"
     kind = "test" if str(env).strip().lower() == "test" else "live"
     stem = _LIVE_PREFIX if kind == "live" else _TEST_PREFIX
+
+    with connect() as connection:
+        held = connection.execute(
+            "SELECT COUNT(*) FROM api_keys WHERE user_id=? AND revoked=0",
+            (owner,),
+        ).fetchone()[0]
+
+    if int(held) >= _MAX_KEYS_PER_ACCOUNT:
+        raise ValueError(
+            f"this account already has {_MAX_KEYS_PER_ACCOUNT} live keys; revoke one first"
+        )
 
     secret = secrets.token_hex(24)
     key = f"{stem}{secret}"
@@ -77,8 +93,8 @@ def list_for(user_id: str) -> list[dict[str, Any]]:
     with connect() as connection:
         rows = connection.execute(
             "SELECT id, name, prefix, env, revoked, created_at, last_used_at "
-            "FROM api_keys WHERE user_id=? ORDER BY created_at DESC",
-            (owner,),
+            "FROM api_keys WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
+            (owner, _MAX_KEYS_PER_ACCOUNT),
         ).fetchall()
 
     return [

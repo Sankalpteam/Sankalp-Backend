@@ -92,8 +92,10 @@ async def get_usage(request: Request) -> dict[str, Any]:
 @router.post("/keys")
 async def create_key(request: Request, body: CreateKeyRequest) -> dict[str, Any]:
     """The only time the key itself is ever returned."""
-    created = keys.create(_owner(request), body.name, env=body.env)
-    return created
+    try:
+        return keys.create(_owner(request), body.name, env=body.env)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @router.post("/keys/revoke")
