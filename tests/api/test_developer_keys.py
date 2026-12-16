@@ -1,0 +1,85 @@
+"""The developer console's key screen: create, list, revoke, and nobody else's."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import subprocess
+import sys
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+
+SECRET = "x" * 32
+
+
+def _token(user: str) -> str:
+    def part(raw: bytes) -> str:
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    payload = f"{part(user.encode())}.{part(str(int(time.time())).encode())}"
+    signature = hmac.new(SECRET.encode(), payload.encode(), hashlib.sha256).digest()
+    return f"{payload}.{part(signature)}"
+
+
+@pytest.fixture()
+def client(monkeypatch, tmp_path):
+    database = str(tmp_path / "keys.sqlite3")
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", database)
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", SECRET)
+
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        capture_output=True,
+        check=True,
+    )
+
+    from app.main import app
+
+    return TestClient(app)
+
+
+def _h(user: str) -> dict[str, str]:
+    return {"Authorization": f"Bearer {_token(user)}"}
+
+
+def test_a_created_key_is_returned_once_and_listed_without_it(client) -> None:
+    """The console shows the key at creation and never again.
+
+    Only a hash is stored: a table of live credentials is a table that leaks them.
+    """
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "Production server"})
+
+    assert created.status_code == 200
+    body = created.json()
+    assert body["key"].startswith("sk_live_")
+    assert body["prefix"] == body["key"][:12]
+
+    listed = client.get("/v1/keys", headers=_h("u1")).json()["keys"]
+    assert len(listed) == 1
+    row = next(iter(listed.values()))
+    assert "key" not in row, "the plaintext must never come back"
+
+
+def test_another_account_cannot_see_or_revoke_a_key(client) -> None:
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "mine"}).json()
+
+    assert client.get("/v1/keys", headers=_h("u2")).json()["keys"] == {}
+
+    refused = client.post("/v1/keys/revoke", headers=_h("u2"), json={"key_id": created["id"]})
+    assert refused.status_code == 404
+
+
+def test_revoking_marks_the_key_revoked(client) -> None:
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "mine"}).json()
+
+    assert client.post("/v1/keys/revoke", headers=_h("u1"), json={"key_id": created["id"]}).status_code == 200
+
+    row = next(iter(client.get("/v1/keys", headers=_h("u1")).json()["keys"].values()))
+    assert row["revoked"] is True
+
+
+def test_a_name_of_spaces_is_refused(client) -> None:
+    assert client.post("/v1/keys", headers=_h("u1"), json={"name": "   "}).status_code == 422
