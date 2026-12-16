@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.ai.quality.answer_quality import assess_answer
 from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
@@ -38,14 +38,34 @@ router = APIRouter(tags=["platform"])
 _stream_store = ConversationStore()
 
 
-class StreamChatRequest(BaseModel):
+class _NonBlankMessage(BaseModel):
+    """A message of spaces is not a message.
+
+    min_length counts characters, so three spaces passed and reached the gateway, which raised
+    ValueError("message cannot be empty") out of the handler - a 500 on the streaming endpoint for
+    something the non-streaming endpoint answers with 422. The same fix went into ChatRequest and
+    was not swept to here.
+    """
+
+    message: str = Field(min_length=1, max_length=20_000)
+
+    @field_validator("message")
+    @classmethod
+    def _not_spaces(cls, value: str) -> str:
+        text = str(value or "").strip()
+        if not text:
+            raise ValueError("message must contain something other than spaces")
+        return text
+
+
+class StreamChatRequest(_NonBlankMessage):
     message: str = Field(min_length=1, max_length=20_000)
     conversation_id: str | None = Field(default=None, max_length=128)
     file_id: str | None = Field(default=None, max_length=128)
     client_turn_id: str | None = Field(default=None, min_length=8, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$")
 
 
-class MemoryCandidatesRequest(BaseModel):
+class MemoryCandidatesRequest(_NonBlankMessage):
     """The message to read durable memory candidates from."""
 
     message: str = Field(min_length=1, max_length=20_000)
