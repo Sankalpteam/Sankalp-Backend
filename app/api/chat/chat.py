@@ -98,6 +98,21 @@ class CodeEditSuggestionRequest(BaseModel):
     instruction: str = Field(min_length=1, max_length=2_000)
     content: str = Field(default="", max_length=50_000)
 
+    @field_validator("repository", "path", "instruction", mode="before")
+    @classmethod
+    def _not_spaces(cls, value: object) -> object:
+        """Fifth field family with the same hole, in a different model.
+
+        min_length counts characters, so "   " passed as a repository, a path and an instruction,
+        and the code-edit flow ran against nothing.
+        """
+        if value is None:
+            return None
+        text = str(value).strip()
+        if not text:
+            raise ValueError("must contain something other than spaces")
+        return text
+
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=20_000)
@@ -113,6 +128,17 @@ class ChatRequest(BaseModel):
     # One ID per user action, shared between /chat and /chat/stream.
     # Legacy clients may omit it; new clients must keep it stable on retries.
     client_turn_id: str | None = Field(default=None, min_length=8, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]{7,127}$")
+
+    @field_validator("attachment_filename", "attachment_mime_type", mode="before")
+    @classmethod
+    def _attachment_meta_not_spaces(cls, value: str | None) -> str | None:
+        """The same hole as the attachment model's own fields, on the request's flat ones."""
+        if value is None:
+            return None
+        text = str(value).strip()
+        if not text:
+            raise ValueError("must contain something other than spaces")
+        return text
 
     @field_validator("conversation_id", "file_id", mode="before")
     @classmethod
