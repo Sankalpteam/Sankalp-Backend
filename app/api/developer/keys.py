@@ -26,6 +26,10 @@ _PREFIX_LENGTH = 12
 # them all is the second half of the same problem.
 _MAX_KEYS_PER_ACCOUNT = 50
 
+# How stale "last used" is allowed to be. A minute is invisible to a person and turns a write per
+# request into at most one a minute per key.
+_LAST_USED_GRANULARITY_SECONDS = 60
+
 _LIVE_PREFIX = "sk_live_"
 _TEST_PREFIX = "sk_test_"
 
@@ -143,16 +147,23 @@ def authenticate(key: str) -> str | None:
 
     with connect() as connection:
         row = connection.execute(
-            "SELECT id, user_id FROM api_keys WHERE key_hash=? AND revoked=0",
+            "SELECT id, user_id, last_used_at FROM api_keys WHERE key_hash=? AND revoked=0",
             (_hash(presented),),
         ).fetchone()
 
         if row is None:
             return None
 
-        connection.execute(
-            "UPDATE api_keys SET last_used_at=? WHERE id=?",
-            (int(time.time()), str(row["id"])),
-        )
+        # At most once a minute. This is the authentication path: a write on every request turns a
+        # read into contention on the busiest row in the table, and "last used" is a figure a person
+        # reads, not a timestamp anything measures.
+        now = int(time.time())
+        previous = row["last_used_at"]
+
+        if previous is None or now - int(previous) >= _LAST_USED_GRANULARITY_SECONDS:
+            connection.execute(
+                "UPDATE api_keys SET last_used_at=? WHERE id=?",
+                (now, str(row["id"])),
+            )
 
     return str(row["user_id"])

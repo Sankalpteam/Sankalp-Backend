@@ -144,3 +144,44 @@ def test_revoking_makes_room_for_another(client) -> None:
     client.post("/v1/keys/revoke", headers=_h("u1"), json={"key_id": created[0]["id"]})
 
     assert client.post("/v1/keys", headers=_h("u1"), json={"name": "now there is room"}).status_code == 200
+
+
+def test_last_used_is_written_at_most_once_a_minute(client) -> None:
+    """The authentication path was writing to the database on every request.
+
+    That turns a read into contention on the busiest row in the table, and "last used" is a figure a
+    person reads rather than a timestamp anything measures.
+    """
+    from app.api.developer import keys as key_store
+
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "server"}).json()
+
+    from app.storage.database import connect
+
+    fresh = int(time.time())
+
+    with connect() as connection:
+        connection.execute("UPDATE api_keys SET last_used_at=? WHERE id=?", (fresh, created["id"]))
+
+    # A recent timestamp stays put: no write on this call.
+    assert key_store.authenticate(created["key"]) == "u1"
+
+    with connect() as connection:
+        unchanged = connection.execute(
+            "SELECT last_used_at FROM api_keys WHERE id=?", (created["id"],)
+        ).fetchone()[0]
+
+    assert int(unchanged) == fresh, "a fresh timestamp must not be rewritten"
+
+    # A stale one is refreshed.
+    with connect() as connection:
+        connection.execute("UPDATE api_keys SET last_used_at=? WHERE id=?", (fresh - 120, created["id"]))
+
+    assert key_store.authenticate(created["key"]) == "u1"
+
+    with connect() as connection:
+        refreshed = connection.execute(
+            "SELECT last_used_at FROM api_keys WHERE id=?", (created["id"],)
+        ).fetchone()[0]
+
+    assert int(refreshed) > fresh - 120
