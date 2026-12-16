@@ -41,6 +41,21 @@ class RevokeKeyRequest(BaseModel):
 
 
 def _owner(request: Request) -> str:
+    """The signed-in account, and never a key.
+
+    A key authenticates a request to *use* the API. It must not manage credentials: an API key that
+    can mint another API key turns one leak into a permanent one - revoke the key you found and the
+    attacker still has the one it made. Only a real session, from the app's own sign-in, reaches
+    these routes.
+    """
+    authorization = str(request.headers.get("authorization") or "")
+    _, _, presented = authorization.partition(" ")
+    if presented.strip().startswith(("sk_live_", "sk_test_")):
+        raise HTTPException(
+            status_code=403,
+            detail="an API key cannot manage API keys; sign in to the console",
+        )
+
     owner = str(getattr(request.state, "principal_id", "")).strip()
     if not owner:
         raise HTTPException(status_code=401, detail="authenticated user required")

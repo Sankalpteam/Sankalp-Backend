@@ -108,3 +108,18 @@ def test_an_unknown_key_is_refused(client) -> None:
 
     with pytest.raises(ValueError):
         extract_principal("Bearer sk_live_thiswasneverissued")
+
+
+def test_an_api_key_cannot_manage_api_keys(client) -> None:
+    """A key that can mint a key turns one leak into a permanent one.
+
+    Revoke the key you found and the attacker still has the one it made.
+    """
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "server"}).json()
+    key_headers = {"Authorization": f"Bearer {created['key']}"}
+
+    assert client.get("/v1/keys", headers=key_headers).status_code == 403
+    assert client.post("/v1/keys", headers=key_headers, json={"name": "second"}).status_code == 403
+
+    # A session still can, or the console would be unusable.
+    assert client.post("/v1/keys", headers=_h("u1"), json={"name": "second"}).status_code == 200
