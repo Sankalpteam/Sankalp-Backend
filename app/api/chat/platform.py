@@ -32,7 +32,7 @@ from app.plugins.email.email_tools import handle_email_chat
 from app.web_research.grounding import split_grounded_sources
 from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
-logger = logging.getLogger("indoone.chat.stream")
+logger = logging.getLogger("sankalpvibe.chat.stream")
 
 router = APIRouter(tags=["platform"])
 _stream_store = ConversationStore()

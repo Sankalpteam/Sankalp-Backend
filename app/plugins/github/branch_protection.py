@@ -40,7 +40,7 @@ from app.plugins.github.service import (
     _validated_repository_ref,
 )
 
-logger = logging.getLogger("indoone.github.branch_protection")
+logger = logging.getLogger("sankalpvibe.github.branch_protection")
 
 
 async def default_branch(user_id: str, repository: str) -> str:

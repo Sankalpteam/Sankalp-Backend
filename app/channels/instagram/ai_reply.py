@@ -17,7 +17,7 @@ from app.capabilities.connectors.store import (
 )
 from app.channels.instagram.capabilities.instagram_messaging import send_text_message as send_instagram_text_message
 
-logger = logging.getLogger("indoone.instagram.ai_reply")
+logger = logging.getLogger("sankalpvibe.instagram.ai_reply")
 
 
 async def process_instagram_messaging_event(

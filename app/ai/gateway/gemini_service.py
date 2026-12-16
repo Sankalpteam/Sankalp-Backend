@@ -21,7 +21,7 @@ from urllib.parse import quote
 
 import httpx
 
-logger = logging.getLogger("indoone.gemini")
+logger = logging.getLogger("sankalpvibe.gemini")
 
 # What the user is told when the provider is at its limit. It never names the
 # provider, the quota, or the reason: the user only needs to know to retry.

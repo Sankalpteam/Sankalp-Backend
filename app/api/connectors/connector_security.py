@@ -20,7 +20,7 @@ from fastapi import HTTPException, Request
 
 from app.api.security.dependencies import enforce_user_match
 
-logger = logging.getLogger("indoone.connector_security")
+logger = logging.getLogger("sankalpvibe.connector_security")
 
 # Every mounted path whose request models carry a user_id in the body. A router added
 # later with a user_id of its own must be added here too, or it will accept a user_id it

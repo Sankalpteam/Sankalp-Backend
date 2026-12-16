@@ -35,12 +35,12 @@ def test_health() -> None:
 
 
 def test_health_emits_structured_request_log(caplog) -> None:
-    caplog.set_level(logging.INFO, logger="indoone.api")
+    caplog.set_level(logging.INFO, logger="sankalpvibe.api")
 
     response = client.get("/health")
 
     assert response.status_code == 200
-    records = [record for record in caplog.records if record.name == "indoone.api" and record.message == "request completed"]
+    records = [record for record in caplog.records if record.name == "sankalpvibe.api" and record.message == "request completed"]
     assert records
     record = records[-1]
     assert record.request_id == response.headers["X-Request-ID"]
@@ -55,14 +55,14 @@ def test_unhandled_exception_emits_structured_error_log(monkeypatch, caplog) -> 
         raise RuntimeError("db unavailable")
 
     monkeypatch.setattr("app.main.sqlite_runtime_status", fail_health_details)
-    caplog.set_level(logging.ERROR, logger="indoone.api")
+    caplog.set_level(logging.ERROR, logger="sankalpvibe.api")
     error_client = TestClient(app, raise_server_exceptions=False)
 
     response = error_client.get("/health/details")
 
     assert response.status_code == 500
     assert response.json()["code"] == "INTERNAL_ERROR"
-    records = [record for record in caplog.records if record.name == "indoone.api" and record.message == "unhandled request exception"]
+    records = [record for record in caplog.records if record.name == "sankalpvibe.api" and record.message == "unhandled request exception"]
     assert records
     record = records[-1]
     assert record.request_id == response.headers["X-Request-ID"]
@@ -102,7 +102,7 @@ def test_ready_returns_503_when_sqlite_unavailable(monkeypatch, caplog) -> None:
         raise RuntimeError("db unavailable")
 
     monkeypatch.setattr("app.main.sqlite_runtime_status", fail_readiness)
-    caplog.set_level(logging.ERROR, logger="indoone.api")
+    caplog.set_level(logging.ERROR, logger="sankalpvibe.api")
 
     response = client.get("/ready")
 

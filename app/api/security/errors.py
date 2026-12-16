@@ -14,7 +14,7 @@ from fastapi import HTTPException
 
 from app.api.security.request_context import get_request_id
 
-logger = logging.getLogger("indoone.errors")
+logger = logging.getLogger("sankalpvibe.errors")
 
 
 @dataclass(frozen=True)

@@ -13,7 +13,7 @@ from app.capabilities.platform.channel_common import (
 from app.capabilities.connectors.store import claim_channel_inbound_event, complete_channel_inbound_event
 from app.channels.telegram.service import send_message as send_telegram_message
 
-logger = logging.getLogger("indoone.telegram.ai_reply")
+logger = logging.getLogger("sankalpvibe.telegram.ai_reply")
 
 
 async def process_telegram_update(update: dict[str, Any]) -> bool:

@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ElementTree
 
 import httpx
 
-logger = logging.getLogger("indoone.research")
+logger = logging.getLogger("sankalpvibe.research")
 
 from app.ai.language.language_detection import detect_response_language
 

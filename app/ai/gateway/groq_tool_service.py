@@ -15,7 +15,7 @@ from app.ai.gateway import groq_service
 from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 
-logger = logging.getLogger("indoone.groq.tools")
+logger = logging.getLogger("sankalpvibe.groq.tools")
 ToolExecutor = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
 
 

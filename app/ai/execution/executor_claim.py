@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 
-logger = logging.getLogger("indoone.executor")
+logger = logging.getLogger("sankalpvibe.executor")
 
 _CLAIM: dict[str, str] = {}
 

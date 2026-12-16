@@ -16,7 +16,7 @@ from app.ai.execution.tool_loop import run_tool_loop
 from app.ai.gateway.service import generate_reply
 from app.ai.memory.conversation_store import ConversationStore
 
-logger = logging.getLogger("indoone.channel")
+logger = logging.getLogger("sankalpvibe.channel")
 
 # Sent when the model could not answer at all. The channel user gets an honest
 # reply instead of silence, and nothing about the provider is revealed.

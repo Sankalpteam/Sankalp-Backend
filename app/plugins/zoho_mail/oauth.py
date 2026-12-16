@@ -142,7 +142,7 @@ async def disconnect_zoho_mail(user_id: str) -> dict[str, object]:
         except httpx.HTTPError:
             # Local disconnect should still complete if Zoho is unavailable or
             # reports a token that has already expired/revoked. Never log tokens.
-            logging.getLogger("indoone.zoho_mail").warning(
+            logging.getLogger("sankalpvibe.zoho_mail").warning(
                 "Zoho token revocation failed; local credentials will still be removed"
             )
 

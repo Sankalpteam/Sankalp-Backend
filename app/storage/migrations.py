@@ -33,7 +33,7 @@ from pathlib import Path
 
 from app.storage import database
 
-logger = logging.getLogger("indoone.migrations")
+logger = logging.getLogger("sankalpvibe.migrations")
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _ALEMBIC_INI = _PROJECT_ROOT / "alembic.ini"

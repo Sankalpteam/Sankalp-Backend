@@ -12,7 +12,7 @@ from app.capabilities.platform.channel_common import (
 from app.capabilities.connectors.store import claim_channel_inbound_event, complete_channel_inbound_event
 from app.channels.whatsapp.service import send_text_message as send_whatsapp_text_message
 
-logger = logging.getLogger("indoone.whatsapp.ai_reply")
+logger = logging.getLogger("sankalpvibe.whatsapp.ai_reply")
 
 
 async def process_whatsapp_message(message: dict[str, Any]) -> bool:

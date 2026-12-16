@@ -8,7 +8,7 @@ from app.ai.execution.tool_registry import get_tool_spec
 from app.capabilities.connectors.connector_registry import get_connector
 from app.capabilities.connectors.store import get_integration_token_metadata
 
-logger = logging.getLogger("indoone.connector_authorization")
+logger = logging.getLogger("sankalpvibe.connector_authorization")
 
 
 @dataclass(frozen=True)

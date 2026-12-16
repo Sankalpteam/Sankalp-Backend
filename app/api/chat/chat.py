@@ -59,7 +59,7 @@ from app.plugins.email.email_tools import (
 )
 from app.plugins.github.chat_tools import handle_github_chat_with_tools
 
-logger = logging.getLogger("indoone.chat")
+logger = logging.getLogger("sankalpvibe.chat")
 
 router = APIRouter(tags=["chat"])
 _store = ConversationStore()

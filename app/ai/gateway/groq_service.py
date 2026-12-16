@@ -18,7 +18,7 @@ from app.ai.execution.history_window import history_window
 from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 
-logger = logging.getLogger("indoone.groq")
+logger = logging.getLogger("sankalpvibe.groq")
 
 _ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 _DEFAULT_MODEL = "openai/gpt-oss-120b"

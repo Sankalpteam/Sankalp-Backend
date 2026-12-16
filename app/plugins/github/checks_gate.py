@@ -38,7 +38,7 @@ from app.plugins.github.service import (
     list_github_check_runs,
 )
 
-logger = logging.getLogger("indoone.github.checks_gate")
+logger = logging.getLogger("sankalpvibe.github.checks_gate")
 
 # Conclusions that mean the work is not good to merge.
 _BAD_CONCLUSIONS = {"failure", "timed_out", "cancelled", "action_required", "startup_failure"}

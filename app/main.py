@@ -50,7 +50,7 @@ from app.api.voice.vibe import router as vibe_router
 from app.capabilities.connectors.db_runtime import configure_sqlite_runtime, sqlite_runtime_status
 from app.capabilities.connectors.store import initialize as initialize_capability_store
 
-logger = logging.getLogger("indoone.api")
+logger = logging.getLogger("sankalpvibe.api")
 
 _DEFAULT_MAX_REQUEST_BYTES = 40 * 1024 * 1024
 _PROCESS_STARTED = time.monotonic()
