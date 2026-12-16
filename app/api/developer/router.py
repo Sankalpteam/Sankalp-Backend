@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
-from app.api.developer import keys, usage
+from app.api.developer import keys, models, usage
 
 router = APIRouter(tags=["developer"])
 
@@ -52,6 +52,13 @@ async def list_keys(request: Request) -> dict[str, Any]:
     """A map of id to fields, which is what the console's keyList reads."""
     rows = keys.list_for(_owner(request))
     return {"keys": {row["id"]: {k: v for k, v in row.items() if k != "id"} for row in rows}}
+
+
+@router.get("/models")
+async def get_models(request: Request) -> dict[str, Any]:
+    """The models this deployment answers with, from its own configuration."""
+    _owner(request)
+    return {"data": models.catalogue()}
 
 
 @router.get("/usage")
