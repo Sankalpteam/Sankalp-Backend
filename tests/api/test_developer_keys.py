@@ -200,3 +200,35 @@ def test_a_test_key_is_refused_until_there_is_a_sandbox(client) -> None:
     assert "sandbox" in str(refused.json().get("message") or refused.json())
 
     assert client.post("/v1/keys", headers=_h("u1"), json={"name": "live"}).status_code == 200
+
+
+def test_the_cap_is_enforced_inside_the_insert(client) -> None:
+    """A count on one connection and an insert on another is not atomic.
+
+    Two requests can both read 49 and both insert, and the account ends with 51 keys. One statement
+    cannot race with itself.
+    """
+    import threading
+
+    from app.api.developer import keys as key_store
+
+    for index in range(49):
+        key_store.create("u1", f"k{index}")
+
+    outcomes: list[str] = []
+
+    def attempt() -> None:
+        try:
+            key_store.create("u1", "race")
+            outcomes.append("ok")
+        except ValueError:
+            outcomes.append("refused")
+
+    threads = [threading.Thread(target=attempt) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert outcomes.count("ok") == 1
+    assert len(key_store.list_for("u1")) == 50

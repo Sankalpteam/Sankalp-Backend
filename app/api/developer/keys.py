@@ -64,28 +64,39 @@ def create(user_id: str, name: str, *, env: str = "live") -> dict[str, Any]:
     kind = "live"
     stem = _LIVE_PREFIX
 
-    with connect() as connection:
-        held = connection.execute(
-            "SELECT COUNT(*) FROM api_keys WHERE user_id=? AND revoked=0",
-            (owner,),
-        ).fetchone()[0]
-
-    if int(held) >= _MAX_KEYS_PER_ACCOUNT:
-        raise ValueError(
-            f"this account already has {_MAX_KEYS_PER_ACCOUNT} live keys; revoke one first"
-        )
-
     secret = secrets.token_hex(24)
     key = f"{stem}{secret}"
     identifier = str(uuid.uuid4())
     now = int(time.time())
 
+    # The cap is checked inside the insert, not before it.
+    #
+    # A count on one connection and an insert on another is not atomic: two requests can both read
+    # 49 and both insert, and the account ends with 51 keys. One statement cannot race with itself.
+    #
+    # It works on SQLite and Postgres alike because both accept INSERT ... SELECT ... WHERE.
     with connect() as connection:
-        connection.execute(
+        cursor = connection.execute(
             "INSERT INTO api_keys (id, user_id, name, prefix, key_hash, env, revoked, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, 0, ?)",
-            (identifier, owner, label, key[:_PREFIX_LENGTH], _hash(key), kind, now),
+            "SELECT ?, ?, ?, ?, ?, ?, 0, ? WHERE "
+            "(SELECT COUNT(*) FROM api_keys WHERE user_id=? AND revoked=0) < ?",
+            (
+                identifier,
+                owner,
+                label,
+                key[:_PREFIX_LENGTH],
+                _hash(key),
+                kind,
+                now,
+                owner,
+                _MAX_KEYS_PER_ACCOUNT,
+            ),
         )
+
+        if cursor.rowcount == 0:
+            raise ValueError(
+                f"this account already has {_MAX_KEYS_PER_ACCOUNT} live keys; revoke one first"
+            )
 
     return {
         "id": identifier,
