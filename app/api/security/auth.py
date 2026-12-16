@@ -196,6 +196,25 @@ def _verify_firebase_token(token: str) -> str:
 
     return subject
 
+# What the developer console mints. Kept here rather than imported so this module stays free of the
+# developer package, which imports the database, which imports this.
+_API_KEY_PREFIXES = ("sk_live_", "sk_test_")
+
+
+def _api_key_owner(key: str) -> str:
+    """The account a key belongs to, or '' - never raises.
+
+    An authentication check that throws on a database error would turn an outage into "your key is
+    wrong", so a failure here reads as an unknown key and the caller refuses.
+    """
+    try:
+        from app.api.developer import keys
+
+        return keys.authenticate(key) or ""
+    except Exception:
+        return ""
+
+
 def extract_principal(authorization: str) -> str:
     scheme, _, token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not token.strip():
@@ -206,6 +225,17 @@ def extract_principal(authorization: str) -> str:
         return _verify_firebase_token(token)
     except ValueError:
         pass
+
+    # A developer's API key, which is what one is for. Checked before the app token below because a
+    # key has no dots and that path would reject it as malformed rather than unknown.
+    #
+    # The lookup is a database read, so it happens only after both token formats have failed: a
+    # request that arrives with a Firebase token never pays for it.
+    if token.startswith(_API_KEY_PREFIXES):
+        owner = _api_key_owner(token)
+        if owner:
+            return owner
+        raise ValueError("invalid api key")
 
     parts = token.split(".")
     if len(parts) != 3:

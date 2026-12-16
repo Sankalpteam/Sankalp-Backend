@@ -83,3 +83,28 @@ def test_revoking_marks_the_key_revoked(client) -> None:
 
 def test_a_name_of_spaces_is_refused(client) -> None:
     assert client.post("/v1/keys", headers=_h("u1"), json={"name": "   "}).status_code == 422
+
+
+def test_a_key_authenticates_and_a_revoked_one_does_not(client) -> None:
+    """A key that nothing accepts is a key with no purpose.
+
+    The authenticate path existed in the store and nothing called it: a developer could mint a key,
+    copy it, and have nowhere to use it.
+    """
+    from app.api.security.auth import extract_principal
+
+    created = client.post("/v1/keys", headers=_h("u1"), json={"name": "server"}).json()
+
+    assert extract_principal(f"Bearer {created['key']}") == "u1"
+
+    client.post("/v1/keys/revoke", headers=_h("u1"), json={"key_id": created["id"]})
+
+    with pytest.raises(ValueError):
+        extract_principal(f"Bearer {created['key']}")
+
+
+def test_an_unknown_key_is_refused(client) -> None:
+    from app.api.security.auth import extract_principal
+
+    with pytest.raises(ValueError):
+        extract_principal("Bearer sk_live_thiswasneverissued")
