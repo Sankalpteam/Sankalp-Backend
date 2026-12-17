@@ -59,7 +59,13 @@ def user_name_line(user_id: str) -> str:
 
     language = found.get("default_language") or found.get("language") or ""
     if language:
-        parts.append(f"Their default language is {language}.")
+        # Worded as a preference, not a rule. Saying "their default language is Kannada" next to a rule
+        # that says "answer in the language of the message" gave the model two orders, and it followed
+        # the wrong one: English questions were answered in Kannada.
+        parts.append(
+            f"They prefer {language} when you have no other signal. "
+            f"The language of their message always wins over this."
+        )
 
     return " ".join(parts)
 
@@ -74,7 +80,8 @@ def language_rule_line() -> str:
     return (
         "Reply in the same language and script the user's message is written in. "
         "Kannada question -> Kannada script. English question -> English. "
-        "Never mix scripts in one answer."
+        "Kanglish (Kannada words in English letters) -> English letters. "
+        "This rule overrides any stated default language. Never mix scripts in one answer."
     )
 
 
