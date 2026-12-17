@@ -391,7 +391,11 @@ def extract(message: str) -> IntentVerdict:
     is_fast = bool(target) and confidence >= FAST_PATH_FLOOR
 
     return IntentVerdict(
-        is_fast_path=is_fast,
+        # Never a fast path. This used to let a message be answered without the model being called,
+        # and the chat path trusted it: ask "check my repo" and, if the words matched nothing it knew,
+        # the model was skipped and something else answered. The rest of this verdict is still useful -
+        # the email write guard reads it - so only the decision to skip the model is gone.
+        is_fast_path=False,
         fast_path_target=target if is_fast else None,
         action=action,
         resource=resource,

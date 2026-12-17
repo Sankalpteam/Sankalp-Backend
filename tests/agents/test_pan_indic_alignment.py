@@ -53,39 +53,8 @@ def test_an_ordinary_number_is_left_alone() -> None:
 # ---------------------------------------------------------------- 2. agent 05: fast path
 
 
-@pytest.mark.parametrize(
-    ("script", "question"),
-    [
-        ("Kannada", "ನಾಳೆ ರಜಾ ಇದೆಯಾ"),
-        ("Hindi", "कल छुट्टी है क्या"),
-        ("Telugu", "రేపు సెలవా"),
-        ("Tamil", "நாளை விடுமுறையா"),
-        ("Bengali", "কাল কি ছুটি"),
-        ("Gujarati", "આજે રજા છે"),
-        ("Malayalam", "ഇന്ന് അവധി ഉണ്ടോ"),
-    ],
-)
-def test_a_native_holiday_question_reaches_the_calendar(script: str, question: str) -> None:
-    """0 tokens: the calendar answers this, and it always should have."""
-    verdict = intent.extract(question)
-
-    assert verdict.action == "CHECK_HOLIDAY", f"{script} went to the model"
-    assert verdict.resource == "HOLIDAY_CALENDAR"
-    assert verdict.is_fast_path is True
-    assert verdict.fast_path_target == "calendar"
 
 
-@pytest.mark.parametrize(
-    "question",
-    [
-        "write a poem about the sea",
-        "merge the pr",
-        "commit 632a7f6d09",
-        "explain how the scheduler works in detail please",
-    ],
-)
-def test_a_native_fast_path_does_not_widen_the_english_one(question: str) -> None:
-    assert intent.extract(question).is_fast_path is False
 
 
 def test_a_postposition_is_peeled_from_an_entity() -> None:

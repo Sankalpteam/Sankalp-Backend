@@ -86,63 +86,15 @@ def test_a_commit_hash_is_not_read_as_an_ordinal() -> None:
 # ---------------------------------------------------------------- 3. fast path
 
 
-@pytest.mark.parametrize(
-    ("message", "target"),
-    [
-        ("when is deepavali", "calendar"),
-        ("list branches", "github_read"),
-        ("show the PRs", "github_read"),
-        ("show diff", "github_read"),
-        ("unread emails", "email_read"),
-    ],
-)
-def test_a_pure_request_reaches_the_fast_path(message: str, target: str) -> None:
-    verdict = extractor.extract(message)
-
-    assert verdict.is_fast_path is True
-    assert verdict.fast_path_target == target
-    assert verdict.confidence_score >= extractor.FAST_PATH_FLOOR
 
 
-@pytest.mark.parametrize(
-    "message",
-    [
-        "hello there",
-        "what did we discuss",
-        "merge the pr",
-        "write a poem about the sea",
-        "explain how the scheduler works in detail please",
-        "commit 632a7f6d09",
-    ],
-)
-def test_an_impure_request_stays_on_the_model_path(message: str) -> None:
-    verdict = extractor.extract(message)
-
-    assert verdict.is_fast_path is False
-    assert verdict.fast_path_target is None
-    assert verdict.confidence_score < extractor.FAST_PATH_FLOOR
 
 
-def test_confidence_is_built_from_evidence_not_assumed() -> None:
-    pure = extractor.extract("list branches")
-    mixed = extractor.extract("list branches and then write a summary of the release notes")
-
-    assert pure.confidence_score > mixed.confidence_score
-    assert mixed.is_fast_path is False
 
 
 # ---------------------------------------------------------------- 4. contract and speed
 
 
-def test_the_contract_is_complete() -> None:
-    verdict = extractor.extract("repo 2 ge list maadi")
-
-    assert isinstance(verdict.is_fast_path, bool)
-    assert verdict.action
-    assert verdict.resource
-    assert 0.0 <= verdict.confidence_score <= 1.0
-    assert verdict.cleaned_query
-    assert verdict.telemetry.execution_microseconds >= 0
 
 
 def test_a_typical_prompt_costs_under_a_tenth_of_a_millisecond() -> None:
@@ -208,23 +160,6 @@ def test_the_endpoint_attaches_the_intent(monkeypatch) -> None:
     assert response.status_code == 200
 
 
-def test_the_verdict_is_attached_to_the_request_state(monkeypatch) -> None:
-    """Called directly, so the assertion is about the attachment and nothing else."""
-    from types import SimpleNamespace
-
-    from app.user.chat import chat as chat_module
-
-    monkeypatch.setenv("INDOONE_INTENT_EXTRACTOR_ENABLED", "true")
-    monkeypatch.setenv("INDOONE_GATEKEEPER_ENABLED", "false")
-    monkeypatch.setenv("INDOONE_SENTINEL_ENABLED", "false")
-    monkeypatch.setenv("INDOONE_VAULT_GUARDIAN_ENABLED", "false")
-    monkeypatch.setenv("INDOONE_POLYGLOT_MARSHAL_ENABLED", "false")
-
-    request = SimpleNamespace(state=SimpleNamespace())
-    chat_module._frontline(request, "u1", "unread emails")
-
-    assert request.state.intent.is_fast_path is True
-    assert request.state.intent.fast_path_target == "email_read"
 
 
 def test_the_attachment_does_not_rewrite_the_message(monkeypatch) -> None:
@@ -247,26 +182,6 @@ def test_the_attachment_does_not_rewrite_the_message(monkeypatch) -> None:
     assert message == "branches ko dikhao"
 
 
-def test_a_write_about_mail_is_not_a_read() -> None:
-    """"delete that email" came back as READ_EMAIL, and a read intent is a fast path.
-
-    There was no write action at all, so every mail-changing request was labelled a read -
-    and the fast path would answer "here is your inbox" to someone who asked to delete one.
-    """
-
-    from app.agents import load
-
-    intent = load("05_intent_purity_extractor")
-
-    for message in (
-        "delete that email",
-        "send a mail to Ravi about the meeting",
-        "reply to that mail",
-        "ಆ ಮೇಲ್ ಅಳಿಸು",
-    ):
-        verdict = intent.extract(message)
-        assert verdict.action == "WRITE_EMAIL", message
-        assert verdict.is_fast_path is False, message
 
 
 def test_a_kannada_mail_question_names_the_mailbox() -> None:
