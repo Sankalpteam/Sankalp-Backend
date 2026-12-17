@@ -289,3 +289,27 @@ async def github_probe(request: dict) -> dict[str, object]:
         return {"integration": "github", "user_id": user_id, "connected": False}
 
     return {"integration": "github", "user_id": user_id, "connected": bool(token)}
+
+
+@router.get("/integrations/github/status")
+async def github_status(user_id: str = "") -> dict[str, object]:
+    """Whether this account has a GitHub connection.
+
+    GET with the user as a query parameter, because that is what the web sends: it builds
+    `${base}/${path}?user_id=...` with no method, so anything else is a 405 the screen reads as
+    "status unknown". Gmail and Zoho Mail already answered this shape; GitHub had no status route at
+    all, so a connected account showed Connect.
+    """
+    from app.plugins.github.service import _github_token
+
+    owner = str(user_id or "").strip()
+    if not owner:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    try:
+        token = _github_token(owner)
+    except Exception:
+        # Not connected is an answer.
+        return {"integration": "github", "user_id": owner, "connected": False}
+
+    return {"integration": "github", "user_id": owner, "connected": bool(token)}
