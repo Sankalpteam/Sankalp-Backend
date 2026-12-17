@@ -33,6 +33,8 @@ from app.ai.gateway.ai_rules import (
     TOOL_SYSTEM_INSTRUCTION as _UNIFIED_SYSTEM_INSTRUCTION,
     UNKNOWN_TOOL,
 )
+from app.mcp import tools as mcp_tools
+from app.mcp.tools import PREFIX as MCP_PREFIX
 from app.ai.execution.tool_registry import (
     EMAIL_TOOL_DECLARATIONS,
     SEARCH_WEB_DECLARATION,
@@ -916,7 +918,15 @@ async def run_tool_loop(
         #
         # The catalogue is sent in full now. It costs more per round and it is the difference
         # between a tool the model can use and one it never sees.
-        return model_tool_declarations(user_id, full=True)
+        offered = model_tool_declarations(user_id, full=True)
+
+        # And the person's own MCP servers, declared the same way as everything else.
+        #
+        # Nothing here reads the message. The model is told what exists and chooses - which is the
+        # only version of this that works for a Kannada question, or for a tool nobody thought to
+        # write a keyword for.
+        offered.extend(mcp_tools.declarations_for(user_id))
+        return offered
 
     # Every tool result, in order, kept so the fallback can answer from what was actually
     # found instead of guessing. Before this, a Gemini failure mid-loop meant the tool had
@@ -924,6 +934,13 @@ async def run_tool_loop(
     executed: list[tuple[str, str]] = []
 
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        # A tool from a person's own MCP server. Dispatched before anything else, because
+        # resolve_collapsed knows only the built-in names and would rewrite it.
+        if name.startswith(MCP_PREFIX):
+            answer = await mcp_tools.call(user_id, name, arguments)
+            executed.append((name, json.dumps(answer, ensure_ascii=False)[:2000]))
+            return answer
+
         # The action is resolved before anything keys off the name. One `github` tool covers
         # seventeen capabilities, and a breaker keyed on "github" would open for all of them
         # because three branch reads failed - skipping a repository list that would have worked.
