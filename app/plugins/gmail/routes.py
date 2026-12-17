@@ -83,6 +83,13 @@ async def gmail_probe(request: GmailUserRequest) -> dict[str, object]:
     try:
         summary = await probe_mailbox(request.user_id)
     except ValueError as exc:
+        # Same rule as the generic probe: an account that is not connected is an answer.
+        if "not connected" in str(exc).lower():
+            return {
+                "integration": "gmail",
+                "user_id": request.user_id.strip(),
+                "connected": False,
+            }
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
         raise provider_failure("Gmail did not answer", exc) from exc

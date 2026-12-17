@@ -122,12 +122,19 @@ async def test_github_pull_requests_validate_repository_and_use_fixed_host(monke
     assert result["secrets_exposed"] is False
 
 
-def test_provider_probe_endpoint_rejects_unconnected_user(tmp_path, monkeypatch) -> None:
+def test_provider_probe_endpoint_answers_for_an_unconnected_user(tmp_path, monkeypatch) -> None:
+    """Not connected is the answer to the question, not a failure to answer it.
+
+    This used to assert 400. The Plugins screen catches an error and shows "Status unknown", which is
+    indistinguishable from a provider it could not reach - so an account with GitHub already linked
+    still showed "Connect", because a linked account and a broken probe produced the same thing.
+    """
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.db"))
     with TestClient(app) as client:
         response = client.post("/api/integrations/github/probe", json={"user_id": "user-two"})
-    assert response.status_code == 400
-    assert "not connected" in response.json()["message"]
+
+    assert response.status_code == 200
+    assert response.json()["connected"] is False
 
 
 def test_github_pull_request_endpoint_rejects_bad_repository(tmp_path, monkeypatch) -> None:

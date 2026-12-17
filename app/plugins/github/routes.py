@@ -265,3 +265,27 @@ async def github_repository_commit_file(request: GithubUpdateFileRequest) -> dic
         raise provider_failure("GitHub file commit request failed.", exc) from exc
     except RuntimeError as exc:
         raise provider_failure("github plugin", exc, status_code=503) from exc
+
+
+@router.post("/integrations/github/probe")
+async def github_probe(request: dict) -> dict[str, object]:
+    """Whether this account has a GitHub connection, in the path the web already calls.
+
+    The web asks /api/integrations/github/probe. This router is mounted at /github, so that path
+    answered 404 and the Plugins screen fell back to "Status unknown" - which looks exactly like an
+    account that has never been connected, for one that has.
+    """
+    from app.plugins.github.service import _github_token
+
+    user_id = str((request or {}).get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    try:
+        token = _github_token(user_id)
+    except Exception:
+        # Not connected is an answer, not an error. Raising here made the screen treat a signed-in
+        # person with no GitHub link as a broken request.
+        return {"integration": "github", "user_id": user_id, "connected": False}
+
+    return {"integration": "github", "user_id": user_id, "connected": bool(token)}

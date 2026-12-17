@@ -26,6 +26,18 @@ async def integration_probe(integration_id: str, request: IntegrationProbeReques
     try:
         return await probe_integration(request.user_id, integration_id)
     except ValueError as exc:
+        # "Not connected" is the answer to the question, not a failure to answer it.
+        #
+        # This raised 400, and the Plugins screen catches an error and shows "Status unknown" - which
+        # is indistinguishable from a provider it could not reach. So an account with GitHub and Zoho
+        # already linked saw "Connect" on both, because the probe for a linked account and the probe
+        # for a broken one produced the same thing: an error.
+        if "not connected" in str(exc).lower():
+            return {
+                "integration": integration_id,
+                "user_id": request.user_id.strip(),
+                "connected": False,
+            }
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
         raise provider_failure("integration provider", exc) from exc

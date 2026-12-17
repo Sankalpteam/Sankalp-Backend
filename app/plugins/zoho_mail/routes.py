@@ -213,3 +213,24 @@ async def zoho_mail_replace_draft(request: ZohoMailReplaceDraftRequest) -> dict[
         )
     except (PermissionError, ValueError, RuntimeError, httpx.HTTPError) as exc:
         _raise_provider_error(exc)
+
+
+@router.post("/integrations/zoho_mail/probe")
+async def zoho_mail_probe(request: dict) -> dict[str, object]:
+    """Whether this account has a Zoho Mail connection, at the path the web calls.
+
+    This router is mounted at /integrations/zoho-mail, with a hyphen. The web asks for zoho_mail,
+    with an underscore, so the probe never matched and the screen said the status was unknown.
+    """
+    from app.plugins.zoho_mail.service import get_integration_token
+
+    user_id = str((request or {}).get("user_id") or "").strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="user_id is required")
+
+    try:
+        connected = get_integration_token(user_id, "zoho_mail") is not None
+    except Exception:
+        connected = False
+
+    return {"integration": "zoho_mail", "user_id": user_id, "connected": connected}
