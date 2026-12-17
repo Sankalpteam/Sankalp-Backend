@@ -173,6 +173,21 @@ def _setup_message(
                 "parts": [{"text": _system_instruction(extra_instruction)}],
             },
             "tools": [{"functionDeclarations": _voice_tool_declarations(user_id)}],
+            # Stop talking the moment the person starts.
+            #
+            # This was missing entirely, so the session had no activity detection and no rule about
+            # what to do when input arrives mid-sentence. The model talked to the end of its answer
+            # over the top of the person speaking - the loudest possible way to feel like a machine.
+            "realtimeInputConfig": {
+                "automaticActivityDetection": {
+                    "disabled": False,
+                    "startOfSpeechSensitivity": "START_SENSITIVITY_HIGH",
+                    "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
+                    "prefixPaddingMs": 40,
+                    "silenceDurationMs": 500,
+                },
+                "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
+            },
             "inputAudioTranscription": {},
             "outputAudioTranscription": {},
         },
