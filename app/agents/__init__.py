@@ -51,7 +51,7 @@ def intent() -> ModuleType:
 
 
 def treasury() -> ModuleType:
-    return load("07_treasury_cache")
+    return load("treasury_cache")
 
 
 def condenser() -> ModuleType:

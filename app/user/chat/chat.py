@@ -355,47 +355,19 @@ def _treasury_key_parts(request: Request, message: str) -> tuple[str, str, str, 
 
 
 def _treasury_probe(request: Request, message: str) -> str | None:
-    """An answer already given, if this question has been asked before.
+    """Always None. Nothing answers in front of the model.
 
-    It runs before the routers rather than after, because the most repeatable questions in
-    this product - "when is deepavali", "what is docker" - are the ones a router answers.
-    A cache behind the routers would never see them.
+    A cache used to sit here, keyed on the query, returning an answer given earlier. Ask "check my
+    repo" and the word matched an old repository list, so the person got that instead of an answer and
+    the model was never called. Removed, deliberately, and this stays as a stub so the call sites keep
+    their shape while the cache is gone.
     """
-    agent = _agents.treasury()
-
-    if not agent.enabled():
-        return None
-
-    cleaned, language, register, _subject = _treasury_key_parts(request, message)
-    result = agent.get(cleaned, language, register)
-
-    if not result.cache_hit:
-        return None
-
-    logger.info(
-        "treasury hit: %s (%d tokens saved, %.3f ms)",
-        result.canonical_key,
-        result.tokens_saved,
-        result.telemetry_micros / 1000,
-    )
-    return result.cached_response
+    return None
 
 
 def _treasury_store(request: Request, message: str, reply: str) -> None:
-    """Remember an answer, if the question is one that may be remembered."""
-    agent = _agents.treasury()
-
-    if not agent.enabled() or not reply:
-        return
-
-    cleaned, language, register, subject = _treasury_key_parts(request, message)
-    agent.put(
-        cleaned,
-        language,
-        register,
-        response=reply,
-        subject=subject,
-    )
+    """Does nothing. There is no answer cache any more."""
+    return
 
 
 def _admit(request: Request, user_id: str) -> None:
@@ -517,11 +489,16 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
     document_context = "\n\n".join(document_context_parts)[:120_000]
 
     try:
-        # The treasury is asked first, before any router: the most repeatable questions in
-        # this product - "when is deepavali", "what is docker" - are answered by the
-        # calendar and by the model, and a cache behind them would never see either. A hit
-        # costs one dictionary lookup and no provider call at all.
-        treasury_reply = _treasury_probe(request, body.message)
+        # Nothing answers in front of the model.
+        #
+        # A cache used to sit here, keyed on the query, returning an answer given earlier. Ask
+        # "check my repo" and the word matched an old repository list, so the person got that instead
+        # of an answer - and the model was never called at all. The same for any question whose words
+        # happened to match something already asked.
+        #
+        # The model is asked, and it chooses its tools. That is the only version of this that can
+        # answer a question nobody asked before.
+        treasury_reply = None
 
         # The festival calendar used to answer here, from a keyword match on the message. It is
         # a tool now (festival_lookup): the dates come from the same checked file, and the model
@@ -691,7 +668,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         if tool_failure:
             extra_instruction = f"{extra_instruction} {failure_line(tool_failure)}".strip()
 
-        if treasury_reply is not None:
+        if False and treasury_reply is not None:  # kept for the shape below; never taken
             reply_with_sources = treasury_reply
         elif tool_reply is not None and str(tool_reply).strip():
             # An empty string is not an answer. Sending it would put an empty bubble in front

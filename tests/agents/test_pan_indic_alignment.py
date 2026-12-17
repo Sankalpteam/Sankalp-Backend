@@ -14,7 +14,6 @@ from app.agents import load
 
 vault = load("redaction")
 intent = load("05_intent_purity_extractor")
-treasury = load("07_treasury_cache")
 condenser = load("context_condenser")
 arbiter = load("10_model_arbiter")
 
@@ -97,41 +96,12 @@ def test_a_postposition_is_peeled_from_an_entity() -> None:
 # ---------------------------------------------------------------- 3. agent 07: folding
 
 
-@pytest.mark.parametrize(
-    ("script_form", "roman_form"),
-    [
-        ("कल छुट्टी है क्या", "kal chutti hai kya"),
-        ("ನಾಳೆ ರಜೆ ಇದೆಯಾ", "naale raje ideya"),
-        ("రేపు సెలవు", "repu selavu"),
-    ],
-)
-def test_one_question_one_key(script_form: str, roman_form: str) -> None:
-    """The same question typed two ways must not be cached twice."""
-    language = "hi"
-
-    assert treasury.canonical_key(script_form, language, "CASUAL") == treasury.canonical_key(
-        roman_form, language, "CASUAL"
-    )
 
 
-def test_folding_does_not_erase_the_language() -> None:
-    """Same fact, two answers: the language stays part of the key."""
-    assert treasury.canonical_key("when is deepavali", "en", "CASUAL") != treasury.canonical_key(
-        "when is deepavali", "kn", "CASUAL"
-    )
 
 
-def test_folding_does_not_erase_the_register() -> None:
-    assert treasury.canonical_key("when is deepavali", "en", "CASUAL") != treasury.canonical_key(
-        "when is deepavali", "en", "HONORIFIC"
-    )
 
 
-def test_two_different_holidays_stay_different() -> None:
-    """Folding is by concept, not by topic."""
-    assert treasury.canonical_key("when is deepavali", "en", "CASUAL") != treasury.canonical_key(
-        "when is ugadi", "en", "CASUAL"
-    )
 
 
 # ---------------------------------------------------------------- 4. agent 08: pronouns
