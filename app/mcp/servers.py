@@ -9,6 +9,7 @@ clear text is a table that leaks them.
 """
 from __future__ import annotations
 
+import json
 import time
 import uuid
 from typing import Any
@@ -86,7 +87,8 @@ def list_for(user_id: str) -> list[dict[str, Any]]:
 
     with connect() as connection:
         rows = connection.execute(
-            "SELECT id, name, url, token_encrypted, enabled, created_at, last_seen_at, last_error "
+            "SELECT id, name, url, token_encrypted, enabled, created_at, last_seen_at, last_error, "
+            "tools_json, tools_synced_at "
             "FROM mcp_servers WHERE user_id=? ORDER BY created_at DESC LIMIT ?",
             (owner, MAX_SERVERS),
         ).fetchall()
@@ -101,9 +103,52 @@ def list_for(user_id: str) -> list[dict[str, Any]]:
             "createdAt": int(row["created_at"]),
             "lastSeenAt": int(row["last_seen_at"]) if row["last_seen_at"] is not None else None,
             "lastError": str(row["last_error"] or ""),
+            "tools": _read_tools(row["tools_json"]),
+            "toolsSyncedAt": int(row["tools_synced_at"]) if row["tools_synced_at"] is not None else None,
         }
         for row in rows
     ]
+
+
+def _read_tools(raw: object) -> list[dict[str, str]]:
+    """The last tool list a server gave us, or [] if it has never answered."""
+    if not raw:
+        return []
+    try:
+        parsed = json.loads(str(raw))
+    except (TypeError, ValueError):
+        return []
+    if not isinstance(parsed, list):
+        return []
+    return [
+        {"name": str(item.get("name") or ""), "description": str(item.get("description") or "")}
+        for item in parsed
+        if isinstance(item, dict) and str(item.get("name") or "").strip()
+    ]
+
+
+def save_tools(user_id: str, server_id: str, tools: list[dict[str, str]]) -> None:
+    """Cache what the server said, and when."""
+    with connect() as connection:
+        connection.execute(
+            "UPDATE mcp_servers SET tools_json=?, tools_synced_at=?, last_error='' "
+            "WHERE id=? AND user_id=?",
+            (
+                json.dumps(tools, separators=(",", ":")),
+                int(time.time()),
+                str(server_id or "").strip(),
+                str(user_id or "").strip(),
+            ),
+        )
+
+
+def record_error(user_id: str, server_id: str, message: str) -> None:
+    """A server that stopped answering says so on its row, instead of the screen guessing."""
+    with connect() as connection:
+        connection.execute(
+            "UPDATE mcp_servers SET last_error=? WHERE id=? AND user_id=?",
+            (str(message or "")[:300], str(server_id or "").strip(), str(user_id or "").strip()),
+        )
 
 
 def remove(user_id: str, server_id: str) -> bool:

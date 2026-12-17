@@ -75,9 +75,11 @@ async def server_tools(request: Request, server_id: str) -> dict[str, object]:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
             response = await client.post(match[0]["url"], json=payload, headers=headers)
     except httpx.HTTPError as exc:
+        servers.record_error(owner, server_id, f"did not answer: {exc}")
         raise HTTPException(status_code=502, detail=f"the server did not answer: {exc}") from exc
 
     if response.status_code >= 400:
+        servers.record_error(owner, server_id, f"answered {response.status_code}")
         raise HTTPException(
             status_code=502,
             detail=f"the server answered {response.status_code}",
@@ -88,17 +90,19 @@ async def server_tools(request: Request, server_id: str) -> dict[str, object]:
     except ValueError as exc:
         raise HTTPException(status_code=502, detail="the server did not answer with JSON") from exc
 
-    tools = ((body or {}).get("result") or {}).get("tools") or []
+    raw_tools = ((body or {}).get("result") or {}).get("tools") or []
 
-    return {
-        "id": server_id,
-        "name": match[0]["name"],
-        "tools": [
-            {
-                "name": str(tool.get("name") or ""),
-                "description": str(tool.get("description") or "")[:400],
-            }
-            for tool in tools
-            if str(tool.get("name") or "").strip()
-        ],
-    }
+    tools = [
+        {
+            "name": str(tool.get("name") or ""),
+            "description": str(tool.get("description") or "")[:400],
+        }
+        for tool in raw_tools
+        if isinstance(tool, dict) and str(tool.get("name") or "").strip()
+    ]
+
+    # Cached so the chat screen can show what this server offers without calling it on every load.
+    # A refresh asks the server again, so the cache can never be the only answer.
+    servers.save_tools(owner, server_id, tools)
+
+    return {"id": server_id, "name": match[0]["name"], "tools": tools}
