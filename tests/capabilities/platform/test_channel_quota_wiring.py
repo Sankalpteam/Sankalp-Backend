@@ -1,6 +1,6 @@
 """The channel cap existed and nothing called it.
 
-`22_omnichannel_quota_guard` holds the free WhatsApp ceiling - 900 messages a month - and the
+`quota_guard` holds the free WhatsApp ceiling - 900 messages a month - and the
 "download the app to keep chatting" line that is supposed to follow it. No module outside its
 own tests ever called it, so channel traffic was never counted and the cap could not fire.
 

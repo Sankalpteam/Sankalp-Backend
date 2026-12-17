@@ -14,7 +14,7 @@ import pytest
 
 from app.agents import load
 
-guard = load("22_omnichannel_quota_guard")
+guard = load("quota_guard")
 
 KOLKATA = ZoneInfo("Asia/Kolkata")
 OCT_30 = datetime(2026, 10, 30, 10, 0, tzinfo=KOLKATA)

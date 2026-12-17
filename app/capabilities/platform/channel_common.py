@@ -91,7 +91,7 @@ def _channel_quota(channel: str, sender_id: str):
         return None
 
     try:
-        guard = load_agent("22_omnichannel_quota_guard")
+        guard = load_agent("quota_guard")
 
         if not guard.enabled():
             return None
@@ -125,7 +125,7 @@ def _record_channel_usage(channel: str, sender_id: str) -> None:
         return
 
     try:
-        load_agent("22_omnichannel_quota_guard").record_usage(identifier)
+        load_agent("quota_guard").record_usage(identifier)
     except Exception:
         logger.warning("channel usage was not recorded", exc_info=True)
 

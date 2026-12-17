@@ -83,7 +83,7 @@ def code_sandbox() -> ModuleType:
 
 
 def quota_guard() -> ModuleType:
-    return load("22_omnichannel_quota_guard")
+    return load("quota_guard")
 
 
 def kingdom_auditor() -> ModuleType:

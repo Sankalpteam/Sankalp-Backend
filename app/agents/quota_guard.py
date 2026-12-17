@@ -1,4 +1,4 @@
-"""Agent 22 - the quota guard: a free tier is a budget, and a budget needs a ceiling.
+"""The quota guard: a free tier is a budget, and a budget needs a ceiling.
 
 Meta gives a thousand free service conversations a month and bills after that. A channel
 that is popular is therefore a channel that costs money, and the worst version of that
