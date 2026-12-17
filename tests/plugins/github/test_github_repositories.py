@@ -51,6 +51,7 @@ async def test_list_github_repositories_uses_user_scoped_token(monkeypatch, tmp_
     monkeypatch.setattr("app.capabilities.connectors.integrations.httpx.AsyncClient", Client)
     result = await list_github_repositories("user-one", page=2, per_page=10)
     assert result["repositories"] == [{
+        "index": 1,
         "id": 10,
         "name": "indoone",
         "full_name": "indooneteam/indoone",
@@ -58,6 +59,11 @@ async def test_list_github_repositories_uses_user_scoped_token(monkeypatch, tmp_
         "html_url": "https://github.com/indooneteam/indoone",
         "default_branch": "develop",
         "description": "backend",
+        "stars": None,
+        "forks": None,
+        "open_issues": None,
+        "language": None,
+        "updated_at": None,
     }]
     assert result["secrets_exposed"] is False
 

@@ -115,10 +115,13 @@ async def list_github_repositories(
     if not isinstance(body, list):
         raise RuntimeError("github provider returned invalid repository response")
     repositories: list[dict[str, object]] = []
-    for item in body:
+    for position, item in enumerate(body, start=1):
         if not isinstance(item, dict):
             continue
         repositories.append({
+            # Position, so the answer can be a numbered list and the model has an order to follow
+            # rather than whichever way the provider happened to sort.
+            "index": position,
             "id": item.get("id"),
             "name": item.get("name"),
             "full_name": item.get("full_name"),
@@ -126,6 +129,13 @@ async def list_github_repositories(
             "html_url": item.get("html_url"),
             "default_branch": item.get("default_branch"),
             "description": item.get("description"),
+            # The counts, which were missing from the answer: a repo list without stars, forks and
+            # open issues is a list of names.
+            "stars": item.get("stargazers_count"),
+            "forks": item.get("forks_count"),
+            "open_issues": item.get("open_issues_count"),
+            "language": item.get("language"),
+            "updated_at": item.get("updated_at"),
         })
     return {
         "integration": "github", "user_id": user, "page": page,
