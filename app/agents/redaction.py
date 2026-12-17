@@ -1,4 +1,4 @@
-"""Agent 03 - the Vault Guardian: thinks before it redacts.
+"""Redaction: thinks before it redacts.
 
 A blind replacer that turns every twelve-digit number into "[Aadhaar Redacted]" destroys
 commit hashes, timestamps and port numbers, and a user who cannot paste a stack trace will

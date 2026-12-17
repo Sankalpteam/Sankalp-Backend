@@ -12,7 +12,7 @@ import pytest
 
 from app.agents import load
 
-vault = load("03_vault_guardian")
+vault = load("redaction")
 intent = load("05_intent_purity_extractor")
 treasury = load("07_treasury_cache")
 condenser = load("context_condenser")

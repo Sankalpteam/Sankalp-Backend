@@ -147,7 +147,7 @@ def process(
 
     # 03 - the privacy guardian. Everything after this point reads the redacted text, so a
     # leak downstream cannot happen by forgetting to redact.
-    keep = _module(_vault, "03_vault_guardian")
+    keep = _module(_vault, "redaction")
     redactions = 0
 
     if keep is not None and keep.enabled():

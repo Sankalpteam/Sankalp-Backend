@@ -39,7 +39,7 @@ def sentinel() -> ModuleType:
 
 
 def vault() -> ModuleType:
-    return load("03_vault_guardian")
+    return load("redaction")
 
 
 def marshal() -> ModuleType:

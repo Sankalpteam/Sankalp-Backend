@@ -15,7 +15,7 @@ import pytest
 
 from app.agents import load
 
-vault = load("03_vault_guardian")
+vault = load("redaction")
 
 
 # ---------------------------------------------------------------- 1. clean text passes
