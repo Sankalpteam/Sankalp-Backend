@@ -13,7 +13,7 @@ and share it.
 
 from __future__ import annotations
 
-from app.api.chat.share_page import _inline, render_share_page
+from app.user.chat.share_page import _inline, render_share_page
 
 
 def test_a_url_cannot_close_the_attribute_it_sits_in() -> None:

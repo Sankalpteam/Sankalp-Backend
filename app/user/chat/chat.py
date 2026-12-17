@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
 from app.ai.memory.conversation_store import ConversationStore
 from app.ai.memory.file_context import read_text_file
-from app.api.chat.shared_link import shared_conversation_context
+from app.user.chat.shared_link import shared_conversation_context
 from app.ai.gateway.service import generate_reply
 from app.ai.gateway.provider_policy import is_primary_backend_enabled
 from app.ai.execution.connector_authorization import authorize_connector

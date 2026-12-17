@@ -183,13 +183,13 @@ def test_the_endpoint_attaches_the_intent(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     async def fake_tool_loop(*_args, **_kwargs):
         # This test checks admission/intent wiring, not an unconnected GitHub API.
         return "GitHub is not connected; no branches were read."
 
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", fake_tool_loop)
+    monkeypatch.setattr("app.user.chat.chat.run_tool_loop", fake_tool_loop)
 
     def encode(raw: bytes) -> str:
         return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
@@ -212,7 +212,7 @@ def test_the_verdict_is_attached_to_the_request_state(monkeypatch) -> None:
     """Called directly, so the assertion is about the attachment and nothing else."""
     from types import SimpleNamespace
 
-    from app.api.chat import chat as chat_module
+    from app.user.chat import chat as chat_module
 
     monkeypatch.setenv("INDOONE_INTENT_EXTRACTOR_ENABLED", "true")
     monkeypatch.setenv("INDOONE_GATEKEEPER_ENABLED", "false")
@@ -230,7 +230,7 @@ def test_the_verdict_is_attached_to_the_request_state(monkeypatch) -> None:
 def test_the_attachment_does_not_rewrite_the_message(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    from app.api.chat import chat as chat_module
+    from app.user.chat import chat as chat_module
 
     monkeypatch.setenv("INDOONE_INTENT_EXTRACTOR_ENABLED", "true")
     monkeypatch.setenv("INDOONE_GATEKEEPER_ENABLED", "false")

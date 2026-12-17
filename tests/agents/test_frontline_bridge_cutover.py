@@ -77,7 +77,7 @@ def wired(monkeypatch):
         calls.append(message)
         return "model answer"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
     return calls
 
 

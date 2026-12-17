@@ -32,7 +32,7 @@ def test_an_authenticated_user_cannot_run_an_agent_as_someone_else(monkeypatch):
         observed.append((args, kwargs))
         raise AssertionError("untrusted user_id reached the agent executor")
 
-    monkeypatch.setattr("app.api.chat.agent_async.execute_agent_async", forbidden)
+    monkeypatch.setattr("app.user.chat.agent_async.execute_agent_async", forbidden)
     with TestClient(app) as client:
         response = client.post(
             "/api/agent",
@@ -54,7 +54,7 @@ def test_missing_body_user_id_uses_authenticated_principal(monkeypatch):
         seen.append(kwargs["user_id"])
         return AgentExecution(message=args[0], steps=(), results=())
 
-    monkeypatch.setattr("app.api.chat.agent_async.execute_agent_async", fake_execute)
+    monkeypatch.setattr("app.user.chat.agent_async.execute_agent_async", fake_execute)
     with TestClient(app) as client:
         response = client.post(
             "/api/agent",
@@ -77,7 +77,7 @@ def test_matching_body_user_id_preserves_legacy_api_contract(monkeypatch):
         seen.append(kwargs["user_id"])
         return AgentExecution(message=args[0], steps=(), results=())
 
-    monkeypatch.setattr("app.api.chat.agent_async.execute_agent_async", fake_execute)
+    monkeypatch.setattr("app.user.chat.agent_async.execute_agent_async", fake_execute)
     with TestClient(app) as client:
         response = client.post(
             "/api/agent",

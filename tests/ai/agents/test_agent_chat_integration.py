@@ -26,7 +26,7 @@ def test_an_email_request_reaches_shared_tool_loop(monkeypatch, tmp_path):
         seen.append((user_id, message))
         return "The email has NOT been sent. Confirm the intended recipient first."
 
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", fake_tool_loop)
+    monkeypatch.setattr("app.user.chat.chat.run_tool_loop", fake_tool_loop)
     with TestClient(app) as client:
         response = client.post(
             "/api/chat",

@@ -185,7 +185,7 @@ def test_a_cached_turn_costs_no_provider_call(monkeypatch) -> None:
         calls.append(message)
         return "Docker is a container runtime."
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     body = {"message": "what is docker"}

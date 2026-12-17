@@ -57,7 +57,7 @@ def test_a_github_request_reaches_the_model_with_the_github_tools(monkeypatch) -
         return "main, develop, terminal"
 
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.chat.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat",
@@ -86,9 +86,9 @@ def test_an_ordinary_message_still_reaches_the_model(monkeypatch) -> None:
         called["ran"] = True
         return "a plain answer"
 
-    monkeypatch.setattr("app.api.chat.chat.handle_github_chat_with_tools", no_github_request)
+    monkeypatch.setattr("app.user.chat.chat.handle_github_chat_with_tools", no_github_request)
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", fake_model)
+    monkeypatch.setattr("app.user.chat.chat.run_tool_loop", fake_model)
 
     response = client.post(
         "/api/chat",

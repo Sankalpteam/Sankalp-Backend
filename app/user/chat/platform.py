@@ -20,7 +20,7 @@ from app.ai.memory.conversation_store import ConversationStore
 from app.ai.memory.file_context import read_text_file
 from app.ai.memory.memory import extract_memory_candidates
 from app.ai.gateway.service import stream_generate
-from app.api.chat.shared_link import shared_conversation_context
+from app.user.chat.shared_link import shared_conversation_context
 from app.plugins.github.chat_tools import handle_github_chat_with_tools
 from app.ai.execution.confirmation import classify_reply_async
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
@@ -116,7 +116,7 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
     # Same admission control as /api/chat. A streaming request that skips the quota is a
     # second, unmetered door into the same model.
     if user_id:
-        from app.api.chat.chat import _admit
+        from app.user.chat.chat import _admit
 
         _admit(request, user_id)
 

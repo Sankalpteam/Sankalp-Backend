@@ -210,7 +210,7 @@ def test_the_model_never_sees_the_raw_identifier(monkeypatch) -> None:
         seen.append(message)
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     response = client.post(

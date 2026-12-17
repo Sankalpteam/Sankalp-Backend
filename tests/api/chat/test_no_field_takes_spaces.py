@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from app.api.chat.chat import (
+from app.user.chat.chat import (
     ChatMediaAttachment,
     ChatRequest,
     CodeEditSuggestionRequest,
@@ -18,7 +18,7 @@ from app.api.chat.chat import (
 SKIP = {"content"}  # optional by design; an empty string is meaningful
 
 
-# Every model in app/api/chat/chat.py that takes input. A new one is added here deliberately -
+# Every model in app/user/chat/chat.py that takes input. A new one is added here deliberately -
 # the sweep is only as good as the list, and the list is short enough to keep honest.
 MODELS = (ChatMediaAttachment, ChatRequest, CodeEditSuggestionRequest)
 

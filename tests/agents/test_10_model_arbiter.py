@@ -201,7 +201,7 @@ def test_the_endpoint_ships_the_cleaned_reply(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "You are a helpful AI assistant.\n\nDocker is a container runtime."
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     def encode(raw: bytes) -> str:
         return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")

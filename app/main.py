@@ -10,14 +10,14 @@ from fastapi.responses import JSONResponse, Response
 
 from app.ai.gateway import service as ai_service
 from app.ai.memory.conversation_store import ConversationStore
-from app.api.chat.approvals import router as approvals_router
+from app.user.chat.approvals import router as approvals_router
 from app.api.security.auth import extract_principal, validate_production_security_config
 from app.user.content.capabilities import router as capabilities_router
-from app.api.chat.agent_async import router as agent_async_router
+from app.user.chat.agent_async import router as agent_async_router
 from app.web_research.api import router as web_research_router
-from app.api.chat.chat import router as chat_router
+from app.user.chat.chat import router as chat_router
 from app.user.connectors.connector_security import enforce_connector_user_scope
-from app.api.chat.conversations import page_router, router as conversations_router
+from app.user.chat.conversations import page_router, router as conversations_router
 from app.user.content.documents import router as documents_router
 from app.user.content.files import router as files_router
 from app.api.security.errors import error_response
@@ -35,10 +35,10 @@ from app.channels.instagram.api.instagram_webhooks import router as instagram_we
 from app.channels.instagram.api.instagram_automation import router as instagram_automation_router
 from app.user.content.memory import router as memory_router
 from app.api.ops.observability import router as observability_router
-from app.api.chat.notifications import initialize as initialize_notification_store
+from app.user.chat.notifications import initialize as initialize_notification_store
 from app.ai.execution.limits import initialize as initialize_usage_limits
-from app.api.chat.notifications import router as notifications_router
-from app.api.chat.platform import router as platform_router
+from app.user.chat.notifications import router as notifications_router
+from app.user.chat.platform import router as platform_router
 from app.ai.gateway.observability import begin_request, record_request
 from app.api.security.request_context import clear_principal_id, get_request_id, new_request_id, set_principal_id
 from app.api.security.network_security import configure_network_security, validate_network_security_config

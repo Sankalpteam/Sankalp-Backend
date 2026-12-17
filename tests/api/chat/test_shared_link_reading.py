@@ -7,7 +7,7 @@ own store, and say plainly when the link resolves to nothing.
 
 from __future__ import annotations
 
-from app.api.chat.shared_link import (
+from app.user.chat.shared_link import (
     MAX_LINKS,
     share_ids_in,
     shared_conversation_context,

@@ -30,7 +30,7 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "turn-admission.db"))
     monkeypatch.delenv("INDOONE_DATABASE_URL", raising=False)
     monkeypatch.delenv("INDOONE_MIGRATE_ON_START", raising=False)
-    monkeypatch.setattr("app.api.chat.chat._admit", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.user.chat.chat._admit", lambda *_args, **_kwargs: None)
     reset_for_tests()
     yield
     reset_for_tests()
@@ -43,7 +43,7 @@ def test_stream_then_blocking_cannot_repeat_same_turn(monkeypatch):
         seen.append((user_id, message))
         return "A safe mocked tool result."
 
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
     turn = "turn-across-endpoints-001"
     payload = {"message": "list github branches", "client_turn_id": turn}
 
@@ -62,19 +62,19 @@ def test_stream_then_blocking_cannot_repeat_same_turn(monkeypatch):
 
 
 def test_blocking_then_stream_cannot_repeat_same_turn(monkeypatch):
-    monkeypatch.setattr("app.api.chat.chat._treasury_probe", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.user.chat.chat._treasury_probe", lambda *_args, **_kwargs: None)
 
     async def fake_reply(*_args, **_kwargs):
         return "This was answered without any external action."
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
     seen = []
 
     async def forbidden(*args, **kwargs):
         seen.append((args, kwargs))
         raise AssertionError("duplicate turn reached the stream tool handler")
 
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", forbidden)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", forbidden)
     turn = "turn-across-endpoints-002"
     payload = {"message": "What date is the festival?", "client_turn_id": turn}
 
@@ -101,8 +101,8 @@ def test_streamed_file_context_uses_authenticated_owner(monkeypatch):
     async def fake_github(*args, **kwargs):
         return "Verified fake result without calling any provider."
 
-    monkeypatch.setattr("app.api.chat.platform.read_text_file", read_owned_file)
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_github)
+    monkeypatch.setattr("app.user.chat.platform.read_text_file", read_owned_file)
+    monkeypatch.setattr("app.user.chat.platform.handle_github_chat_with_tools", fake_github)
 
     with TestClient(app) as client:
         response = client.post(
@@ -122,8 +122,8 @@ def test_streamed_file_context_denies_wrong_user(monkeypatch):
         assert user_id == "user-one"
         raise PermissionError("file belongs to another user")
 
-    monkeypatch.setattr("app.api.chat.platform.read_text_file", reject_wrong_owner)
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", forbidden_tool)
+    monkeypatch.setattr("app.user.chat.platform.read_text_file", reject_wrong_owner)
+    monkeypatch.setattr("app.user.chat.platform.handle_github_chat_with_tools", forbidden_tool)
 
     with TestClient(app) as client:
         response = client.post(

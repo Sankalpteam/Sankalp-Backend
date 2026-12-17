@@ -131,7 +131,7 @@ def test_the_chat_endpoint_returns_them() -> None:
     signature = encode(hmac.new(b"x" * 32, payload, hashlib.sha256).digest())
     headers = {"Authorization": f"Bearer {user}.{stamp}.{signature}"}
 
-    from app.api.chat import chat as chat_module
+    from app.user.chat import chat as chat_module
 
     async def fake_reply(*_args, **_kwargs):
         return "a plain answer"

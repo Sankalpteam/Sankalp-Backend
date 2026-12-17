@@ -44,7 +44,7 @@ def _no_quota(monkeypatch):
     # Admission control is per user and shared across the whole run. A contract test must
     # not fail because earlier tests spent the daily allowance - it is asserting the stream,
     # not the quota, and the quota has its own tests.
-    monkeypatch.setattr("app.api.chat.chat._admit", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.user.chat.chat._admit", lambda *_args, **_kwargs: None)
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
 
 
@@ -73,9 +73,9 @@ def test_the_deltas_are_the_generator_chunks_not_forty_eight_character_slices(mo
         for chunk in ("Hel", "lo the", "re, friend"):
             yield chunk
 
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
-    monkeypatch.setattr("app.api.chat.platform.stream_generate", fake_stream)
+    monkeypatch.setattr("app.user.chat.platform.handle_github_chat_with_tools", fake_router)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.stream_generate", fake_stream)
 
     response = client.post(
         "/api/chat/stream",
@@ -97,7 +97,7 @@ def test_a_tool_answer_is_one_chunk_and_keeps_its_chips(monkeypatch) -> None:
         action_chips.emit(action_chips.APPROVE, action_chips.CANCEL)
         return "I will delete the branch feat/x. Reply CONFIRM to go ahead, or CANCEL to stop."
 
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",
@@ -124,9 +124,9 @@ def test_a_provider_failure_mid_answer_ends_the_stream_with_a_message(monkeypatc
         yield "partial"
         raise RuntimeError("provider dropped the connection")
 
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
-    monkeypatch.setattr("app.api.chat.platform.stream_generate", failing_stream)
+    monkeypatch.setattr("app.user.chat.platform.handle_github_chat_with_tools", fake_router)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.stream_generate", failing_stream)
 
     response = client.post(
         "/api/chat/stream",

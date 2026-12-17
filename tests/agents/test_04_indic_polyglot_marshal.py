@@ -214,7 +214,7 @@ def test_the_endpoint_attaches_the_linguistic_metadata(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     response = client.post(
@@ -241,7 +241,7 @@ def test_the_message_is_never_rewritten_by_the_marshal(monkeypatch) -> None:
         seen.append(message)
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     # A message no router claims, so the model is the one that receives it.

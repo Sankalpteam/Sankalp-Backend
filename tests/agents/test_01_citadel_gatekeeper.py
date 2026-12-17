@@ -252,7 +252,7 @@ def test_the_chat_entry_consults_the_agent(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
     agent.reset()
 
     client = TestClient(app)

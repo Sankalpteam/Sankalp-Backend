@@ -89,7 +89,7 @@ def test_the_chat_endpoint_offers_the_calendar_as_a_tool(monkeypatch) -> None:
 
     from fastapi.testclient import TestClient
 
-    from app.api.chat import chat as chat_module
+    from app.user.chat import chat as chat_module
     from app.main import app
 
     os.environ["INDOONE_AUTH_SECRET"] = "x" * 32
@@ -108,7 +108,7 @@ def test_the_chat_endpoint_offers_the_calendar_as_a_tool(monkeypatch) -> None:
     names = {item.get("name") for item in model_tool_declarations("user-one", full=True)}
     assert "festival_lookup" in names, "the model can look the date up itself"
 
-    monkeypatch.setattr("app.api.chat.chat._admit", lambda *_a, **_k: None)
+    monkeypatch.setattr("app.user.chat.chat._admit", lambda *_a, **_k: None)
 
     async def fake_reply(*_args, **_kwargs):
         return "Deepavali is on 8 November 2026."

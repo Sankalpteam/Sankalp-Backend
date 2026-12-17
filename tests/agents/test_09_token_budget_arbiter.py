@@ -213,7 +213,7 @@ def test_a_stuffed_prompt_is_refused_by_the_endpoint_without_the_model(monkeypat
         calls.append(message)
         return "should not happen"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     response = TestClient(app).post(
         "/api/chat",
@@ -234,7 +234,7 @@ def test_the_endpoint_records_what_the_turn_cost(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "a short answer"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     response = TestClient(app).post(
         "/api/chat",

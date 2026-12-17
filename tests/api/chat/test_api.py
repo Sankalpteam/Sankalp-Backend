@@ -127,7 +127,7 @@ def test_chat_returns_ai_reply(monkeypatch) -> None:
         return f"test reply: {message}"
 
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     response = client.post("/api/chat", json={"message": "Hello Sankalp"}, headers=_auth_headers())
 
@@ -155,7 +155,7 @@ def test_chat_does_not_leak_the_provider_error_to_the_client(monkeypatch, caplog
         )
 
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", failing_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", failing_reply)
 
     with caplog.at_level(logging.ERROR, logger="indoone.chat"):
         response = client.post(
@@ -188,9 +188,9 @@ def test_chat_reuses_conversation_context(monkeypatch, tmp_path: Path) -> None:
         return f"reply: {message}"
 
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
     monkeypatch.setattr(
-        "app.api.chat.chat._store",
+        "app.user.chat.chat._store",
         ConversationStore(tmp_path / "api-conversations.sqlite3"),
     )
 
@@ -225,14 +225,14 @@ def test_chat_returns_grounded_research_sources(monkeypatch) -> None:
         )
 
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     # This test verifies source serialization, not live research networking. The research
     # router that used to be patched here is gone: the model decides whether to search.
     async def no_tool_loop(*_args, **_kwargs):
         return None
 
-    monkeypatch.setattr("app.api.chat.chat.run_tool_loop", no_tool_loop)
+    monkeypatch.setattr("app.user.chat.chat.run_tool_loop", no_tool_loop)
 
     response = client.post(
         "/api/chat",
@@ -276,7 +276,7 @@ def test_user_name_line_uses_the_stored_name_only(monkeypatch) -> None:
 
 def test_now_line_gives_today_in_ist() -> None:
     """The model must be told today's date, or it answers from training memory."""
-    from app.api.chat import chat
+    from app.user.chat import chat
     line = ai_request_context.now_line()
     assert line.startswith("Today is ")
     assert line.endswith(" IST.")

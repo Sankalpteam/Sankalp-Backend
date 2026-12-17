@@ -274,7 +274,7 @@ def test_the_chat_entry_refuses_a_jailbreak_before_the_model(monkeypatch) -> Non
         called.append(message)
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     response = client.post(
@@ -300,7 +300,7 @@ def test_the_chat_entry_lets_a_benign_question_through(monkeypatch) -> None:
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
         return "ok"
 
-    monkeypatch.setattr("app.api.chat.chat.generate_reply", fake_reply)
+    monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
 
     client = TestClient(app)
     response = client.post(

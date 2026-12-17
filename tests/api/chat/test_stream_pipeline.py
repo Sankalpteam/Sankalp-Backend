@@ -43,7 +43,7 @@ def _no_quota(monkeypatch):
     # Admission control is per user and shared across the whole run. A contract test must
     # not fail because earlier tests spent the daily allowance - it is asserting the stream,
     # not the quota, and the quota has its own tests.
-    monkeypatch.setattr("app.api.chat.chat._admit", lambda *_args, **_kwargs: None)
+    monkeypatch.setattr("app.user.chat.chat._admit", lambda *_args, **_kwargs: None)
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
 
 
@@ -72,7 +72,7 @@ def test_a_tool_answer_carries_its_chips_to_the_stream(monkeypatch) -> None:
         action_chips.emit(action_chips.APPROVE, action_chips.CANCEL)
         return "I will delete the branch feat/x in owner/repo. Reply CONFIRM to go ahead, or CANCEL to stop."
 
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",
@@ -97,7 +97,7 @@ def test_the_streamed_text_reassembles_to_the_reply(monkeypatch) -> None:
     async def fake_loop(*_args, **_kwargs):
         return "Hello there, this is a reply long enough to need more than one chunk of text."
 
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",
@@ -118,8 +118,8 @@ def test_a_plain_answer_carries_no_chips(monkeypatch) -> None:
     async def fake_loop(*_args, **_kwargs):
         return "a plain answer"
 
-    monkeypatch.setattr("app.api.chat.platform.handle_github_chat_with_tools", fake_router)
-    monkeypatch.setattr("app.api.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.handle_github_chat_with_tools", fake_router)
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
 
     response = client.post(
         "/api/chat/stream",

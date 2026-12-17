@@ -11,7 +11,7 @@ import os
 
 from starlette.requests import Request
 
-from app.api.chat.conversations import _share_base_url
+from app.user.chat.conversations import _share_base_url
 
 
 def _request(headers: dict[str, str] | None = None, scheme: str = "http", host: str = "api.test") -> Request:

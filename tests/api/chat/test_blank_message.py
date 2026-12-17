@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.api.chat.chat import ChatRequest
+from app.user.chat.chat import ChatRequest
 
 
 def test_a_message_of_spaces_is_refused() -> None:
@@ -53,7 +53,7 @@ def test_attachment_fields_of_spaces_are_refused() -> None:
     A filename of three spaces shows as an unnamed attachment and a mime_type of spaces is refused
     much later, by a message about the file rather than about the input.
     """
-    from app.api.chat.chat import ChatMediaAttachment
+    from app.user.chat.chat import ChatMediaAttachment
 
     for field in ("filename", "mime_type", "content_base64"):
         with pytest.raises(ValidationError):

@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from app.api.chat.platform import MemoryCandidatesRequest, StreamChatRequest
+from app.user.chat.platform import MemoryCandidatesRequest, StreamChatRequest
 
 
 def test_a_message_of_spaces_is_refused_by_both_models() -> None:
