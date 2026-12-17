@@ -446,11 +446,33 @@ async def _execute_github_tool(
         if not repository and _REPOSITORY_NAME_RE.fullmatch(repository_hint):
             repository = repository_hint
         if not _REPOSITORY_NAME_RE.fullmatch(repository):
-            lookup = await run_tool_async(
-                "github_list_repositories",
-                json.dumps({"user_id": user_id, "page": 1, "per_page": 30}, separators=(",", ":")),
-                user_id=user_id,
-            )
+            # A hundred, not thirty, and every page until one is empty.
+            #
+            # Thirty was the whole list, so a repository beyond the thirtieth was not found - and
+            # "I don't know that repository" is what the person heard, for a repo they own. The
+            # matching itself was already case-insensitive; the list was just too short.
+            collected: list[dict[str, object]] = []
+            for page_number in range(1, 11):
+                lookup = await run_tool_async(
+                    "github_list_repositories",
+                    json.dumps(
+                        {"user_id": user_id, "page": page_number, "per_page": 100},
+                        separators=(",", ":"),
+                    ),
+                    user_id=user_id,
+                )
+                if not lookup.safe:
+                    return {"ok": False, "code": "GITHUB_TOOL_FAILED", "message": _safe_tool_error(lookup)}
+                try:
+                    page_items = json.loads(lookup.output).get("repositories", [])
+                except (TypeError, ValueError, AttributeError):
+                    page_items = []
+                if not isinstance(page_items, list) or not page_items:
+                    break
+                collected.extend(item for item in page_items if isinstance(item, dict))
+                if len(page_items) < 100:
+                    break
+            lookup = type("_Lookup", (), {"safe": True, "output": json.dumps({"repositories": collected})})()
             if not lookup.safe:
                 return {"ok": False, "code": "GITHUB_TOOL_FAILED", "message": _safe_tool_error(lookup)}
             try:
