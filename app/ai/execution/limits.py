@@ -51,7 +51,7 @@ _DEFAULT_BURST = 10
 # person types, and it is the number that bounds what one account can cost.
 logger = logging.getLogger("sankalp.limits")
 
-_DEFAULT_DAILY_QUOTA = 500
+_DEFAULT_DAILY_QUOTA = 50
 
 # The variable names are written at each call site rather than kept in constants on
 # purpose: tests/ops/test_env_documentation.py scans the source for a literal name
@@ -286,9 +286,19 @@ def reset_api_buckets() -> None:
 
 
 def _today() -> str:
-    """The window key. A UTC day, so every instance agrees on the boundary."""
+    """The window key: one five-hour bucket, anchored to the epoch.
 
-    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    It was a UTC day. A daily allowance spent by lunchtime left someone waiting until midnight for no
+    reason they could see, and the Usage screen has been promising a five-hour window since it was
+    written - two different answers to the same question.
+
+    Anchored to the epoch rather than to the first message, so the boundary falls at the same moment
+    for every instance and every person, and it does not slide when somebody writes.
+    """
+    from app.api.usage_limits import window_bounds
+
+    key, _ = window_bounds()
+    return key
 
 
 def initialize() -> None:

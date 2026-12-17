@@ -9,7 +9,6 @@ the one people believe.
 """
 from __future__ import annotations
 
-import os
 import time
 
 from fastapi import APIRouter, Request
@@ -17,8 +16,6 @@ from fastapi import APIRouter, Request
 router = APIRouter(tags=["usage"])
 
 WINDOW_SECONDS = 5 * 60 * 60
-
-_DEFAULT_WINDOW_QUOTA = 50
 
 # The plans. Prices are deliberately absent from the backend: what a plan costs is a commercial
 # decision and lives with the payments work, so this reports the allowance and names the plan rather
@@ -31,11 +28,14 @@ _PLANS = (
 
 
 def _quota() -> int:
-    raw = os.getenv("INDOONE_USAGE_WINDOW_QUOTA", "").strip()
-    try:
-        return max(1, int(raw))
-    except (TypeError, ValueError):
-        return _DEFAULT_WINDOW_QUOTA
+    """The same number the chat gate refuses at.
+
+    Read from the gate rather than from a second variable: a screen that reports a limit the gate
+    does not enforce is worse than no screen, because people plan around it.
+    """
+    from app.ai.execution import limits as chat_limits
+
+    return chat_limits.daily_quota()
 
 
 def window_bounds(now: float | None = None) -> tuple[str, int]:
