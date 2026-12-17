@@ -339,7 +339,13 @@ def _safe_tool_error(result: ToolResult) -> str:
     if "scope does not allow" in message or "authorization has expired" in message:
         return "The saved GitHub authorization needs to be renewed. Open Plugins, choose GitHub → Reauthorize, then retry."
     if "authenticated user is required" in message:
-        return "Please sign in to Sankalp again, then retry the GitHub request."
+        # This is what a shared conversation sees. A share link is read-only by design - the reader is
+        # not signed in, so there is no GitHub account to act as. Saying "connect GitHub" there is
+        # wrong twice over: the owner has it connected, and the reader cannot connect it.
+        return (
+            "This is a shared conversation, so it cannot use a GitHub account. "
+            "Open the same question in your own chat and the connection will work."
+        )
     return "I couldn't verify the live GitHub data right now. No GitHub changes were made; try again or reauthorize GitHub."
 
 
