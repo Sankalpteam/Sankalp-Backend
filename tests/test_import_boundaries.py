@@ -5,7 +5,7 @@ test, or the next change quietly crosses it again.
 
 The rule:
   app/api/developer/  may not import from the user's side
-  app/api/chat/, app/api/voice/, app/api/connectors/, app/api/content/ may not import developer code
+  app/user/ may not import developer code
   both may use app/capabilities/, app/storage/, app/ai/, app/api/security/
 
 This test reads the source rather than importing it, so a violation is reported with its file and line
