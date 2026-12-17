@@ -60,6 +60,9 @@ def _catalogue_names() -> set[str]:
     # can never choose.
     names.add("email")
     names.add("search_web")
+    # get_profile is always on, like find_tools: it is the user's own details, not a
+    # capability they would search for.
+    names.discard("get_profile")
     # find_tools is not a capability a user asks for; it is always in the catalogue, so
     # it needs no case.
     names.discard("find_tools")
