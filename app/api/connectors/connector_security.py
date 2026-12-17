@@ -84,6 +84,15 @@ async def enforce_connector_user_scope(request: Request) -> None:
             except (TypeError, ValueError):
                 payload = None
 
+    # A CORS preflight is not a request for data.
+    #
+    # The browser sends OPTIONS with no Authorization header, by design - that is what it is asking
+    # permission to do. Refusing it with 401 meant the response carried no Access-Control-Allow-Origin,
+    # so the browser blocked the real request that followed, and the Plugins screen reported a
+    # connection it could not reach for a backend that was up the whole time.
+    if request.method.upper() == "OPTIONS":
+        return
+
     named_users = _named_users(request, payload)
     if not named_users:
         return
