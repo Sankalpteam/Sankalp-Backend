@@ -46,7 +46,7 @@ from app.api.security.environment_security import validate_environment_security_
 from app.channels.telegram.api import router as telegram_router
 from app.channels.whatsapp.api import router as whatsapp_router
 from app.user.voice.voice_session import router as voice_session_router
-from app.api.developer.router import router as developer_router
+from app.developer.router import router as developer_router
 from app.user.usage import router as usage_router
 from app.mcp.routes import router as mcp_router
 from app.user.voice.vibe import router as vibe_router

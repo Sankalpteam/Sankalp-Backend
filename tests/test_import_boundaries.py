@@ -4,7 +4,7 @@ A bug in one must not reach the other. That cannot be a convention people rememb
 test, or the next change quietly crosses it again.
 
 The rule:
-  app/api/developer/  may not import from the user's side
+  app/developer/  may not import from the user's side
   app/user/ may not import developer code
   both may use app/capabilities/, app/storage/, app/ai/, app/api/security/
 
@@ -19,7 +19,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = ROOT / "app"
 
-DEVELOPER = APP / "api" / "developer"
+DEVELOPER = APP / "developer"
 USER_SIDE = (
     APP / "user",
     APP / "api" / "chat",
@@ -69,7 +69,7 @@ def test_the_user_side_does_not_reach_into_the_developer_console() -> None:
             continue
         for path in _py_files(folder):
             for module in _imported_modules(path):
-                if module == "app.api.developer" or module.startswith("app.api.developer."):
+                if module == "app.developer" or module.startswith("app.developer."):
                     offenders.append(f"{path.relative_to(ROOT)} imports {module}")
 
     assert not offenders, "user code importing developer code:\n" + "\n".join(offenders)

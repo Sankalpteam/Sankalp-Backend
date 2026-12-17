@@ -152,7 +152,7 @@ def test_last_used_is_written_at_most_once_a_minute(client) -> None:
     That turns a read into contention on the busiest row in the table, and "last used" is a figure a
     person reads rather than a timestamp anything measures.
     """
-    from app.api.developer import keys as key_store
+    from app.developer import keys as key_store
 
     created = client.post("/v1/keys", headers=_h("u1"), json={"name": "server"}).json()
 
@@ -210,7 +210,7 @@ def test_the_cap_is_enforced_inside_the_insert(client) -> None:
     """
     import threading
 
-    from app.api.developer import keys as key_store
+    from app.developer import keys as key_store
 
     for index in range(49):
         key_store.create("u1", f"k{index}")
@@ -240,7 +240,7 @@ def test_a_live_key_is_never_pushed_off_the_list_by_revoked_ones(client) -> None
     Sixty revoked keys made after it, and the key that still works is not on the screen at all - so
     the console's revoke-all iterates what it can see and leaves the one credential that matters.
     """
-    from app.api.developer import keys as key_store
+    from app.developer import keys as key_store
 
     live = key_store.create("u1", "the live one")
     for index in range(60):

@@ -10,7 +10,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
-from app.api.developer import keys, limits, models, usage
+from app.developer import keys, limits, models, usage
 
 router = APIRouter(tags=["developer"])
 

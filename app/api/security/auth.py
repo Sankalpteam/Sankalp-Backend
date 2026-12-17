@@ -208,7 +208,7 @@ def _api_key_owner(key: str) -> str:
     wrong", so a failure here reads as an unknown key and the caller refuses.
     """
     try:
-        from app.api.developer import keys
+        from app.developer import keys
 
         return keys.authenticate(key) or ""
     except Exception:
