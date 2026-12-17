@@ -295,7 +295,7 @@ def _today() -> str:
     Anchored to the epoch rather than to the first message, so the boundary falls at the same moment
     for every instance and every person, and it does not slide when somebody writes.
     """
-    from app.api.usage_limits import window_bounds
+    from app.shared.usage_window import window_bounds
 
     key, _ = window_bounds()
     return key

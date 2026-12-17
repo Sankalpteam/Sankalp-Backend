@@ -13,9 +13,10 @@ import time
 
 from fastapi import APIRouter, Request
 
+from app.shared.usage_window import WINDOW_SECONDS, window_bounds
+
 router = APIRouter(tags=["usage"])
 
-WINDOW_SECONDS = 5 * 60 * 60
 
 # The plans. Prices are deliberately absent from the backend: what a plan costs is a commercial
 # decision and lives with the payments work, so this reports the allowance and names the plan rather
@@ -36,18 +37,6 @@ def _quota() -> int:
     from app.ai.execution import limits as chat_limits
 
     return chat_limits.daily_quota()
-
-
-def window_bounds(now: float | None = None) -> tuple[str, int]:
-    """The key for this five-hour window, and the unix second it ends.
-
-    Anchored to the epoch rather than to the first message: a window that starts when you do would
-    never let two people compare, and would slide every time someone wrote.
-    """
-    stamp = int(now if now is not None else time.time())
-    index = stamp // WINDOW_SECONDS
-    ends = (index + 1) * WINDOW_SECONDS
-    return f"w{index}", ends
 
 
 def _used(user_id: str) -> int:
