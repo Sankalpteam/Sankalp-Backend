@@ -22,9 +22,9 @@ router = APIRouter(tags=["usage"])
 # decision and lives with the payments work, so this reports the allowance and names the plan rather
 # than inventing a rupee figure that nobody agreed to.
 _PLANS = (
-    {"id": "free", "name": "Free", "limit": "50 messages every 5 hours", "current": True},
-    {"id": "plus", "name": "Plus", "limit": "500 messages every 5 hours", "current": False},
-    {"id": "pro", "name": "Pro", "limit": "Unlimited messages", "current": False},
+    {"id": "free", "name": "Free", "current": True},
+    {"id": "plus", "name": "Plus", "current": False},
+    {"id": "pro", "name": "Pro", "current": False},
 )
 
 

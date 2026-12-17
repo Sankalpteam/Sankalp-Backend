@@ -21,6 +21,7 @@ APP = ROOT / "app"
 
 DEVELOPER = APP / "api" / "developer"
 USER_SIDE = (
+    APP / "user",
     APP / "api" / "chat",
     APP / "api" / "voice",
     APP / "api" / "connectors",

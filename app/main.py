@@ -47,7 +47,7 @@ from app.channels.telegram.api import router as telegram_router
 from app.channels.whatsapp.api import router as whatsapp_router
 from app.api.voice.voice_session import router as voice_session_router
 from app.api.developer.router import router as developer_router
-from app.api.usage_limits import router as usage_router
+from app.user.usage import router as usage_router
 from app.mcp.routes import router as mcp_router
 from app.api.voice.vibe import router as vibe_router
 from app.capabilities.connectors.db_runtime import configure_sqlite_runtime, sqlite_runtime_status

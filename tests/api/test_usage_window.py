@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from app.ai.execution import limits as chat_limits
-from app.api import usage_limits
+from app.user import usage as usage_limits
 
 
 def test_the_gate_and_the_screen_use_the_same_window() -> None:
