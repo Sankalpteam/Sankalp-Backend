@@ -247,8 +247,8 @@ def test_chat_returns_grounded_research_sources(monkeypatch) -> None:
     ]
 
 
-def test_user_name_line_uses_the_stored_name_only(monkeypatch) -> None:
-    """Only the name reaches the prompt; nothing else stored about the user does."""
+def test_user_name_line_sends_the_profile_fields_that_change_the_answer(monkeypatch) -> None:
+    """Name, nickname, profession and language. Nothing else stored about the person."""
     # The lookup lives in request_context now, so that is where the patch has to land:
     # patching the chat module would set an attribute nothing reads.
     monkeypatch.setattr(
@@ -259,7 +259,9 @@ def test_user_name_line_uses_the_stored_name_only(monkeypatch) -> None:
             {"key": "name", "value": "  Yashwanth  "},
         ],
     )
-    assert ai_request_context.user_name_line("u1") == "The user's name is Yashwanth."
+    assert ai_request_context.user_name_line("u1") == (
+        "The user's name is Yashwanth. Their profession is Student."
+    )
 
     monkeypatch.setattr(ai_request_context, "list_memories", lambda user_id, limit=20: [])
     assert ai_request_context.user_name_line("u1") == ""
@@ -269,7 +271,7 @@ def test_user_name_line_uses_the_stored_name_only(monkeypatch) -> None:
         "list_memories",
         lambda user_id, limit=20: [{"key": "nickname", "value": "Chinni"}],
     )
-    assert ai_request_context.user_name_line("u1") == "The user's name is Chinni."
+    assert ai_request_context.user_name_line("u1") == "They go by Chinni."
 
     assert ai_request_context.user_name_line("") == ""
 

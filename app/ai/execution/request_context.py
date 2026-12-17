@@ -23,27 +23,59 @@ _IST = timezone(timedelta(hours=5, minutes=30))
 
 
 def user_name_line(user_id: str) -> str:
-    """A one-line instruction naming the user, or "" when the name is unknown.
+    """What the model should know about the person, or "" when nothing is known.
 
-    The name lives in the memory store, so it is read fresh on every request. Only the
-    name is sent: no other stored detail reaches the model.
+    It used to send the name and nothing else. The profile also holds a nickname, a profession and a
+    default language, and all three change the answer: a student asking about a laptop is a different
+    question from a working engineer asking about one, and a Kannada default means the answer should
+    be Kannada.
+
+    Only these four fields. Everything else stored about a person stays out of the request.
     """
-
     normalized = str(user_id or "").strip()
     if not normalized:
         return ""
     try:
-        rows = list_memories(normalized, limit=20)
+        rows = list_memories(normalized, limit=40)
     except Exception:
         return ""
-    for wanted in ("name", "nickname"):
-        for row in rows:
-            if str(row.get("key") or "").strip().casefold() != wanted:
-                continue
-            value = " ".join(str(row.get("value") or "").split()).strip()
-            if value:
-                return f"The user's name is {value[:60]}."
-    return ""
+
+    found: dict[str, str] = {}
+    for row in rows:
+        key = str(row.get("key") or "").strip().casefold()
+        if key not in {"name", "nickname", "profession", "default_language", "language"}:
+            continue
+        value = " ".join(str(row.get("value") or "").split()).strip()
+        if value and key not in found:
+            found[key] = value[:60]
+
+    parts: list[str] = []
+    if found.get("name"):
+        parts.append(f"The user's name is {found['name']}.")
+    if found.get("nickname") and found["nickname"] != found.get("name"):
+        parts.append(f"They go by {found['nickname']}.")
+    if found.get("profession"):
+        parts.append(f"Their profession is {found['profession']}.")
+
+    language = found.get("default_language") or found.get("language") or ""
+    if language:
+        parts.append(f"Their default language is {language}.")
+
+    return " ".join(parts)
+
+
+def language_rule_line() -> str:
+    """Answer in the script the question was asked in.
+
+    Not the default language - the question's. Someone whose default is Kannada may still type English
+    and should get English back; someone typing Kannada should never get a reply in English letters.
+    Without this line the model mixes them, which reads as a machine rather than an assistant.
+    """
+    return (
+        "Reply in the same language and script the user's message is written in. "
+        "Kannada question -> Kannada script. English question -> English. "
+        "Never mix scripts in one answer."
+    )
 
 
 def now_line() -> str:
@@ -77,6 +109,7 @@ def conversation_instruction(user_id: str) -> str:
         line
         for line in (
             user_name_line(user_id),
+            language_rule_line(),
             now_line(),
             accounts_instruction(user_id),
         )
