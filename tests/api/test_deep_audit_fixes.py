@@ -20,7 +20,7 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.api.content.capabilities import _scoped_user
+from app.user.content.capabilities import _scoped_user
 from app.main import app
 
 

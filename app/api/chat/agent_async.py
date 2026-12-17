@@ -4,7 +4,7 @@ from fastapi import APIRouter, Request
 
 from app.ai.agents.agent import MAX_AGENT_STEPS
 from app.ai.agents.agent_async import execute_agent_async
-from app.api.content.capabilities import AgentRequest, _scoped_user
+from app.user.content.capabilities import AgentRequest, _scoped_user
 
 router = APIRouter(tags=["capabilities"])
 

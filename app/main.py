@@ -12,14 +12,14 @@ from app.ai.gateway import service as ai_service
 from app.ai.memory.conversation_store import ConversationStore
 from app.api.chat.approvals import router as approvals_router
 from app.api.security.auth import extract_principal, validate_production_security_config
-from app.api.content.capabilities import router as capabilities_router
+from app.user.content.capabilities import router as capabilities_router
 from app.api.chat.agent_async import router as agent_async_router
 from app.web_research.api import router as web_research_router
 from app.api.chat.chat import router as chat_router
 from app.user.connectors.connector_security import enforce_connector_user_scope
 from app.api.chat.conversations import page_router, router as conversations_router
-from app.api.content.documents import router as documents_router
-from app.api.content.files import router as files_router
+from app.user.content.documents import router as documents_router
+from app.user.content.files import router as files_router
 from app.api.security.errors import error_response
 from app.user.connectors.integrations import router as integrations_router
 from app.plugins.zoho_mail.oauth_routes import router as zoho_mail_oauth_router
@@ -33,7 +33,7 @@ from app.channels.instagram.api.instagram_advanced import router as instagram_ad
 from app.channels.instagram.api.instagram_publishing import router as instagram_publishing_router
 from app.channels.instagram.api.instagram_webhooks import router as instagram_webhooks_router
 from app.channels.instagram.api.instagram_automation import router as instagram_automation_router
-from app.api.content.memory import router as memory_router
+from app.user.content.memory import router as memory_router
 from app.api.ops.observability import router as observability_router
 from app.api.chat.notifications import initialize as initialize_notification_store
 from app.ai.execution.limits import initialize as initialize_usage_limits
