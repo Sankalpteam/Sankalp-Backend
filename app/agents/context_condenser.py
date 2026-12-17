@@ -1,4 +1,4 @@
-"""Agent 08 - the Condenser: send the context the turn needs, and no more.
+"""The condenser: send the context the turn needs, and no more.
 
 Every turn used to be handed the last few messages whether it needed them or not. That is
 expensive in the easy case and unhelpful in the hard one: "what is docker" pays for ten turns

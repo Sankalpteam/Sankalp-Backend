@@ -15,7 +15,7 @@ from app.agents import load
 vault = load("03_vault_guardian")
 intent = load("05_intent_purity_extractor")
 treasury = load("07_treasury_cache")
-condenser = load("08_context_condenser")
+condenser = load("context_condenser")
 arbiter = load("10_model_arbiter")
 
 

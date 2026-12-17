@@ -13,7 +13,7 @@ import pytest
 
 from app.agents import load
 
-condenser = load("08_context_condenser")
+condenser = load("context_condenser")
 
 HISTORY = [
     {"role": "user", "content": "list branches in indoone"},

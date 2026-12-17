@@ -55,7 +55,7 @@ def treasury() -> ModuleType:
 
 
 def condenser() -> ModuleType:
-    return load("08_context_condenser")
+    return load("context_condenser")
 
 
 def arbiter() -> ModuleType:
