@@ -159,7 +159,9 @@ def test_the_github_router_no_longer_answers_an_explanation_question() -> None:
 def route(text: str) -> dict:
     from app.agents import load
 
-    return load("04_indic_polyglot_marshal").route(text)
+    from app.ai.language import detector
+
+    return detector.route(text)
 
 
 def test_a_confident_request_may_use_the_tool() -> None:
@@ -193,7 +195,9 @@ def test_a_greeting_never_reaches_a_capability() -> None:
 def test_the_threshold_is_stated_not_implied() -> None:
     from app.agents import load
 
-    assert load("04_indic_polyglot_marshal").TOOL_CONFIDENCE_THRESHOLD == 0.85
+    from app.ai.language import detector
+
+    assert detector.TOOL_CONFIDENCE_THRESHOLD == 0.85
 
 
 # ---------------------------------------------------------------- 6. the refusal code

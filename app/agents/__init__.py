@@ -51,7 +51,11 @@ def vault() -> ModuleType:
 
 
 def marshal() -> ModuleType:
-    return load("04_indic_polyglot_marshal")
+    # Moved to app/ai/language/detector.py. Naming the script, the dialect and the tone is language
+    # work, and it sits beside the rest of it now.
+    from app.ai.language import detector
+
+    return detector
 
 
 def intent() -> ModuleType:

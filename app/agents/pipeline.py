@@ -157,7 +157,7 @@ def process(
         prompt = vault_verdict.redacted_prompt
 
     # 04 - the language marshal. Reads what will actually be sent.
-    language = _module(_marshal, "04_indic_polyglot_marshal")
+    language = _module(_marshal, "detector")
     linguistics = None
 
     if language is not None and language.enabled():

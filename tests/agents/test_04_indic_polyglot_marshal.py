@@ -12,7 +12,7 @@ import pytest
 
 from app.agents import load
 
-marshal = load("04_indic_polyglot_marshal")
+from app.ai.language import detector as marshal
 
 
 # ---------------------------------------------------------------- 1. scripts
@@ -261,7 +261,7 @@ def test_a_real_kanglish_message_is_kannada_not_english() -> None:
 
     from app.agents import load
 
-    marshal = load("04_indic_polyglot_marshal")
+    from app.ai.language import detector as marshal
 
     for message in (
         "nanna zohomail alli unread mails nodu",
@@ -276,7 +276,7 @@ def test_a_real_kanglish_message_is_kannada_not_english() -> None:
 def test_plain_english_is_still_english() -> None:
     from app.agents import load
 
-    marshal = load("04_indic_polyglot_marshal")
+    from app.ai.language import detector as marshal
 
     for message in ("list my repositories", "read my last email from today", "Hi"):
         verdict = marshal.analyze(message)
