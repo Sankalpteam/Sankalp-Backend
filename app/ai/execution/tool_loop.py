@@ -609,6 +609,24 @@ def _successful_tool_result(encoded: str) -> bool:
     return isinstance(result, dict) and result.get("ok") is True
 
 
+def _is_awaiting_approval(encoded: str) -> bool:
+    """A write that was held for the person's approval. Not a failure.
+
+    This is the bug that kept coming back. A held write has ok: False and code APPROVAL_REQUIRED, and
+    failed_writes counted it as a write that did not complete - so every time the Confirm and Cancel
+    buttons appeared, the answer above them was the developer sentence "No unverified action is
+    reported as complete" instead of the question the person was being asked.
+
+    Waiting is a state, not an error. It is excluded from the failure list, so the model's own answer -
+    the one that asks for confirmation - is the one that reaches the screen.
+    """
+    try:
+        result = json.loads(encoded)
+    except (TypeError, ValueError):
+        return False
+    return isinstance(result, dict) and str(result.get("code") or "") == "APPROVAL_REQUIRED"
+
+
 async def _answer_from_tool_results(
     message: str,
     *,
@@ -1131,6 +1149,9 @@ async def run_tool_loop(
             name
             for name, output in executed
             if not _successful_tool_result(output)
+            # A write waiting for approval is not a write that failed. Counting it as one replaced
+            # the confirmation question with a developer sentence on every held action.
+            and not _is_awaiting_approval(output)
             and (get_tool_spec(name) is None or getattr(get_tool_spec(name), "risk", "") == "write")
         ]
         # Only when a tool ran, and only after the answer survived the write check. This is the
