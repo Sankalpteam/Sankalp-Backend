@@ -64,3 +64,14 @@ def redact_repository_secrets(text: str) -> str:
     for pattern, replacement in _TOKEN_REDACTIONS:
         redacted = pattern.sub(replacement, redacted)
     return redacted
+
+
+def is_plausible_repository_name(name: str) -> bool:
+    """Whether this could be a repository's own name, with the owner left off.
+
+    Separate from validated_repository because the two answer different questions: this one asks
+    "could a lookup find anything", and a lookup needs the account's token. A name that fails here
+    is answered as a name, before a token is ever read.
+    """
+    value = (name or "").strip()
+    return bool(value) and bool(re.fullmatch(r"[A-Za-z0-9._-]{1,80}", value))

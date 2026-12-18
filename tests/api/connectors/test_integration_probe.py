@@ -140,6 +140,6 @@ def test_provider_probe_endpoint_answers_for_an_unconnected_user(tmp_path, monke
 def test_github_pull_request_endpoint_rejects_bad_repository(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.db"))
     with TestClient(app) as client:
-        response = client.post("/api/integrations/github/pull-requests", json={"user_id": "user-one", "repository": "bad"})
+        response = client.post("/api/integrations/github/pull-requests", json={"user_id": "user-one", "repository": "not a repo!"})
     assert response.status_code == 400
     assert "owner/name" in response.json()["message"]

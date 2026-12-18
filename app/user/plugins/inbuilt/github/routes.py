@@ -115,7 +115,12 @@ async def github_issues(request: GithubIssuesRequest) -> dict[str, object]:
 @router.post("/pull-requests")
 async def github_pull_requests(request: GithubPullRequestsRequest) -> dict[str, object]:
     try:
-        return await list_pull_requests.run(request.user_id, request.repository, request.page, request.per_page)
+        return await list_pull_requests.run(
+            user_id=request.user_id,
+            repository=request.repository,
+            page=request.page,
+            per_page=request.per_page,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:

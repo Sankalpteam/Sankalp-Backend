@@ -16,19 +16,40 @@ async def run(user_id: str, repository: str, state: str = "open", page: int = 1,
     # Raised, not returned: the route catches ValueError and answers 400 with the sentence. A tool that
     # returned an error dict instead would leave the route at 200 with an empty body, which is what the
     # test caught.
-    repository = validation.validated_repository(repository)
+    # Shape first, then lookup. A name that could not be a repository at all is answered as a name -
+    # "use owner/name" - before any request, because a lookup needs the account's token and a caller
+    # with a typo should not be told to reconnect. Only a name that could be one is looked up.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
 
-    try:
-        items = await client.get(
-            user_id,
-            f"/repos/{repository}/pulls",
-            state=state if state in {"open", "closed", "all"} else "open",
-            page=max(1, int(page)),
-            per_page=min(100, max(1, int(per_page))),
-        )
-    except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+    wanted = max(1, int(per_page))
+    start = max(1, int(page))
+    collected: list[dict[str, Any]] = []
+    current = start
+    while current <= start + 9:
+        try:
+            items = await client.get(
+                user_id,
+                f"/repos/{repository}/pulls",
+                state=state if state in {"open", "closed", "all"} else "open",
+                page=current,
+                per_page=100,
+            )
+        except httpx.HTTPStatusError as exc:
+            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        if not isinstance(items, list) or not items:
+            break
+        collected.extend(item for item in items if isinstance(item, dict))
+        if len(items) < 100 or len(collected) >= wanted:
+            break
+        current += 1
 
+    items = collected
     pulls = [
         {
             "number": int(item.get("number") or 0),
@@ -43,4 +64,11 @@ async def run(user_id: str, repository: str, state: str = "open", page: int = 1,
         for item in (items if isinstance(items, list) else [])
         if isinstance(item, dict)
     ]
-    return {"ok": True, "repository": repository, "pull_requests": pulls, "count": len(pulls)}
+    total = len(pulls)
+    return {
+        "ok": True,
+        "repository": repository,
+        "pull_requests": pulls[:wanted],
+        "count": total,
+        "shown": min(wanted, total),
+    }
