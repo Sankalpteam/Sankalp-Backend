@@ -13,7 +13,7 @@ from typing import Any
 
 import httpx
 
-from app.mcp import servers
+from app.user.plugins.mcp import servers
 
 PREFIX = "mcp__"
 

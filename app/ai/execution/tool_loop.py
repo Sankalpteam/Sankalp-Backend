@@ -33,8 +33,8 @@ from app.ai.gateway.ai_rules import (
     TOOL_SYSTEM_INSTRUCTION as _UNIFIED_SYSTEM_INSTRUCTION,
     UNKNOWN_TOOL,
 )
-from app.mcp import tools as mcp_tools
-from app.mcp.tools import PREFIX as MCP_PREFIX
+from app.user.plugins.mcp import tools as mcp_tools
+from app.user.plugins.mcp.tools import PREFIX as MCP_PREFIX
 from app.ai.execution.tool_registry import (
     EMAIL_TOOL_DECLARATIONS,
     SEARCH_WEB_DECLARATION,

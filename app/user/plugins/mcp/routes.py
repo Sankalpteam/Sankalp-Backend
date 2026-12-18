@@ -9,7 +9,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.mcp import servers
+from app.user.plugins.mcp import servers
 
 router = APIRouter(prefix="/mcp", tags=["mcp"])
 
