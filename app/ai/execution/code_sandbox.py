@@ -63,9 +63,9 @@ def sandbox_execution_tool(payload: str) -> str:
             ensure_ascii=False,
         )
 
-    from app.agents import code_sandbox
+    from app.tools import code_sandbox
 
-    runner = code_sandbox()
+    runner = code_sandbox
     outcome = runner.validate_and_execute(
         runner.SandboxToolCall("execute_python_snippet", {"code": code})
     )
