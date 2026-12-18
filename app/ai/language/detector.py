@@ -294,9 +294,9 @@ def route(text: str) -> dict[str, object]:
     can ask for GitHub in four words. So the decision is taken here, once, against a stated
     threshold - below it the turn is conversation, and no tool is dispatched.
     """
-    from app.agents import capability_gate
+    from app.ai.execution import capability_gate
 
-    gate = capability_gate()
+    gate = capability_gate
     capability = gate.GITHUB if _names_github(text) else gate.MAIL if _names_mail(text) else gate.CONVERSATION
     decision = gate.decide(text, capability=capability)
 
