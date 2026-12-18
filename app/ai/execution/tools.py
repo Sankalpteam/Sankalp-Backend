@@ -877,11 +877,14 @@ async def _github_create_pull_request(payload: str) -> str:
     if not user_id:
         raise ValueError("user_id is required")
     spec = get_tool_spec("github_create_pull_request")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/create_pull_request.py
+    from app.user.plugins.inbuilt.github.tools import create_pull_request
+
     held = _hold_write(data, user_id, "github_create_pull_request")
     if held is not None:
         return held
     result = await _run_async(
-        write_github_create_pull_request(
+        create_pull_request.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             title=str(data.get("title", "")),

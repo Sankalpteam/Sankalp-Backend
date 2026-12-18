@@ -10,7 +10,13 @@ from .. import client, errors
 
 
 async def run(
-    user_id: str, repository: str, title: str, head: str, base: str = "", body: str = ""
+    user_id: str,
+    repository: str,
+    title: str,
+    head: str,
+    base: str = "",
+    body: str = "",
+    approved: bool = False,
 ) -> dict[str, Any]:
     """Open a pull request.
 
