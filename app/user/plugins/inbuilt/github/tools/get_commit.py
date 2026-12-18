@@ -6,13 +6,24 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
 
 
 async def run(user_id: str, repository: str, sha: str) -> dict[str, Any]:
     ref = (sha or "").strip()
     if not ref:
         return {"ok": False, "code": "INVALID_ARGUMENT", "message": "Which commit should I read?"}
+
+    # Shape first, then lookup: a lookup needs the account's token, and a caller with a typo should be
+    # answered about the typo rather than told to reconnect GitHub.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
+
     try:
         payload = await client.get(user_id, f"/repos/{repository}/commits/{ref}")
     except httpx.HTTPStatusError as exc:
