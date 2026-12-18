@@ -95,7 +95,10 @@ def github_supervisor() -> ModuleType:
 
 
 def mail_supervisor() -> ModuleType:
-    return load("12_zoho_mail_supervisor")
+    # Moved to app/user/plugins/inbuilt/email/supervisor.py, in the plugin it guards.
+    from app.user.plugins.inbuilt.email import supervisor
+
+    return supervisor
 
 
 def web_supervisor() -> ModuleType:

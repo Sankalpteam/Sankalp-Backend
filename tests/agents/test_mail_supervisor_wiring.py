@@ -10,7 +10,7 @@ import pytest
 
 from app.agents import load
 
-mail = load("12_zoho_mail_supervisor")
+from app.user.plugins.inbuilt.email import supervisor as mail
 
 
 def test_the_sanitiser_redacts_an_otp() -> None:
