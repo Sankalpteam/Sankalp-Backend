@@ -10,7 +10,7 @@ import pytest
 
 from app.agents import load
 
-gate = load("capability_gate")
+from app.ai.execution import capability_gate as gate
 
 
 def decide(text: str, capability: str = "mail") -> str:

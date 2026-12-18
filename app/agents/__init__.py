@@ -136,6 +136,10 @@ def kingdom_auditor() -> ModuleType:
 
 
 def capability_gate() -> ModuleType:
-    return load("capability_gate")
+    # Moved to app/ai/execution/capability_gate.py. Three callers say capability_gate().wants(...) -
+    # the function returns the module, so they keep working untouched while the file moves.
+    from app.ai.execution import capability_gate as _gate
+
+    return _gate
 
 
