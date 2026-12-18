@@ -10,7 +10,7 @@ from .. import client, errors
 
 
 async def run(
-    user_id: str, repository: str, ref: str = "", path: str = "", page: int = 1, per_page: int = 30
+    user_id: str, repository: str, ref: str = "", path: str = "", page: int = 1, per_page: int = 100
 ) -> dict[str, Any]:
     """The commits a person asked for, from the repository they named.
 
@@ -43,6 +43,8 @@ async def run(
         current += 1
 
     items = collected
+    # Newest first, as GitHub returns them and as the pages were appended. Nothing is re-sorted: a
+    # second opinion about an order the provider already stated is how two callers come to disagree.
     commits = [
         {
             "sha": str(item.get("sha") or ""),
