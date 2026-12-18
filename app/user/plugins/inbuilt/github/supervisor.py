@@ -339,9 +339,9 @@ def sanitize_payload(raw_content: str, *, limit: int = MAX_DIFF_CHARS) -> str:
     # are code, and a code diff should not pay for a PII scan it cannot need.
     if _may_contain_secret(body):
         try:
-            from app.agents import vault as _vault
+            from app.shared import redaction as _vault
 
-            body = _vault().redact(body).redacted_prompt
+            body = _vault.redact(body).redacted_prompt
         except Exception:  # a scrubber that breaks must not hand back the unscrubbed text
             pass
 
