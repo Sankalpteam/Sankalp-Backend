@@ -425,9 +425,9 @@ async def dispatch_tool(
         # Through agent 11, which validates the call, keeps the token out of every structure it
         # returns, scrubs home paths and credentials out of the payload and truncates a large diff
         # at 10k characters. The plugin path stays for the tools the supervisor does not declare.
-        from app.agents import github_supervisor
+        from app.user.plugins.inbuilt.github import supervisor as github_supervisor
 
-        supervisor = github_supervisor()
+        supervisor = github_supervisor
         agent_tool, mapping = route
 
         mapped = {
@@ -470,9 +470,9 @@ async def dispatch_tool(
         # Through agent 15: it checks the shape of the code against an AST whitelist, runs it
         # in a child process with CPU and memory limits, and reports a killed child as a
         # timeout rather than as a crash.
-        from app.agents import code_sandbox
+        from app.tools import code_sandbox
 
-        sandbox = code_sandbox()
+        sandbox = code_sandbox
         outcome = sandbox.validate_and_execute(
             sandbox.SandboxToolCall("execute_python_snippet", {"code": str(arguments.get("code") or "")})
         )
@@ -506,10 +506,10 @@ async def dispatch_tool(
         # private hosts, strips tracking parameters, purifies HTML and truncates at a
         # sentence boundary - and running the search here instead would leave all of that
         # guarding a path nobody uses.
-        from app.agents import web_supervisor
+        from app.tools.web_research import supervisor as web_supervisor
         from app.tools.web_research.tools import SearchWebToolCall, execute_search_web_call
 
-        supervisor = web_supervisor()
+        supervisor = web_supervisor
         # The supervisor reads an iterable of results, so the wrapper hands it the list and
         # remembers the status separately - the status is what the error message is chosen by.
         searched = {"status": "ok"}
