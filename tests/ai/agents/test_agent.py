@@ -104,6 +104,7 @@ def test_agent_retries_transient_failures(monkeypatch) -> None:
         return ToolResult(name, "recovered", safe=True, retryable=False)
 
     monkeypatch.setattr("app.ai.agents.agent.run_tool", flaky_tool)
+    monkeypatch.setattr("app.ai.execution.tools.run_tool", flaky_tool)
     execution = execute_agent("text stats: hello")
     assert execution.results[0].output == "recovered"
     assert execution.retry_counts == (1,)
@@ -120,6 +121,7 @@ def test_agent_retries_are_bounded(monkeypatch) -> None:
         return ToolResult(name, "temporary failure", safe=False, retryable=True)
 
     monkeypatch.setattr("app.ai.agents.agent.run_tool", always_flaky)
+    monkeypatch.setattr("app.ai.execution.tools.run_tool", always_flaky)
     execution = execute_agent("text stats: hello")
     assert execution.results[0].safe is False
     assert execution.retry_counts == (1,)
