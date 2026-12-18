@@ -422,9 +422,12 @@ async def _github_compare_repository_commits(payload: str) -> str:
     head = str(data.get("head", "")).strip()
     if not user_id or not repository or not base or not head:
         raise ValueError("user_id, repository, base and head references are required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/compare_commits.py
+    from app.user.plugins.inbuilt.github.tools import compare_commits
+
     spec = get_tool_spec("github_compare_repository_commits")
     result = await _run_async(
-        fetch_github_repository_compare(user_id, repository, base, head),
+        compare_commits.run(user_id, repository, base, head),
         spec.timeout_seconds if spec else 30.0,
     )
     return json.dumps(result, ensure_ascii=False, sort_keys=True)
