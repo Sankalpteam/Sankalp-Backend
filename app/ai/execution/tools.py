@@ -286,9 +286,12 @@ async def _github_list_assigned_issues(payload: str) -> str:
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         raise ValueError("user_id is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_issues.py
+    from app.user.plugins.inbuilt.github.tools import list_issues
+
     spec = get_tool_spec("github_list_assigned_issues")
     result = await _run_async(
-        fetch_github_issues(
+        list_issues.run(
             user_id=user_id,
             page=int(data.get("page", 1)),
             per_page=max(1, min(int(data.get("per_page", 10)), 100)),
@@ -308,9 +311,12 @@ async def _github_list_pull_requests(payload: str) -> str:
         raise ValueError("user_id is required")
     if not repository:
         raise ValueError("repository owner/name is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_pull_requests.py
+    from app.user.plugins.inbuilt.github.tools import list_pull_requests
+
     spec = get_tool_spec("github_list_pull_requests")
     result = await _run_async(
-        fetch_github_pull_requests(
+        list_pull_requests.run(
             user_id=user_id,
             repository=repository,
             page=int(data.get("page", 1)),
@@ -564,9 +570,12 @@ async def _github_list_branches(payload: str) -> str:
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         raise ValueError("user_id is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_branches.py
+    from app.user.plugins.inbuilt.github.tools import list_branches
+
     spec = get_tool_spec("github_list_branches")
     result = await _run_async(
-        fetch_github_branches(
+        list_branches.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             per_page=max(1, min(int(data.get("per_page", 30)), 100)),
