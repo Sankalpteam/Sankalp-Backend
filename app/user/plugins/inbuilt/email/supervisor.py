@@ -238,9 +238,9 @@ def sanitize_mail_body(raw_body: str) -> str:
         body = _HTML_TAG.sub(" ", body)
 
     try:
-        from app.agents import vault as _vault
+        from app.shared import redaction as _vault
 
-        body = _vault().redact(body).redacted_prompt
+        body = _vault.redact(body).redacted_prompt
     except Exception:  # a scrubber that breaks must not hand back the unscrubbed text
         pass
 
