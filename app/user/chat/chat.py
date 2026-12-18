@@ -572,15 +572,20 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
                 pending = get_pending_email_action(user_id, conversation_id)
                 if pending:
                     action_type = str(pending.get("action_type") or "")
-                    if (
-                        action_type == "await_recipient"
-                        or await classify_reply_async(body.message) in {"confirm", "cancel"}
-                    ):
+                    verdict = await classify_reply_async(body.message)
+                    if action_type == "await_recipient" or verdict in {"confirm", "cancel"}:
                         tool_reply = await handle_email_chat(user_id, conversation_id, body.message)
+                    elif verdict == "other":
+                        # Anything else is a new question, and it gets answered.
+                        #
+                        # This used to reply with the pending prompt to every message, so "what is my
+                        # name" - asked while a delete was waiting - came back as "delete the branch is
+                        # still waiting for your go-ahead". The person asked something; they were
+                        # told about a different thing. The pending action keeps waiting; it just does
+                        # not answer for the model.
+                        tool_reply = None
                     else:
-                        tool_reply = (
-                            EMAIL_PENDING_ACTION
-                        )
+                        tool_reply = EMAIL_PENDING_ACTION
                 if tool_reply is None:
                     # One loop, every tool: the model chooses whether and which to call,
                     # and asks for anything else with find_tools. This is the fallback
