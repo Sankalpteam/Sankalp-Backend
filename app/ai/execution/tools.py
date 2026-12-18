@@ -851,11 +851,14 @@ async def _github_delete_branch(payload: str) -> str:
     if not user_id:
         raise ValueError("user_id is required")
     spec = get_tool_spec("github_delete_branch")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/delete_branch.py
+    from app.user.plugins.inbuilt.github.tools import delete_branch
+
     held = _hold_write(data, user_id, "github_delete_branch")
     if held is not None:
         return held
     result = await _run_async(
-        write_github_delete_branch(
+        delete_branch.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             branch=str(data.get("branch", "")),

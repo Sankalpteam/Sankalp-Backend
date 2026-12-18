@@ -16,6 +16,7 @@ async def run(
     branch: str = "",
     branches: list[str] | None = None,
     keep: str = "",
+    approved: bool = False,
 ) -> dict[str, Any]:
     """Delete a branch, a list of them, or every branch except one.
 

@@ -53,7 +53,9 @@ def test_a_proposed_write_is_held_and_stored(monkeypatch):
         calls.append(kwargs)
         return _branch_result(kwargs["repository"], kwargs["branch"])
 
-    monkeypatch.setattr(ai_tools, "write_github_delete_branch", _fake_write)
+    from app.user.plugins.inbuilt.github.tools import delete_branch as _delete_branch_tool
+
+    monkeypatch.setattr(_delete_branch_tool, "run", _fake_write)
 
     result = asyncio.run(tool_loop.dispatch_tool(
         "u-1", "c-1", "github_delete_branch",
@@ -73,7 +75,9 @@ def test_an_approved_write_runs_and_carries_the_token(monkeypatch):
         seen.append(kwargs)
         return _branch_result(kwargs["repository"], kwargs["branch"])
 
-    monkeypatch.setattr(ai_tools, "write_github_delete_branch", _fake_write)
+    from app.user.plugins.inbuilt.github.tools import delete_branch as _delete_branch_tool
+
+    monkeypatch.setattr(_delete_branch_tool, "run", _fake_write)
     token = issue_approval_token("u-2", "github_delete_branch")
 
     result = asyncio.run(tool_loop.dispatch_tool(
@@ -95,7 +99,9 @@ def test_the_full_loop_holds_then_runs_on_confirm(monkeypatch):
         calls.append(kwargs)
         return _branch_result(kwargs["repository"], kwargs["branch"])
 
-    monkeypatch.setattr(ai_tools, "write_github_delete_branch", _fake_write)
+    from app.user.plugins.inbuilt.github.tools import delete_branch as _delete_branch_tool
+
+    monkeypatch.setattr(_delete_branch_tool, "run", _fake_write)
 
     proposed = asyncio.run(tool_loop.dispatch_tool(
         "u-3", "c-3", "github_delete_branch",

@@ -79,7 +79,9 @@ def test_a_proposal_without_an_explicit_request_is_still_held(monkeypatch):
     async def _must_not_run(**kwargs):
         raise AssertionError("the write must not run")
 
-    monkeypatch.setattr(ai_tools, "write_github_delete_branch", _must_not_run)
+    from app.user.plugins.inbuilt.github.tools import delete_branch as _delete_branch_tool
+
+    monkeypatch.setattr(_delete_branch_tool, "run", _must_not_run)
 
     result = asyncio.run(tool_loop.dispatch_tool(
         "u-2", "c-2", "github_delete_branch",
