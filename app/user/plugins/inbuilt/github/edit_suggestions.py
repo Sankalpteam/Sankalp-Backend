@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import re
 
-from app.user.plugins.inbuilt.github.service import (
+from app.user.plugins.inbuilt.github.validation import (
     MAX_REPOSITORY_FILE_BYTES,
-    _redact_repository_secrets,
+    redact_repository_secrets as _redact_repository_secrets,
 )
 
 _CODE_BLOCK_RE = re.compile(r"\A```[A-Za-z0-9_+.#-]*[ \t]*\n(.*)\n```\Z", re.DOTALL)
