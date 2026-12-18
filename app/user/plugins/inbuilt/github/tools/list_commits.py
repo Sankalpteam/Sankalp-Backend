@@ -12,16 +12,37 @@ from .. import client, errors
 async def run(
     user_id: str, repository: str, ref: str = "", path: str = "", page: int = 1, per_page: int = 30
 ) -> dict[str, Any]:
-    params: dict[str, Any] = {"page": max(1, int(page)), "per_page": min(100, max(1, int(per_page)))}
-    if ref:
-        params["sha"] = ref
-    if path:
-        params["path"] = path
-    try:
-        items = await client.get(user_id, f"/repos/{repository}/commits", **params)
-    except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+    """The commits a person asked for, from the repository they named.
 
+    A hundred are fetched per request and the loop runs until a short page arrives, so "the last
+    fifty commits" means fifty and not the first page of thirty. per_page is how many to show.
+
+    A bare repository name is resolved in the caller's own repositories, as it is for branches.
+    """
+    repository = await client.resolve_repository(user_id, repository)
+
+    wanted = max(1, int(per_page))
+    start = max(1, int(page))
+    collected: list[dict[str, Any]] = []
+    current = start
+    while current <= start + 9:
+        params: dict[str, Any] = {"page": current, "per_page": 100}
+        if ref:
+            params["sha"] = ref
+        if path:
+            params["path"] = path
+        try:
+            items = await client.get(user_id, f"/repos/{repository}/commits", **params)
+        except httpx.HTTPStatusError as exc:
+            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        if not isinstance(items, list) or not items:
+            break
+        collected.extend(item for item in items if isinstance(item, dict))
+        if len(items) < 100 or len(collected) >= wanted:
+            break
+        current += 1
+
+    items = collected
     commits = [
         {
             "sha": str(item.get("sha") or ""),
@@ -33,4 +54,11 @@ async def run(
         for item in (items if isinstance(items, list) else [])
         if isinstance(item, dict)
     ]
-    return {"ok": True, "repository": repository, "commits": commits, "count": len(commits)}
+    total = len(commits)
+    return {
+        "ok": True,
+        "repository": repository,
+        "commits": commits[:wanted],
+        "count": total,
+        "shown": min(wanted, total),
+    }
