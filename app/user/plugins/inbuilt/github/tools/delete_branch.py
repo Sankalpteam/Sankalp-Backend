@@ -1,0 +1,71 @@
+"""github_delete_branch - one branch, or every branch but one."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from .. import client, errors
+from ..models import BranchDeletion
+
+
+async def run(
+    user_id: str,
+    repository: str,
+    branch: str = "",
+    branches: list[str] | None = None,
+    keep: str = "",
+) -> dict[str, Any]:
+    """Delete a branch, a list of them, or every branch except one.
+
+    It took one branch, so "delete all branches except main" deleted one and reported success: the
+    model called it once, and the answer was true about the branch it was given and false about the
+    account. Many is the common case, so many is what it accepts.
+
+    One failure does not stop the rest, and the answer says which were deleted and which were not. A
+    partial deletion reported as complete is worse than a refusal.
+    """
+    targets: list[str] = []
+
+    if keep:
+        try:
+            listing = await client.get(user_id, f"/repos/{repository}/branches", per_page=100)
+        except httpx.HTTPStatusError as exc:
+            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        targets = [
+            str(item.get("name") or "")
+            for item in (listing if isinstance(listing, list) else [])
+            if isinstance(item, dict) and str(item.get("name") or "") not in {"", keep}
+        ]
+    elif branches:
+        targets = [name for name in branches if str(name or "").strip()]
+    elif branch.strip():
+        targets = [branch.strip()]
+    else:
+        return {
+            "ok": False,
+            "code": "INVALID_ARGUMENT",
+            "message": "Which branch should I delete? Give a branch, a list, or keep one and delete the rest.",
+        }
+
+    record = BranchDeletion(requested=len(targets))
+
+    async with client.client() as http:
+        for name in targets:
+            try:
+                response = await http.delete(
+                    f"{client.BASE_URL}/repos/{repository}/git/refs/heads/{name}",
+                    headers=client.headers(client.token_for(user_id)),
+                )
+                response.raise_for_status()
+                record.deleted.append(name)
+            except httpx.HTTPStatusError as exc:
+                # explain() already knows a 422 on the default branch and says so in words.
+                record.failed.append({"branch": name, "error": errors.explain(exc)})
+            except httpx.HTTPError as exc:
+                record.failed.append({"branch": name, "error": str(exc)[:200]})
+
+    result = record.as_dict()
+    result.update({"ok": not record.failed, "repository": repository})
+    return result
