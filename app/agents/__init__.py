@@ -31,7 +31,11 @@ def load(name: str) -> ModuleType:
 
 
 def gatekeeper() -> ModuleType:
-    return load("01_citadel_gatekeeper")
+    # Moved to app/server/rate_limit.py. It is server plumbing - a rate limiter that refuses a flood
+    # before any buffer is built - not one of the planning steps this package wraps.
+    from app.server import rate_limit
+
+    return rate_limit
 
 
 def sentinel() -> ModuleType:

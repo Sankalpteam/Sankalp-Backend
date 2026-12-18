@@ -102,7 +102,7 @@ def process(
 
     # 01 - the ingress defender. Size and tempo first: a flood is refused before anything
     # downstream spends a microsecond on it.
-    gate = _module(_gatekeeper, "01_citadel_gatekeeper")
+    gate = _module(_gatekeeper, "rate_limit")
 
     if gate is not None and gate.enabled():
         decision = gate.evaluate(subject=subject, payload=prompt, client_ip=client_ip, now=now)
