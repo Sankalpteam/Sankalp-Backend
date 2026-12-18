@@ -708,9 +708,12 @@ async def generate_gemini_function_call_reply(
                     )
                 return _extract_text(response_data)
             if round_index >= max_rounds:
+                # Not "that email request". This is the fallback for any tool sequence that ran out
+                # of rounds - GitHub, MCP, the calendar - and it named email for all of them, so a
+                # branch delete was answered with a sentence about mail.
                 return (
-                    "I couldn't complete that email request safely because the tool "
-                    "sequence did not finish. No unconfirmed send or delete was performed."
+                    "I couldn't finish that safely because the steps did not complete. "
+                    "Nothing unconfirmed was sent or deleted."
                 )
 
             model_content["role"] = "model"
