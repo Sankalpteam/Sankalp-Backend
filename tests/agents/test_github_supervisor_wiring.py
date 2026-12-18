@@ -10,7 +10,7 @@ import pytest
 
 from app.agents import load
 
-github = load("11_github_supervisor")
+from app.user.plugins.inbuilt.github import supervisor as github
 
 
 class FakeResult:
@@ -24,7 +24,7 @@ def _patch(monkeypatch, payload, calls=None):
             calls.append((name, dict(arguments)))
         return payload
 
-    supervisor_module = load("11_github_supervisor")
+    from app.user.plugins.inbuilt.github import supervisor as supervisor_module
 
     monkeypatch.setattr(supervisor_module, "_default_executor", lambda user_id="": fake_call)
     return fake_call
@@ -40,7 +40,7 @@ async def test_list_branches_runs_through_the_supervisor(monkeypatch) -> None:
         seen.append((name, dict(arguments)))
         return {"branches": [{"name": "main"}, {"name": "develop"}]}
 
-    supervisor_module = load("11_github_supervisor")
+    from app.user.plugins.inbuilt.github import supervisor as supervisor_module
 
     monkeypatch.setattr(supervisor_module, "_default_executor", lambda user_id="": fake_call)
 
@@ -64,7 +64,7 @@ async def test_a_commit_read_maps_sha_to_ref(monkeypatch) -> None:
         seen.append((name, dict(arguments)))
         return {"sha": "abc123"}
 
-    supervisor_module = load("11_github_supervisor")
+    from app.user.plugins.inbuilt.github import supervisor as supervisor_module
 
     monkeypatch.setattr(supervisor_module, "_default_executor", lambda user_id="": fake_call)
 
@@ -83,7 +83,7 @@ async def test_a_home_path_in_the_payload_is_scrubbed(monkeypatch) -> None:
     async def fake_call(name, arguments, token=None):
         return {"files": [{"path": "/home/ubuntu/Indoone-Backend/app/main.py"}]}
 
-    supervisor_module = load("11_github_supervisor")
+    from app.user.plugins.inbuilt.github import supervisor as supervisor_module
 
     monkeypatch.setattr(supervisor_module, "_default_executor", lambda user_id="": fake_call)
 
@@ -101,7 +101,7 @@ async def test_a_failed_read_is_reported_not_raised(monkeypatch) -> None:
     async def fake_call(name, arguments, token=None):
         raise RuntimeError("404 Not Found")
 
-    supervisor_module = load("11_github_supervisor")
+    from app.user.plugins.inbuilt.github import supervisor as supervisor_module
 
     monkeypatch.setattr(supervisor_module, "_default_executor", lambda user_id="": fake_call)
 

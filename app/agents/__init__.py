@@ -88,7 +88,10 @@ def model_arbiter() -> ModuleType:
 
 
 def github_supervisor() -> ModuleType:
-    return load("11_github_supervisor")
+    # Moved to app/user/plugins/inbuilt/github/supervisor.py, in the plugin it guards.
+    from app.user.plugins.inbuilt.github import supervisor
+
+    return supervisor
 
 
 def mail_supervisor() -> ModuleType:
