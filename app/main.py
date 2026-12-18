@@ -526,9 +526,9 @@ async def health_kingdom(response: Response) -> dict[str, object]:
     container health check uses, and changing what it returns is a change to the deployment
     contract. This adds a view; it does not alter the one that already exists.
     """
-    from app.agents import kingdom_auditor
+    from app.server import health
 
-    snapshot = kingdom_auditor().collect_from_fleet()
+    snapshot = health.collect_from_fleet()
 
     # The status code has to agree with the body. This answered 200 whatever the fleet said, so a
     # monitor polling it - and it is public, because a monitor has no token - saw green while the
