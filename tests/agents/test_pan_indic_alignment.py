@@ -15,7 +15,7 @@ from app.agents import load
 vault = load("redaction")
 from app.ai.language import intent
 condenser = load("context_condenser")
-arbiter = load("10_model_arbiter")
+from app.ai.execution import answer as arbiter
 
 
 # ---------------------------------------------------------------- 1. agent 03: digits

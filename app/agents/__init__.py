@@ -81,7 +81,10 @@ def arbiter() -> ModuleType:
 
 
 def model_arbiter() -> ModuleType:
-    return load("10_model_arbiter")
+    # Moved to app/ai/execution/answer.py, beside the loop that produces the answer.
+    from app.ai.execution import answer
+
+    return answer
 
 
 def github_supervisor() -> ModuleType:

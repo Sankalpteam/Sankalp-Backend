@@ -64,7 +64,7 @@ def split_reply(reply: str, limit: int = 4096) -> list[str]:
     """
 
     try:
-        pieces = load_agent("10_model_arbiter").split_message(reply, limit)
+        pieces = __import__("app.ai.execution.answer", fromlist=["answer"]).split_message(reply, limit)
     except Exception:
         return [reply]
 
@@ -352,7 +352,7 @@ async def _generate_with_history(owner_user_id: str, channel: str, sender_id: st
     # Instagram is how a channel shows raw asterisks to a customer, and a table does not
     # render in a WhatsApp message at all.
     try:
-        synthesized = load_agent("10_model_arbiter").synthesize(reply, channel)
+        synthesized = __import__("app.ai.execution.answer", fromlist=["answer"]).synthesize(reply, channel)
         if synthesized.formatted_text:
             reply = synthesized.formatted_text
     except Exception:  # a formatting problem must never swallow the answer

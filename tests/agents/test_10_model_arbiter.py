@@ -13,7 +13,7 @@ import pytest
 
 from app.agents import load
 
-arbiter = load("10_model_arbiter")
+from app.ai.execution import answer as arbiter
 
 
 # ---------------------------------------------------------------- 1. the shield
