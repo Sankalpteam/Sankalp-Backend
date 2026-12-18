@@ -66,10 +66,10 @@ def wired(monkeypatch):
     ):
         monkeypatch.setenv(name, "true")
 
-    from app.agents import gatekeeper, sentinel
+    from app.server import rate_limit as gatekeeper, injection_guard as sentinel
 
-    gatekeeper().reset()
-    sentinel().reset()
+    gatekeeper.reset()
+    sentinel.reset()
 
     calls: list[str] = []
 

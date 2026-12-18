@@ -11,7 +11,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.user.plugins.inbuilt.github import supervisor
 
@@ -274,7 +273,6 @@ def test_a_deployment_can_replace_the_repository_aliases(monkeypatch) -> None:
     message resolved to ours. A deployment can now replace the whole table.
     """
 
-    from app.agents import load
 
     monkeypatch.setenv("INDOONE_GITHUB_REPO_ALIASES", "backend=acme/api,client=acme/web")
     from app.user.plugins.inbuilt.github import supervisor
@@ -285,7 +283,6 @@ def test_a_deployment_can_replace_the_repository_aliases(monkeypatch) -> None:
 
 
 def test_without_configuration_the_built_in_table_still_answers(monkeypatch) -> None:
-    from app.agents import load
 
     monkeypatch.delenv("INDOONE_GITHUB_REPO_ALIASES", raising=False)
     from app.user.plugins.inbuilt.github import supervisor

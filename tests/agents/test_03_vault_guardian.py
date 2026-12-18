@@ -13,7 +13,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.shared import redaction as vault
 

@@ -14,7 +14,6 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents import load
 
 from app.ai.execution import budget as arbiter
 

@@ -12,7 +12,6 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.agents import load
 
 from app.shared import quota_guard as guard
 

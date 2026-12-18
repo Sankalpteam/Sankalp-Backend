@@ -12,7 +12,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.user.plugins.inbuilt.email import supervisor as mail
 

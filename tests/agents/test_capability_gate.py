@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import pytest
 
-from app.agents import load
 
 from app.ai.execution import capability_gate as gate
 
@@ -157,7 +156,6 @@ def test_the_github_router_no_longer_answers_an_explanation_question() -> None:
 
 
 def route(text: str) -> dict:
-    from app.agents import load
 
     from app.ai.language import detector
 
@@ -193,7 +191,6 @@ def test_a_greeting_never_reaches_a_capability() -> None:
 
 
 def test_the_threshold_is_stated_not_implied() -> None:
-    from app.agents import load
 
     from app.ai.language import detector
 

@@ -10,7 +10,6 @@ import unicodedata
 
 import pytest
 
-from app.agents import load
 
 from app.shared import redaction as vault
 from app.ai.language import intent

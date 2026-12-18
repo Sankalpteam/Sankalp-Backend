@@ -13,7 +13,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.ai.language import intent as extractor
 
@@ -187,7 +186,6 @@ def test_the_attachment_does_not_rewrite_the_message(monkeypatch) -> None:
 def test_a_kannada_mail_question_names_the_mailbox() -> None:
     """The Kannada word for mail was not in the email markers, so it fell to GENERAL_CHAT."""
 
-    from app.agents import load
 
     intent = __import__("app.ai.language.intent", fromlist=["intent"])
 
@@ -196,7 +194,6 @@ def test_a_kannada_mail_question_names_the_mailbox() -> None:
 
 
 def test_a_read_is_still_a_read() -> None:
-    from app.agents import load
 
     intent = __import__("app.ai.language.intent", fromlist=["intent"])
 

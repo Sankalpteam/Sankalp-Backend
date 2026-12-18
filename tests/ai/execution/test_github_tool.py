@@ -228,9 +228,9 @@ async def test_the_supervisor_still_scrubs_a_collapsed_call(monkeypatch, tmp_pat
 
     from app.ai.execution import tool_loop
     from app.ai.execution.tool_loop import _GITHUB_SUPERVISOR_ROUTES
-    import app.agents as agents
+    from app.user.plugins.inbuilt.github import supervisor as agents
 
-    supervisor = agents.github_supervisor()
+    supervisor = agents
     seen: list[str] = []
     original = supervisor.validate_and_execute
 

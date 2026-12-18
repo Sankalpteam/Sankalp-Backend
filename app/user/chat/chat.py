@@ -14,7 +14,9 @@ from app.user.chat.shared_link import shared_conversation_context
 from app.ai.gateway.service import generate_reply
 from app.ai.gateway.provider_policy import is_primary_backend_enabled
 from app.ai.execution.connector_authorization import authorize_connector
-import app.agents as _agents
+from app.ai.execution import budget as _budget
+from app.ai.memory import condenser as _condenser
+from app.ai.execution import answer as _answer
 from app.ai.execution.text_match import subject_of as _subject_of
 from app.user.chat import pipeline as _pipeline
 from app.ai.execution import action_chips
@@ -632,7 +634,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         # (which need the whole thread to answer "what did we discuss") and before the
         # payload is built: a self-contained question is sent alone, and a follow-up is sent
         # with its last two turns plus one line describing the older ones.
-        condensed = _agents.condenser().condense(
+        condensed = _condenser.condense(
             body.message,
             history,
             getattr(request.state, "linguistics", None),
@@ -647,7 +649,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         # Agent 09 decides what this turn may cost. The size of the prompt is checked before
         # the quota, because a prompt that is too large is refused whether or not the user
         # can afford it - and both are checked before a provider is called.
-        arbiter = _agents.arbiter()
+        arbiter = _budget
         arbitration = arbiter.evaluate(
             user_id,
             body.message,
@@ -734,9 +736,9 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
     # What the turn actually cost: the prompt that was sent plus the answer that came back.
     # Recorded after the reply, so a failed turn is not charged for an answer it never got.
     try:
-        _agents.arbiter().record_usage(
+        _budget.record_usage(
             user_id,
-            arbitration.estimated_prompt_tokens + _agents.arbiter().estimate_tokens(reply_with_sources),
+            arbitration.estimated_prompt_tokens + _budget.estimate_tokens(reply_with_sources),
         )
     except Exception:  # the ledger must never fail a turn that already succeeded
         logger.warning("could not record token usage for %s", user_id, exc_info=True)
@@ -756,7 +758,7 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
     # Agent 10 is the last thing between the model and the person: it strips a leaked
     # instruction preamble, keeps the chips a tool emitted (or infers them when it did not),
     # and formats the reply for the channel it came from.
-    synthesized = _agents.model_arbiter().synthesize(
+    synthesized = _answer.synthesize(
         reply,
         "app",
         getattr(getattr(request.state, "intent", None), "action", "") or "",

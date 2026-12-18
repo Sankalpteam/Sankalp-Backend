@@ -11,7 +11,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.ai.execution import answer as arbiter
 

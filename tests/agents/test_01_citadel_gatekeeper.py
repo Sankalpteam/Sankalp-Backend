@@ -15,9 +15,9 @@ import time
 
 import pytest
 
-from app.agents import gatekeeper
+from app.server import rate_limit as gatekeeper
 
-agent = gatekeeper()
+agent = gatekeeper
 
 PASS = agent.PASS
 THROTTLE = agent.THROTTLE

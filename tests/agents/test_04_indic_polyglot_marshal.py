@@ -10,7 +10,6 @@ import time
 
 import pytest
 
-from app.agents import load
 
 from app.ai.language import detector as marshal
 
@@ -259,7 +258,6 @@ def test_a_real_kanglish_message_is_kannada_not_english() -> None:
     in. Every Kanglish sentence in testing came back as English.
     """
 
-    from app.agents import load
 
     from app.ai.language import detector as marshal
 
@@ -274,7 +272,6 @@ def test_a_real_kanglish_message_is_kannada_not_english() -> None:
 
 
 def test_plain_english_is_still_english() -> None:
-    from app.agents import load
 
     from app.ai.language import detector as marshal
 
