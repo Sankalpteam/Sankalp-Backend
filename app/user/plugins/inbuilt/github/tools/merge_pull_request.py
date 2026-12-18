@@ -11,7 +11,9 @@ from .. import client, errors
 ALLOWED = {"merge", "squash", "rebase"}
 
 
-async def run(user_id: str, repository: str, number: int, method: str = "merge") -> dict[str, Any]:
+async def run(
+    user_id: str, repository: str, number: int, method: str = "merge", approved: bool = False
+) -> dict[str, Any]:
     try:
         merged = await client.send(
             user_id,
