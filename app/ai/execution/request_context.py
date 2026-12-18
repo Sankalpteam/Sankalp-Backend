@@ -85,6 +85,22 @@ def language_rule_line() -> str:
     )
 
 
+def format_rule_line() -> str:
+    """How to write an answer that contains a list, and how to act on many things at once.
+
+    Two things the model was getting wrong, both visible in the same conversation. A list of
+    twenty-two branches came back as one paragraph with the numbers run together, which nobody can
+    read. And "delete all branches except main" deleted exactly one branch and reported success,
+    because the tool takes one branch per call and nothing told it to repeat.
+    """
+    return (
+        "When the answer contains a list of things - branches, repositories, files, messages - write "
+        "it as a numbered list with one item per line. Never run the numbers together in a paragraph. "
+        "When an instruction applies to several items, perform it for every one of them, not just the "
+        "first, and say how many you did."
+    )
+
+
 def now_line() -> str:
     """One short line giving today's date and time in IST.
 
@@ -117,6 +133,7 @@ def conversation_instruction(user_id: str) -> str:
         for line in (
             user_name_line(user_id),
             language_rule_line(),
+            format_rule_line(),
             now_line(),
             accounts_instruction(user_id),
         )
