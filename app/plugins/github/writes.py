@@ -259,22 +259,80 @@ async def github_create_branch(
 
 
 async def github_delete_branch(
-    user_id: str, repository: str, branch: str, approved: bool = False
+    user_id: str,
+    repository: str,
+    branch: str = "",
+    approved: bool = False,
+    branches: list[str] | None = None,
+    keep: str = "",
 ) -> dict[str, object]:
-    """Delete a branch - the clean-up after a pull request is merged."""
+    """Delete one branch, or many.
+
+    It took one branch, so "delete all branches except main" deleted one and reported success - the
+    model called it once and the answer was true about the branch it was given and false about the
+    account. Many is the common case here, so many is what it accepts: a list, or `keep` naming the
+    one to preserve, in which case every other branch in the repository goes.
+
+    One failure does not stop the rest, and the answer says exactly which were deleted and which were
+    not - a partial deletion reported as complete is worse than a refusal.
+    """
     user, repo = _validate(user_id, repository, approved)
-    branch_name = _validated_repository_ref(branch)
-    if not branch_name:
-        raise ValueError("branch is required")
+    token = _github_token(user)
+
+    targets: list[str] = []
+
+    if keep:
+        keep_ref = _validated_repository_ref(keep)
+        if not keep_ref:
+            raise ValueError("keep names an invalid branch")
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            listing = await client.get(
+                f"https://api.github.com/repos/{repo}/branches",
+                headers=_github_headers(token),
+                params={"per_page": 100},
+            )
+            listing.raise_for_status()
+            for item in listing.json() or []:
+                name = str((item or {}).get("name") or "")
+                if name and name != keep_ref:
+                    targets.append(name)
+    elif branches:
+        targets = [b for b in branches if _validated_repository_ref(b)]
+    elif branch:
+        single = _validated_repository_ref(branch)
+        if not single:
+            raise ValueError("branch is required")
+        targets = [single]
+    else:
+        raise ValueError("a branch, a list of branches, or keep is required")
+
+    deleted: list[str] = []
+    failed: list[dict[str, str]] = []
+
     async with httpx.AsyncClient(timeout=20.0) as client:
-        response = await client.delete(
-            f"https://api.github.com/repos/{repo}/git/refs/heads/{quote(branch_name, safe='')}",
-            headers=_github_headers(_github_token(user)),
-        )
-        response.raise_for_status()
+        for name in targets:
+            try:
+                response = await client.delete(
+                    f"https://api.github.com/repos/{repo}/git/refs/heads/{quote(name, safe='')}",
+                    headers=_github_headers(token),
+                )
+                response.raise_for_status()
+                deleted.append(name)
+            except httpx.HTTPError as exc:
+                failed.append({"branch": name, "error": str(exc)[:200]})
+
     return {
-        "integration": "github", "user_id": user, "repository": repo,
-        "operation": "delete_branch", "result": {"branch": branch_name, "deleted": True},
+        "integration": "github",
+        "user_id": user,
+        "repository": repo,
+        "operation": "delete_branch",
+        "result": {
+            "deleted": deleted,
+            "failed": failed,
+            "deletedCount": len(deleted),
+            "failedCount": len(failed),
+            "requested": len(targets),
+        },
         "secrets_exposed": False,
     }
 

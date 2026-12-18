@@ -372,13 +372,24 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
     ),
     ToolSpec(
         "github_delete_branch",
-        "Delete a branch, the clean-up after a pull request is merged. Requires the user's explicit approval.",
+        "Delete one or more branches. Requires the user's explicit approval. "
+        "To delete every branch except one, pass keep with that branch's name and the rest are "
+        "removed in this single call - do not call this once per branch.",
         parameters=_object(
             {
                 "repository": {"type": "STRING", "description": "Repository as owner/name."},
-                "branch": {"type": "STRING", "description": "The branch to delete."},
+                "branch": {"type": "STRING", "description": "A single branch to delete."},
+                "branches": {
+                    "type": "ARRAY",
+                    "items": {"type": "STRING"},
+                    "description": "Several branches to delete in one call.",
+                },
+                "keep": {
+                    "type": "STRING",
+                    "description": "Delete every branch except this one. Use for \"all except main\".",
+                },
             },
-            ("repository", "branch"),
+            ("repository",),
         ),
         risk="write",
         requires_approval=True,
