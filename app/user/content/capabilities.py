@@ -37,7 +37,7 @@ from app.capabilities.connectors.store import (
 )
 from app.capabilities.media.vision import analyze_image
 from app.capabilities.voice.voice import synthesize_speech, transcribe_audio
-from app.capabilities.voice.voice_session import (
+from app.capabilities.voice.voice_registry import (
     VoiceSessionState,
     handle_audio_message,
     handle_speak_message,

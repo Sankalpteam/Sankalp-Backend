@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import base64
 
-import app.capabilities.voice.voice_session as voice_session
+import app.capabilities.voice.voice_registry as voice_session
 
 
 def test_voice_session_cancellation_state_and_ready_event() -> None:
