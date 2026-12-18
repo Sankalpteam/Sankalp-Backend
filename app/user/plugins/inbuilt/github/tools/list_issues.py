@@ -10,18 +10,38 @@ from .. import client, errors
 
 
 async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]:
-    try:
-        items = await client.get(
-            user_id,
-            "/issues",
-            filter="assigned",
-            state="open",
-            page=max(1, int(page)),
-            per_page=min(100, max(1, int(per_page))),
-        )
-    except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+    """The issues assigned to this account, from every repository it can see.
 
+    There is no repository argument because there is no repository: GitHub answers this one for the
+    account, and the repository is a field on each result.
+
+    A hundred are fetched per request and the loop runs until a short page arrives, so "how many
+    issues do I have" is the account's count and not the first page of twenty.
+    """
+    wanted = max(1, int(per_page))
+    start = max(1, int(page))
+    collected: list[dict[str, Any]] = []
+    current = start
+    while current <= start + 9:
+        try:
+            items = await client.get(
+                user_id,
+                "/issues",
+                filter="assigned",
+                state="open",
+                page=current,
+                per_page=100,
+            )
+        except httpx.HTTPStatusError as exc:
+            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        if not isinstance(items, list) or not items:
+            break
+        collected.extend(item for item in items if isinstance(item, dict))
+        if len(items) < 100 or len(collected) >= wanted:
+            break
+        current += 1
+
+    items = collected
     issues = [
         {
             "number": int(item.get("number") or 0),
@@ -33,4 +53,10 @@ async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]
         for item in (items if isinstance(items, list) else [])
         if isinstance(item, dict)
     ]
-    return {"ok": True, "issues": issues, "count": len(issues)}
+    total = len(issues)
+    return {
+        "ok": True,
+        "issues": issues[:wanted],
+        "count": total,
+        "shown": min(wanted, total),
+    }
