@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from uuid import uuid4
 
-from app.capabilities.voice.voice import SynthesisResult, TranscriptionResult, synthesize_speech, transcribe_audio
+from app.user.vibe.voice.voice import SynthesisResult, TranscriptionResult, synthesize_speech, transcribe_audio
 
 MAX_SESSION_MESSAGES = 200
 MAX_REQUEST_ID_LENGTH = 128

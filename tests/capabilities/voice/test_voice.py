@@ -6,7 +6,7 @@ import base64
 import httpx
 from fastapi.testclient import TestClient
 
-from app.capabilities.voice.voice import synthesize_speech, transcribe_audio
+from app.user.vibe.voice.voice import synthesize_speech, transcribe_audio
 from app.main import app
 
 
@@ -29,7 +29,7 @@ def client_factory(*args, **kwargs):
 
 
 def test_transcribe_audio_normalizes_local_result(monkeypatch) -> None:
-    monkeypatch.setattr("app.capabilities.voice.voice.httpx.AsyncClient", client_factory)
+    monkeypatch.setattr("app.user.vibe.voice.voice.httpx.AsyncClient", client_factory)
     monkeypatch.setenv("INDOONE_STT_URL", "http://stt.local/transcribe")
 
     encoded = base64.b64encode(b"fake-audio").decode("ascii")
@@ -42,7 +42,7 @@ def test_transcribe_audio_normalizes_local_result(monkeypatch) -> None:
 
 
 def test_synthesize_speech_normalizes_local_result(monkeypatch) -> None:
-    monkeypatch.setattr("app.capabilities.voice.voice.httpx.AsyncClient", client_factory)
+    monkeypatch.setattr("app.user.vibe.voice.voice.httpx.AsyncClient", client_factory)
     monkeypatch.setenv("INDOONE_TTS_URL", "http://tts.local/synthesize")
 
     result = asyncio.run(synthesize_speech("namaskara", language="kn"))
@@ -87,7 +87,7 @@ def test_voice_websocket_protocol(monkeypatch) -> None:
 def test_voice_websocket_audio_and_tts(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_STT_URL", "http://stt.local/transcribe")
     monkeypatch.setenv("INDOONE_TTS_URL", "http://tts.local/synthesize")
-    monkeypatch.setattr("app.capabilities.voice.voice.httpx.AsyncClient", client_factory)
+    monkeypatch.setattr("app.user.vibe.voice.voice.httpx.AsyncClient", client_factory)
 
     encoded = base64.b64encode(b"fake-audio").decode("ascii")
     with TestClient(app) as client:

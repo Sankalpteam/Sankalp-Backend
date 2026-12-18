@@ -36,8 +36,8 @@ from app.capabilities.connectors.store import (
     update_project,
 )
 from app.capabilities.media.vision import analyze_image
-from app.capabilities.voice.voice import synthesize_speech, transcribe_audio
-from app.capabilities.voice.voice_registry import (
+from app.user.vibe.voice.voice import synthesize_speech, transcribe_audio
+from app.user.vibe.voice.voice_registry import (
     VoiceSessionState,
     handle_audio_message,
     handle_speak_message,
