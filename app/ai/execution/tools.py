@@ -335,9 +335,12 @@ async def _github_list_repository_contents(payload: str) -> str:
     repository = str(data.get("repository", "")).strip()
     if not user_id or not repository:
         raise ValueError("user_id and repository owner/name are required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_repository_contents.py
+    from app.user.plugins.inbuilt.github.tools import list_repository_contents
+
     spec = get_tool_spec("github_list_repository_contents")
     result = await _run_async(
-        fetch_github_repository_contents(
+        list_repository_contents.run(
             user_id, repository, str(data.get("path", "")), str(data.get("ref", ""))
         ),
         spec.timeout_seconds if spec else 20.0,
@@ -374,11 +377,12 @@ async def _github_search_repository_code(payload: str) -> str:
     query = str(data.get("query", "")).strip()
     if not user_id or not repository or not query:
         raise ValueError("user_id, repository and search query are required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/search_code.py
+    from app.user.plugins.inbuilt.github.tools import search_code
+
     spec = get_tool_spec("github_search_repository_code")
     result = await _run_async(
-        fetch_github_repository_code(
-            user_id, repository, query, max(1, min(int(data.get("per_page", 10)), 30))
-        ),
+        search_code.run(user_id, repository, query, max(1, min(int(data.get("per_page", 10)), 30))),
         spec.timeout_seconds if spec else 20.0,
     )
     return json.dumps(result, ensure_ascii=False, sort_keys=True)
@@ -392,11 +396,16 @@ async def _github_list_repository_commits(payload: str) -> str:
     repository = str(data.get("repository", "")).strip()
     if not user_id or not repository:
         raise ValueError("user_id and repository owner/name are required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_commits.py
+    from app.user.plugins.inbuilt.github.tools import list_commits
+
     spec = get_tool_spec("github_list_repository_commits")
     result = await _run_async(
-        fetch_github_repository_commits(
-            user_id, repository, str(data.get("path", "")),
-            max(1, min(int(data.get("per_page", 10)), 30)),
+        list_commits.run(
+            user_id=user_id,
+            repository=repository,
+            path=str(data.get("path", "")),
+            per_page=max(1, min(int(data.get("per_page", 10)), 30)),
         ),
         spec.timeout_seconds if spec else 20.0,
     )
