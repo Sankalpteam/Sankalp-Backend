@@ -197,7 +197,9 @@ async def test_a_protected_branch_does_not_run_on_an_invalid_approval_token(monk
     async def _protected(*_args, **_kwargs):
         return "This writes directly to main, which is a protected branch."
 
-    monkeypatch.setattr(ai_tools, "commit_github_repository_file", _must_not_commit)
+    from app.user.plugins.inbuilt.github.tools import update_file as _update_file_tool
+
+    monkeypatch.setattr(_update_file_tool, "run", _must_not_commit)
     monkeypatch.setattr(
         "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _protected
     )
@@ -247,7 +249,9 @@ async def test_a_reversible_file_write_runs_without_a_token(monkeypatch):
     async def _not_protected(*_args, **_kwargs):
         return ""
 
-    monkeypatch.setattr(ai_tools, "commit_github_repository_file", _commit)
+    from app.user.plugins.inbuilt.github.tools import update_file as _update_file_tool
+
+    monkeypatch.setattr(_update_file_tool, "run", _commit)
     monkeypatch.setattr(
         "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _not_protected
     )

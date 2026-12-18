@@ -21,12 +21,6 @@ from app.ai.execution.approval import issue_approval_token, validate_approval_to
 from app.ai.execution.code_sandbox import sandbox_execution_tool
 from app.ai.execution.connector_authorization import authorize_tool
 from app.ai.execution.tool_registry import get_tool_spec
-# The file writer is the one tool still on the old function: it takes expected_sha, approval_verified
-# and create, and update_file.run does not - wiring it would quietly drop the sha check that stops a
-# write landing on a file someone else changed. It moves when the tool matches, not before.
-from app.user.plugins.inbuilt.github.writes import (
-    github_update_repository_file as commit_github_repository_file,
-)
 from app.channels.instagram.capabilities.instagram import (
     get_profile as get_instagram_profile,
     list_media as list_instagram_media,
@@ -450,18 +444,21 @@ async def _github_update_repository_file(payload: str) -> str:
     # The old unconditional token check here refused the reversible case and reached the
     # user as a failed tool with nothing to confirm - it was the one write whose
     # executor disagreed with its own spec about whether approval was required.
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/update_file.py
+    from app.user.plugins.inbuilt.github.tools import update_file
+
     spec = get_tool_spec("github_update_repository_file")
     result = await _run_async(
-        commit_github_repository_file(
+        update_file.run(
             user_id=user_id,
             repository=repository,
             path=path,
             content=content,
             message=message,
-            expected_sha=expected_sha,
-            approval_verified=True,
+            sha=expected_sha,
             branch=str(data.get("branch", "")),
             create=create,
+            approved=True,
         ),
         spec.timeout_seconds if spec else 30.0,
     )

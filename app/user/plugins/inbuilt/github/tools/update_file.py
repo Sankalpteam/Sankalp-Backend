@@ -3,11 +3,28 @@
 from __future__ import annotations
 
 import base64
+import re
 from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
+
+_SHA = re.compile(r"[0-9a-f]{40}")
+_SECRET_NAMES = {"credentials", "credentials.json", "id_rsa", "id_ed25519", "secrets.json"}
+_SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore")
+
+
+def _refuse_secret_file(path: str) -> None:
+    lower = path.casefold()
+    name = lower.rsplit("/", 1)[-1]
+    if (
+        name.startswith(".env")
+        or name in _SECRET_NAMES
+        or name.endswith(_SECRET_SUFFIXES)
+        or ".git/" in lower
+    ):
+        raise ValueError("refusing to commit a likely secret or private-key file")
 
 
 async def run(
@@ -15,45 +32,63 @@ async def run(
     repository: str,
     path: str,
     content: str,
-    message: str,
+    message: str = "",
     sha: str = "",
     branch: str = "",
+    create: bool = False,
+    approved: bool = False,
 ) -> dict[str, Any]:
-    """Write one file.
+    """Commit a text file, without overwriting content someone else changed.
 
-    GitHub refuses an update without the current file's sha, because it has no other way to know the
-    person was editing what they meant to edit. When sha is not given it is read first, so a plain
-    "change this file" works without the caller knowing about it.
+    sha is required when the file exists, because GitHub has no other way to know the person was
+    editing what they meant to edit. create says the file is new, and refuses a sha for the same
+    reason. Passing neither is a new file only if GitHub answers 404 on the read - which this does,
+    rather than guessing.
+
+    Everything here raises ValueError or PermissionError; the route catches both and answers 400. A tool
+    that returned an error dict instead would leave the route at 200 with an empty body.
     """
-    target = (path or "").strip()
+    if not (user_id or "").strip():
+        raise ValueError("user_id is required")
+    repo = validation.validated_repository(repository)
+    target = validation.validated_repository_path(path)
     if not target:
-        return {"ok": False, "code": "INVALID_ARGUMENT", "message": "Which file should I write?"}
+        raise ValueError("path must identify a file")
+    if not approved:
+        raise PermissionError("a valid, server-issued file-update approval is required")
 
-    current_sha = (sha or "").strip()
-    if not current_sha:
-        params: dict[str, Any] = {}
-        if branch:
-            params["ref"] = branch
-        try:
-            existing = await client.get(user_id, f"/repos/{repository}/contents/{target}", **params)
-            if isinstance(existing, dict):
-                current_sha = str(existing.get("sha") or "")
-        except httpx.HTTPStatusError as exc:
-            if exc.response.status_code != 404:
-                return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-            current_sha = ""
+    normalized_sha = (sha or "").strip().lower()
+    if create:
+        if normalized_sha:
+            raise ValueError("new files must not specify an existing file SHA")
+    elif not _SHA.fullmatch(normalized_sha):
+        raise ValueError("updating an existing file requires its current 40-character Git object SHA")
 
-    body: dict[str, Any] = {
-        "message": (message or "").strip() or f"Update {target}",
-        "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
+    ref = validation.validated_repository_ref(branch)
+    if not isinstance(content, str) or not content:
+        raise ValueError("file content cannot be empty")
+    encoded = content.encode("utf-8")
+    if len(encoded) > validation.MAX_REPOSITORY_FILE_BYTES:
+        raise ValueError(
+            f"file content exceeds the {validation.MAX_REPOSITORY_FILE_BYTES}-byte limit"
+        )
+    if content != validation.redact_repository_secrets(content):
+        raise ValueError(
+            "file content appears to contain a credential or private key; remove it before committing"
+        )
+    _refuse_secret_file(target)
+
+    payload: dict[str, Any] = {
+        "message": (message or "").strip()[:200] or f"Update {target}",
+        "content": base64.b64encode(encoded).decode("ascii"),
     }
-    if current_sha:
-        body["sha"] = current_sha
-    if branch:
-        body["branch"] = branch
+    if not create:
+        payload["sha"] = normalized_sha
+    if ref:
+        payload["branch"] = ref
 
     try:
-        written = await client.send(user_id, "PUT", f"/repos/{repository}/contents/{target}", body)
+        written = await client.send(user_id, "PUT", f"/repos/{repo}/contents/{target}", payload)
     except httpx.HTTPStatusError as exc:
         return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
 
@@ -61,9 +96,9 @@ async def run(
     commit = data.get("commit") or {}
     return {
         "ok": True,
-        "repository": repository,
+        "repository": repo,
         "path": target,
-        "created": not current_sha,
+        "created": create,
         "commit_sha": str(commit.get("sha") or ""),
         "html_url": str((data.get("content") or {}).get("html_url") or ""),
     }
