@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.voice import gateway
+from app.shared.voice import gateway
 
 
 class FakeProvider:
@@ -177,7 +177,7 @@ def test_speaking_returns_audio(monkeypatch) -> None:
     import hmac
     import time as _time
 
-    from app.voice import gateway as gateway_module
+    from app.shared.voice import gateway as gateway_module
 
     provider = FakeProvider(audio=b"RIFFanswer")
     monkeypatch.setattr(gateway_module, "build_provider", lambda: provider)

@@ -28,7 +28,7 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "ok.sqlite3"))
     monkeypatch.setenv("INDOONE_AUTH_SECRET", SECRET)
 
-    from app.voice import gateway
+    from app.shared.voice import gateway
 
     monkeypatch.setattr(gateway, "voice_enabled", lambda: True)
 

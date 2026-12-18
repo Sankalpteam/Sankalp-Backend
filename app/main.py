@@ -440,7 +440,7 @@ async def voice_transcribe(request: Request) -> dict[str, object]:
     Authenticated like every other spending endpoint: speech costs money per second, so it is
     not public the way a liveness probe is.
     """
-    from app.voice import gateway
+    from app.shared.voice import gateway
 
     if not gateway.voice_enabled():
         raise HTTPException(status_code=503, detail="Voice is switched off on this deployment.")
@@ -501,7 +501,7 @@ async def voice_transcribe(request: Request) -> dict[str, object]:
 @app.post("/voice/speak")
 async def voice_speak(body: dict[str, object]) -> Response:
     """Text in, audio out. The words are the assistant's own; nothing is added here."""
-    from app.voice import gateway
+    from app.shared.voice import gateway
 
     if not gateway.voice_enabled():
         raise HTTPException(status_code=503, detail="Voice is switched off on this deployment.")

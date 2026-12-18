@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from app.voice.gateway import Synthesis, Transcription
+from app.shared.voice.gateway import Synthesis, Transcription
 
 
 class HttpSpeechProvider:

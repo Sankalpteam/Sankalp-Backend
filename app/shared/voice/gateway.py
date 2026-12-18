@@ -162,7 +162,7 @@ def build_provider() -> SpeechProvider:
     Deliberately explicit: an operator who turns voice on without configuring a provider gets
     a sentence telling them what is missing, not a 500 from a half-built client.
     """
-    from app.voice.provider import HttpSpeechProvider
+    from app.shared.voice.provider import HttpSpeechProvider
 
     base_url = os.getenv("INDOONE_SPEECH_BASE_URL", "").strip()
     api_key = os.getenv("INDOONE_SPEECH_API_KEY", "").strip()

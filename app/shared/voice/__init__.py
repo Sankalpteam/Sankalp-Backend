@@ -1,6 +1,6 @@
 """Voice: speech in, the same assistant, speech out."""
 
-from app.voice.gateway import (
+from app.shared.voice.gateway import (
     SpeechProvider,
     SpeechUnavailable,
     transcribe,
