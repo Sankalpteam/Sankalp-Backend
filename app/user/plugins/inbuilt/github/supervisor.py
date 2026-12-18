@@ -46,44 +46,15 @@ MAX_DIFF_CHARS = 10_000
 # would resolve to ours. A deployment can replace the whole table with
 # INDOONE_GITHUB_REPO_ALIASES="backend=owner/name,client=owner/name", and should, before this
 # is offered to anyone outside this organisation.
-_DEFAULT_REPO_ALIASES = {
-    "backend": "Sankalpteam/Sankalp-Backend",
-    "sankalp-backend": "Sankalpteam/Sankalp-Backend",
-    "indoone-backend": "Sankalpteam/Sankalp-Backend",
-    "api": "Sankalpteam/Sankalp-Backend",
-    "client": "Sankalpteam/Sankalp",
-    "sankalp": "Sankalpteam/Sankalp",
-    "frontend": "Sankalpteam/Sankalp",
-    "web": "Sankalpteam/Sankalp",
-}
-
-
-def _load_aliases() -> dict[str, str]:
-    """The alias table: the deployment's own when it sets one, ours otherwise."""
-
-    raw = os.getenv("INDOONE_GITHUB_REPO_ALIASES", "").strip()
-
-    if not raw:
-        return dict(_DEFAULT_REPO_ALIASES)
-
-    aliases: dict[str, str] = {}
-
-    for item in raw.split(","):
-        key, _, value = item.partition("=")
-
-        if key.strip() and value.strip():
-            aliases[key.strip().casefold()] = value.strip()
-
-    return aliases or dict(_DEFAULT_REPO_ALIASES)
-
-
-_REPO_ALIASES = _load_aliases()
+# There is no alias table. One here would answer "backend" with our own repository for every account
+# on the service - right for us, and somebody else's code for anyone who has a repository called
+# backend. A bare name is passed through, and the tool resolves it in the caller's repositories.
 
 # A git ref may contain letters, digits, dot, dash, underscore and slash. Anything else -
 # especially a shell metacharacter - is not a branch name, it is an injection attempt or a
 # hallucination, and either way it does not become a URL.
 _SAFE_REF = re.compile(r"^[A-Za-z0-9._/-]{1,120}$")
-_SAFE_REPO = re.compile(r"^[A-Za-z0-9._-]{1,60}/[A-Za-z0-9._-]{1,80}$")
+_SAFE_REPO = re.compile(r"^(?:[A-Za-z0-9._-]{1,60}/)?[A-Za-z0-9._-]{1,80}$")
 
 _PRIVATE_KEY = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
@@ -249,9 +220,9 @@ def resolve_repository(repo: str) -> str:
     if "/" in value:
         return value
 
-    # No alias, no guess. Returning the bare name lets the validator reject it with a message
-    # the user can act on, rather than silently pointing at somebody else's repository.
-    return _load_aliases().get(value.casefold(), value)
+    # No alias, no guess. The bare name goes through untouched; the tool that uses it resolves it in
+    # the caller's own repositories. Answering here would mean answering for everyone.
+    return value
 
 
 def validate_arguments(call: GitHubToolCall) -> tuple[dict[str, Any] | None, str | None]:
