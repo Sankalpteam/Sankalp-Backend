@@ -264,9 +264,12 @@ async def _github_list_repositories(payload: str) -> str:
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         raise ValueError("user_id is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_repositories.py
+    from app.user.plugins.inbuilt.github.tools import list_repositories
+
     spec = get_tool_spec("github_list_repositories")
     result = await _run_async(
-        fetch_github_repositories(
+        list_repositories.run(
             user_id=user_id,
             page=int(data.get("page", 1)),
             per_page=max(1, min(int(data.get("per_page", 10)), 100)),
