@@ -10,15 +10,15 @@ from app.ai.execution.connector_authorization import authorize_tool
 from pydantic import BaseModel, Field
 from app.server.security.errors import provider_failure
 
-from app.user.plugins.inbuilt.github.service import (
-    list_github_issues,
-    list_github_pull_requests,
-    list_github_repositories,
-    list_github_repository_contents,
-    read_github_repository_file,
-    search_github_repository_code,
-    list_github_repository_commits,
-    compare_github_repository_commits,
+from app.user.plugins.inbuilt.github.tools import (
+    compare_commits,
+    list_commits,
+    list_issues,
+    list_pull_requests,
+    list_repositories,
+    list_repository_contents,
+    read_file,
+    search_code,
 )
 from app.user.plugins.inbuilt.github.writes import (
     GitHubRepositoryWriteConflict,
@@ -91,7 +91,7 @@ class GithubCommentRequest(BaseModel):
 @router.post("/repositories")
 async def github_repositories(request: GithubRepositoriesRequest) -> dict[str, object]:
     try:
-        return await list_github_repositories(request.user_id, request.page, request.per_page)
+        return await list_repositories.run(request.user_id, request.page, request.per_page)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -103,7 +103,7 @@ async def github_repositories(request: GithubRepositoriesRequest) -> dict[str, o
 @router.post("/issues")
 async def github_issues(request: GithubIssuesRequest) -> dict[str, object]:
     try:
-        return await list_github_issues(request.user_id, request.page, request.per_page)
+        return await list_issues.run(request.user_id, request.page, request.per_page)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -115,7 +115,7 @@ async def github_issues(request: GithubIssuesRequest) -> dict[str, object]:
 @router.post("/pull-requests")
 async def github_pull_requests(request: GithubPullRequestsRequest) -> dict[str, object]:
     try:
-        return await list_github_pull_requests(request.user_id, request.repository, request.page, request.per_page)
+        return await list_pull_requests.run(request.user_id, request.repository, request.page, request.per_page)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -169,7 +169,7 @@ class GithubUpdateFileRequest(BaseModel):
 @router.post("/contents")
 async def github_repository_contents(request: GithubRepositoryPathRequest) -> dict[str, object]:
     try:
-        return await list_github_repository_contents(request.user_id, request.repository, request.path, request.ref)
+        return await list_repository_contents.run(request.user_id, request.repository, request.path, request.ref)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -181,7 +181,7 @@ async def github_repository_contents(request: GithubRepositoryPathRequest) -> di
 @router.post("/read-file")
 async def github_repository_read_file(request: GithubReadFileRequest) -> dict[str, object]:
     try:
-        return await read_github_repository_file(request.user_id, request.repository, request.path, request.ref)
+        return await read_file.run(request.user_id, request.repository, request.path, request.ref)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -193,7 +193,7 @@ async def github_repository_read_file(request: GithubReadFileRequest) -> dict[st
 @router.post("/search-code")
 async def github_repository_search_code(request: GithubCodeSearchRequest) -> dict[str, object]:
     try:
-        return await search_github_repository_code(request.user_id, request.repository, request.query, request.per_page)
+        return await search_code.run(request.user_id, request.repository, request.query, request.per_page)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -205,7 +205,12 @@ async def github_repository_search_code(request: GithubCodeSearchRequest) -> dic
 @router.post("/commits")
 async def github_repository_commits(request: GithubCommitHistoryRequest) -> dict[str, object]:
     try:
-        return await list_github_repository_commits(request.user_id, request.repository, request.path, request.per_page)
+        return await list_commits.run(
+            user_id=request.user_id,
+            repository=request.repository,
+            path=request.path,
+            per_page=request.per_page,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:
@@ -217,7 +222,7 @@ async def github_repository_commits(request: GithubCommitHistoryRequest) -> dict
 @router.post("/compare")
 async def github_repository_compare(request: GithubCompareCommitsRequest) -> dict[str, object]:
     try:
-        return await compare_github_repository_commits(request.user_id, request.repository, request.base, request.head)
+        return await compare_commits.run(request.user_id, request.repository, request.base, request.head)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except httpx.HTTPError as exc:

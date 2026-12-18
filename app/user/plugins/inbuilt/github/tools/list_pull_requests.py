@@ -6,10 +6,18 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
 
 
 async def run(user_id: str, repository: str, state: str = "open", page: int = 1, per_page: int = 20) -> dict[str, Any]:
+    # The name is checked before the token is read. A caller with a malformed repository should be told
+    # about the repository - "use owner/name" - not about a connection that may be perfectly fine. The
+    # order used to be the other way round here, and the person was sent to reconnect for a typo.
+    # Raised, not returned: the route catches ValueError and answers 400 with the sentence. A tool that
+    # returned an error dict instead would leave the route at 200 with an empty body, which is what the
+    # test caught.
+    repository = validation.validated_repository(repository)
+
     try:
         items = await client.get(
             user_id,
