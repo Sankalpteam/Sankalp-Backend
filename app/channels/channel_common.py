@@ -40,7 +40,7 @@ def _frontline(text: str, subject: str):
     """The app's front line, for a channel message. None when it cannot run."""
 
     try:
-        from app.agents import pipeline
+        from app.user.chat import pipeline
 
         return pipeline.process(text, subject=subject)
     except Exception:  # a front line that fails must not cost the user an answer

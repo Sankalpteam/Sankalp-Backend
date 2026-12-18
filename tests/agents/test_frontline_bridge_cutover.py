@@ -24,7 +24,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app.agents import pipeline
+from app.user.chat import pipeline
 from app.main import app
 
 SECRET = "x" * 32

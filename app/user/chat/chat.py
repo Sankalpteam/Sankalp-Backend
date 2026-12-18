@@ -16,7 +16,7 @@ from app.ai.gateway.provider_policy import is_primary_backend_enabled
 from app.ai.execution.connector_authorization import authorize_connector
 import app.agents as _agents
 from app.ai.execution.text_match import subject_of as _subject_of
-from app.agents import pipeline as _pipeline
+from app.user.chat import pipeline as _pipeline
 from app.ai.execution import action_chips
 from app.user.plugins.inbuilt.github.service import (
     MAX_REPOSITORY_FILE_BYTES,
@@ -311,7 +311,7 @@ def _frontline(request: Request, user_id: str, message: str) -> str:
     A refusal is raised here rather than inside the pipeline, so the pipeline stays usable
     from a worker or a channel handler that has no HTTP response to fill in.
     """
-    verdict = _agents.pipeline.process(
+    verdict = _pipeline.process(
         message,
         subject=user_id,
         client_ip=_client_ip(request),
