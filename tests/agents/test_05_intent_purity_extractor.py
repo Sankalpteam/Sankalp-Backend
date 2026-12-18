@@ -15,7 +15,7 @@ import pytest
 
 from app.agents import load
 
-extractor = load("05_intent_purity_extractor")
+from app.ai.language import intent as extractor
 
 
 # ---------------------------------------------------------------- 1. case markers
@@ -189,7 +189,7 @@ def test_a_kannada_mail_question_names_the_mailbox() -> None:
 
     from app.agents import load
 
-    intent = load("05_intent_purity_extractor")
+    intent = __import__("app.ai.language.intent", fromlist=["intent"])
 
     for message in ("ನನ್ನ ಮೇಲ್ ಓದು", "ಇವತ್ತು ಎಷ್ಟು ಮೇಲ್ ಬಂದಿದೆ"):
         assert intent.extract(message).action == "READ_EMAIL", message
@@ -198,7 +198,7 @@ def test_a_kannada_mail_question_names_the_mailbox() -> None:
 def test_a_read_is_still_a_read() -> None:
     from app.agents import load
 
-    intent = load("05_intent_purity_extractor")
+    intent = __import__("app.ai.language.intent", fromlist=["intent"])
 
     assert intent.extract("nanna unread mails nodu").action == "READ_EMAIL"
     assert intent.extract("list my repositories").action == "LIST"

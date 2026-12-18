@@ -13,7 +13,7 @@ import pytest
 from app.agents import load
 
 vault = load("redaction")
-intent = load("05_intent_purity_extractor")
+from app.ai.language import intent
 condenser = load("context_condenser")
 arbiter = load("10_model_arbiter")
 

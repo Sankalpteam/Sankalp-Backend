@@ -40,7 +40,7 @@ def test_a_write_is_never_labelled_a_read(message: str) -> None:
     answers instead of holding the action for confirmation.
     """
 
-    intent = load("05_intent_purity_extractor")
+    intent = __import__("app.ai.language.intent", fromlist=["intent"])
 
     assert email_tools._EMAIL_WRITE_INTENT.search(message), message
     assert intent.extract(message).action != "READ_EMAIL", message

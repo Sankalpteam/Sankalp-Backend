@@ -165,7 +165,7 @@ def process(
         ran.append("04_marshal")
 
     # 05 - the intent extractor. Reports whether a model is needed; it does not dispatch.
-    extractor = _module(_intent, "05_intent_purity_extractor")
+    extractor = _module(_intent, "intent")
     intent_verdict = None
 
     if extractor is not None and extractor.enabled():

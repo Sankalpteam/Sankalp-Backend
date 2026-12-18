@@ -59,7 +59,10 @@ def marshal() -> ModuleType:
 
 
 def intent() -> ModuleType:
-    return load("05_intent_purity_extractor")
+    # Moved to app/ai/language/intent.py.
+    from app.ai.language import intent as _intent
+
+    return _intent
 
 
 def treasury() -> ModuleType:
