@@ -20,11 +20,11 @@ from app.ai.execution import answer as _answer
 from app.ai.execution.text_match import subject_of as _subject_of
 from app.user.chat import pipeline as _pipeline
 from app.ai.execution import action_chips
-from app.user.plugins.inbuilt.github.service import (
+from app.user.plugins.inbuilt.github.validation import (
     MAX_REPOSITORY_FILE_BYTES,
-    _redact_repository_secrets,
-    _validated_repository,
-    _validated_repository_path,
+    redact_repository_secrets as _redact_repository_secrets,
+    validated_repository as _validated_repository,
+    validated_repository_path as _validated_repository_path,
 )
 from app.user.plugins.inbuilt.github.edit_suggestions import build_code_edit_prompt, parse_code_edit_suggestion
 from app.capabilities.media.document_extract import (

@@ -221,58 +221,17 @@ async def list_github_pull_requests(
 
 _GITHUB_REPOS_BASE_URL = f"{_GITHUB_BASE}/repos"
 _GITHUB_CODE_SEARCH_URL = f"{_GITHUB_BASE}/search/code"
-MAX_REPOSITORY_FILE_BYTES = 50_000
-MAX_REPOSITORY_FILE_CHARS = 20_000
-_PRIVATE_KEY_RE = re.compile(
-    r"-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----.*?"
-    r"-----END (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----",
-    re.DOTALL,
+# The rules for a repository name, a path and a ref, and the mask for a secret, live in validation.py.
+# They are not tools; chat.py and branch_protection.py use them to decide what to accept and what to
+# hide, and a module that holds both a tool and its guard cannot be deleted when the tool moves.
+from app.user.plugins.inbuilt.github.validation import (  # noqa: E402
+    MAX_REPOSITORY_FILE_BYTES,
+    MAX_REPOSITORY_FILE_CHARS,
+    redact_repository_secrets as _redact_repository_secrets,
+    validated_repository as _validated_repository,
+    validated_repository_path as _validated_repository_path,
+    validated_repository_ref as _validated_repository_ref,
 )
-_TOKEN_REDACTIONS = (
-    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"), "[REDACTED_GITHUB_TOKEN]"),
-    (re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{20,}\b"), "[REDACTED_GITHUB_TOKEN]"),
-    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "[REDACTED_AWS_ACCESS_KEY]"),
-    (re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"), "[REDACTED_API_KEY]"),
-    (re.compile(r"\bsk-[A-Za-z0-9_-]{24,}\b"), "[REDACTED_API_KEY]"),
-)
-
-
-def _validated_repository(repository: str) -> str:
-    normalized = repository.strip()
-    if not _GITHUB_REPO_PATTERN.fullmatch(normalized):
-        raise ValueError("repository must use owner/name format")
-    return normalized
-
-
-def _validated_repository_path(path: str) -> str:
-    normalized = path.strip().strip("/")
-    if len(normalized) > 1024 or chr(0) in normalized or chr(92) in normalized:
-        raise ValueError("repository path is invalid")
-    if any(segment in {".", ".."} for segment in normalized.split("/") if segment):
-        raise ValueError("repository path cannot contain dot or parent segments")
-    return normalized
-
-
-def _validated_repository_ref(ref: str) -> str:
-    normalized = ref.strip()
-    if not normalized:
-        return ""
-    if (
-        len(normalized) > 128
-        or not re.fullmatch(r"[A-Za-z0-9_./-]+", normalized)
-        or normalized.startswith("/")
-        or normalized.endswith("/")
-        or ".." in normalized
-    ):
-        raise ValueError("branch or commit reference is invalid")
-    return normalized
-
-
-def _redact_repository_secrets(text: str) -> str:
-    redacted = _PRIVATE_KEY_RE.sub("[REDACTED_PRIVATE_KEY]", text)
-    for pattern, replacement in _TOKEN_REDACTIONS:
-        redacted = pattern.sub(replacement, redacted)
-    return redacted
 
 
 async def list_github_repository_contents(
