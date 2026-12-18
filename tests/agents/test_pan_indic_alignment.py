@@ -12,9 +12,9 @@ import pytest
 
 from app.agents import load
 
-vault = load("redaction")
+from app.shared import redaction as vault
 from app.ai.language import intent
-condenser = load("context_condenser")
+from app.ai.memory import condenser
 from app.ai.execution import answer as arbiter
 
 

@@ -15,7 +15,7 @@ import pytest
 
 from app.agents import load
 
-vault = load("redaction")
+from app.shared import redaction as vault
 
 
 # ---------------------------------------------------------------- 1. clean text passes

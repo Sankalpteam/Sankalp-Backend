@@ -47,7 +47,10 @@ def sentinel() -> ModuleType:
 
 
 def vault() -> ModuleType:
-    return load("redaction")
+    # Moved to app/shared/redaction.py - both sides mask Aadhaar and card numbers.
+    from app.shared import redaction as _redaction
+
+    return _redaction
 
 
 def marshal() -> ModuleType:
@@ -70,7 +73,10 @@ def treasury() -> ModuleType:
 
 
 def condenser() -> ModuleType:
-    return load("context_condenser")
+    # Moved to app/ai/memory/condenser.py, beside the history it shortens.
+    from app.ai.memory import condenser as _condenser
+
+    return _condenser
 
 
 def arbiter() -> ModuleType:
@@ -116,7 +122,10 @@ def code_sandbox() -> ModuleType:
 
 
 def quota_guard() -> ModuleType:
-    return load("quota_guard")
+    # Moved to app/shared/quota_guard.py - both sides read the same usage window.
+    from app.shared import quota_guard as _quota
+
+    return _quota
 
 
 def kingdom_auditor() -> ModuleType:
