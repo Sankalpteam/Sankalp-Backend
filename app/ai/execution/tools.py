@@ -21,25 +21,10 @@ from app.ai.execution.approval import issue_approval_token, validate_approval_to
 from app.ai.execution.code_sandbox import sandbox_execution_tool
 from app.ai.execution.connector_authorization import authorize_tool
 from app.ai.execution.tool_registry import get_tool_spec
-from app.user.plugins.inbuilt.github.service import (
-    get_github_commit as fetch_github_commit,
-    list_github_branches as fetch_github_branches,
-    list_github_check_runs as fetch_github_check_runs,
-    list_github_pull_request_files as fetch_github_pull_request_files,
-    list_github_issues as fetch_github_issues,
-    list_github_pull_requests as fetch_github_pull_requests,
-    list_github_repositories as fetch_github_repositories,
-    list_github_repository_contents as fetch_github_repository_contents,
-    read_github_repository_file as fetch_github_repository_file,
-    search_github_repository_code as fetch_github_repository_code,
-    list_github_repository_commits as fetch_github_repository_commits,
-    compare_github_repository_commits as fetch_github_repository_compare,
-)
+# The file writer is the one tool still on the old function: it takes expected_sha, approval_verified
+# and create, and update_file.run does not - wiring it would quietly drop the sha check that stops a
+# write landing on a file someone else changed. It moves when the tool matches, not before.
 from app.user.plugins.inbuilt.github.writes import (
-    github_create_branch as write_github_create_branch,
-    github_create_pull_request as write_github_create_pull_request,
-    github_delete_branch as write_github_delete_branch,
-    github_merge_pull_request as write_github_merge_pull_request,
     github_update_repository_file as commit_github_repository_file,
 )
 from app.channels.instagram.capabilities.instagram import (

@@ -280,7 +280,7 @@ async def github_probe(request: dict) -> dict[str, object]:
     answered 404 and the Plugins screen fell back to "Status unknown" - which looks exactly like an
     account that has never been connected, for one that has.
     """
-    from app.user.plugins.inbuilt.github.service import _github_token
+    from app.user.plugins.inbuilt.github.client import token_for as _github_token
 
     user_id = str((request or {}).get("user_id") or "").strip()
     if not user_id:
@@ -305,7 +305,7 @@ async def github_status(user_id: str = "") -> dict[str, object]:
     "status unknown". Gmail and Zoho Mail already answered this shape; GitHub had no status route at
     all, so a connected account showed Connect.
     """
-    from app.user.plugins.inbuilt.github.service import _github_token
+    from app.user.plugins.inbuilt.github.client import token_for as _github_token
 
     owner = str(user_id or "").strip()
     if not owner:
