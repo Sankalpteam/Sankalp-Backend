@@ -318,6 +318,36 @@ async def github_delete_branch(
                 )
                 response.raise_for_status()
                 deleted.append(name)
+            except httpx.HTTPStatusError as exc:
+                # GitHub refuses to delete a repository's default branch, and its own words are the
+                # clearest explanation there is. "422 Unprocessable Entity" is not.
+                if exc.response.status_code == 422 and "default branch" in exc.response.text.casefold():
+                    failed.append(
+                        {
+                            "branch": name,
+                            "error": (
+                                f"{name} is the repository's default branch, so GitHub will not "
+                                "delete it. Make another branch the default first."
+                            ),
+                        }
+                    )
+                else:
+                    failed.append({"branch": name, "error": str(exc)[:200]})
+            except httpx.HTTPStatusError as exc:
+                # GitHub refuses to delete a repository's default branch, and its own words are the
+                # clearest explanation there is. "422 Unprocessable Entity" is not.
+                if exc.response.status_code == 422 and "default branch" in exc.response.text.casefold():
+                    failed.append(
+                        {
+                            "branch": name,
+                            "error": (
+                                f"{name} is the repository's default branch, so GitHub will not "
+                                "delete it. Make another branch the default first."
+                            ),
+                        }
+                    )
+                else:
+                    failed.append({"branch": name, "error": str(exc)[:200]})
             except httpx.HTTPError as exc:
                 failed.append({"branch": name, "error": str(exc)[:200]})
 
