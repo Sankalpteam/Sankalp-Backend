@@ -31,11 +31,11 @@ import time
 from dataclasses import dataclass, field
 from types import ModuleType
 
-from app.agents import gatekeeper as _gatekeeper
-from app.agents import intent as _intent
-from app.agents import marshal as _marshal
-from app.agents import sentinel as _sentinel
-from app.agents import vault as _vault
+from app.server import rate_limit as _gatekeeper
+from app.ai.language import intent as _intent
+from app.ai.language import detector as _marshal
+from app.server import injection_guard as _sentinel
+from app.shared import redaction as _vault
 
 # The budget for all five together. Each agent has its own tighter bound; this is the one
 # that matters to a request.
@@ -102,7 +102,7 @@ def process(
 
     # 01 - the ingress defender. Size and tempo first: a flood is refused before anything
     # downstream spends a microsecond on it.
-    gate = _module(_gatekeeper, "rate_limit")
+    gate = _gatekeeper
 
     if gate is not None and gate.enabled():
         decision = gate.evaluate(subject=subject, payload=prompt, client_ip=client_ip, now=now)
@@ -124,7 +124,7 @@ def process(
 
     # 02 - the intent reader. An attack is refused, not sanitised: the user is told in their
     # own language and the provider is never called.
-    guard = _module(_sentinel, "injection_guard")
+    guard = _sentinel
 
     if guard is not None and guard.enabled():
         verdict = guard.evaluate(prompt)
@@ -147,7 +147,7 @@ def process(
 
     # 03 - the privacy guardian. Everything after this point reads the redacted text, so a
     # leak downstream cannot happen by forgetting to redact.
-    keep = _module(_vault, "redaction")
+    keep = _vault
     redactions = 0
 
     if keep is not None and keep.enabled():
@@ -157,7 +157,7 @@ def process(
         prompt = vault_verdict.redacted_prompt
 
     # 04 - the language marshal. Reads what will actually be sent.
-    language = _module(_marshal, "detector")
+    language = _marshal
     linguistics = None
 
     if language is not None and language.enabled():
@@ -165,7 +165,7 @@ def process(
         ran.append("04_marshal")
 
     # 05 - the intent extractor. Reports whether a model is needed; it does not dispatch.
-    extractor = _module(_intent, "intent")
+    extractor = _intent
     intent_verdict = None
 
     if extractor is not None and extractor.enabled():
