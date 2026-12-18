@@ -15,7 +15,7 @@ import pytest
 
 from app.agents import load
 
-sandbox = load("15_code_sandbox_runner")
+from app.tools import code_sandbox as sandbox
 
 
 def run(code: str, timeout_seconds: float | None = None, **kwargs):

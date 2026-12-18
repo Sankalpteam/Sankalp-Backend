@@ -109,7 +109,10 @@ def web_supervisor() -> ModuleType:
 
 
 def code_sandbox() -> ModuleType:
-    return load("15_code_sandbox_runner")
+    # Moved to app/tools/code_sandbox.py. Running arithmetic is a tool every user gets.
+    from app.tools import code_sandbox
+
+    return code_sandbox
 
 
 def quota_guard() -> ModuleType:
