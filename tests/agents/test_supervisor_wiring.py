@@ -10,7 +10,7 @@ import pytest
 
 from app.agents import load
 
-web = load("14_web_search_supervisor")
+from app.tools.web_research import supervisor as web
 
 
 class FakeResult:

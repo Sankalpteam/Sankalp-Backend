@@ -13,7 +13,7 @@ import pytest
 
 from app.agents import load
 
-web = load("14_web_search_supervisor")
+from app.tools.web_research import supervisor as web
 
 PUBLIC = lambda host: ["93.184.216.34"]  # noqa: E731
 PRIVATE = lambda host: ["10.0.0.7"]  # noqa: E731

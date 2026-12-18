@@ -102,7 +102,10 @@ def mail_supervisor() -> ModuleType:
 
 
 def web_supervisor() -> ModuleType:
-    return load("14_web_search_supervisor")
+    # Moved to app/tools/web_research/supervisor.py, with the tool it guards.
+    from app.tools.web_research import supervisor
+
+    return supervisor
 
 
 def code_sandbox() -> ModuleType:
