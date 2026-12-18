@@ -610,9 +610,12 @@ async def _github_list_pull_request_files(payload: str) -> str:
     number = int(data.get("number", 0))
     if number < 1:
         raise ValueError("pull request number is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_pull_request_files.py
+    from app.user.plugins.inbuilt.github.tools import list_pull_request_files
+
     spec = get_tool_spec("github_list_pull_request_files")
     result = await _run_async(
-        fetch_github_pull_request_files(
+        list_pull_request_files.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             number=number,
@@ -630,9 +633,12 @@ async def _github_list_check_runs(payload: str) -> str:
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         raise ValueError("user_id is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/list_check_runs.py
+    from app.user.plugins.inbuilt.github.tools import list_check_runs
+
     spec = get_tool_spec("github_list_check_runs")
     result = await _run_async(
-        fetch_github_check_runs(
+        list_check_runs.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             ref=str(data.get("ref", "")),
@@ -652,9 +658,12 @@ async def _github_get_commit(payload: str) -> str:
     sha = str(data.get("sha", "")).strip()
     if not sha:
         raise ValueError("commit sha is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/get_commit.py
+    from app.user.plugins.inbuilt.github.tools import get_commit
+
     spec = get_tool_spec("github_get_commit")
     result = await _run_async(
-        fetch_github_commit(
+        get_commit.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             sha=sha,
