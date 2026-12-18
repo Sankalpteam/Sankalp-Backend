@@ -495,33 +495,38 @@ def _default_executor(user_id: str) -> Callable[..., Any]:
     """
 
     async def run(tool_name: str, arguments: dict[str, Any], token: str | None) -> Any:
-        from app.user.plugins.inbuilt.github import service as github
+        from app.user.plugins.inbuilt.github.tools import (
+            compare_commits as github_compare,
+            get_commit as github_commit,
+            list_branches as github_branches,
+            list_pull_requests as github_prs,
+        )
 
         # ``token`` exists for tests and for a caller that has already resolved one. In the
         # ordinary path it is None and the client uses the user's connection.
         actor = token or user_id
 
         if tool_name == "github_list_branches":
-            return await github.list_github_branches(
+            return await github_branches.run(
                 actor,
                 arguments["repo"],
                 per_page=arguments.get("limit", 10),
             )
 
         if tool_name == "github_list_prs":
-            return await github.list_github_pull_requests(
+            return await github_prs.run(
                 actor,
                 arguments["repo"],
                 per_page=arguments.get("limit", 20),
             )
 
         if tool_name == "github_get_commit":
-            return await github.get_github_commit(actor, arguments["repo"], arguments["ref"])
+            return await github_commit.run(actor, arguments["repo"], arguments["ref"])
 
         if tool_name == "github_get_diff":
             # A diff between two refs is the compare endpoint; there is no separate one, and
             # inventing a second path to the same data is how two callers come to disagree.
-            return await github.compare_github_repository_commits(
+            return await github_compare.run(
                 actor,
                 arguments["repo"],
                 arguments["base"],
