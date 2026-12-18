@@ -5,7 +5,7 @@ import logging
 import re
 import os
 
-from app.agents import load as load_agent
+from app.shared import quota_guard as _quota_guard
 from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
@@ -91,7 +91,7 @@ def _channel_quota(channel: str, sender_id: str):
         return None
 
     try:
-        guard = load_agent("quota_guard")
+        guard = _quota_guard
 
         if not guard.enabled():
             return None
@@ -125,7 +125,7 @@ def _record_channel_usage(channel: str, sender_id: str) -> None:
         return
 
     try:
-        load_agent("quota_guard").record_usage(identifier)
+        _quota_guard.record_usage(identifier)
     except Exception:
         logger.warning("channel usage was not recorded", exc_info=True)
 

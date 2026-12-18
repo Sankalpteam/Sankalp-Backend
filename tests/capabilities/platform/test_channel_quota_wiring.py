@@ -36,7 +36,7 @@ def test_a_spent_month_stops_the_reply(monkeypatch) -> None:
         def check_quota(self, _identifier):
             return Verdict()
 
-    monkeypatch.setattr(channel_common, "load_agent", lambda _name: Guard())
+    monkeypatch.setattr(channel_common, "_quota_guard", Guard())
 
     verdict = channel_common._channel_quota("whatsapp", "9199")
 
@@ -51,7 +51,7 @@ def test_a_guard_that_cannot_run_does_not_silence_the_channel(monkeypatch) -> No
     def explode(_name):
         raise RuntimeError("the store is down")
 
-    monkeypatch.setattr(channel_common, "load_agent", explode)
+    monkeypatch.setattr(channel_common, "_quota_guard", explode)
 
     assert channel_common._channel_quota("whatsapp", "9199") is None
 
@@ -63,7 +63,7 @@ def test_usage_is_recorded_after_an_answer(monkeypatch) -> None:
         def record_usage(self, identifier):
             recorded.append(identifier)
 
-    monkeypatch.setattr(channel_common, "load_agent", lambda _name: Guard())
+    monkeypatch.setattr(channel_common, "_quota_guard", Guard())
 
     channel_common._record_channel_usage("whatsapp", "9199")
 
