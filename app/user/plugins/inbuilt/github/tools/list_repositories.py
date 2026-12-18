@@ -21,7 +21,11 @@ async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any
             "/user/repos",
             page=max(1, int(page)),
             per_page=min(100, max(1, int(per_page))),
-            sort="pushed",
+            # "updated", not "pushed": a repository pushed to last week but edited yesterday is the
+            # one the person means when they ask for their repositories, and it is what GitHub's own
+            # listing shows. "pushed" sorts by a narrower event and pushes recent edits down the list.
+            sort="updated",
+            direction="desc",
             affiliation="owner,collaborator,organization_member",
         )
     except httpx.HTTPStatusError as exc:
