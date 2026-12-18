@@ -76,7 +76,7 @@ async def test_a_github_call_through_the_tool_reaches_the_handler(monkeypatch, t
         return {"ok": True, "result": {"branches": []}}
 
     monkeypatch.setattr(
-        "app.plugins.github.chat_tools._execute_github_tool", fake_execute
+        "app.user.plugins.inbuilt.github.chat_tools._execute_github_tool", fake_execute
     )
 
     # list_repositories is not one of the three the supervisor routes, so it reaches the plugin.
@@ -211,7 +211,7 @@ def test_the_registry_does_not_double_hold_a_write_the_plugin_holds() -> None:
     """The plugin stores the proposal and issues the token; a refusal here leaves CONFIRM nothing
     to replay. The exclusion is derived from the plugin's list so the two cannot disagree."""
     from app.ai.execution.tool_loop import _HOLDING_WRITE_TOOLS
-    from app.plugins.github.chat_tools import _WRITE_TOOLS
+    from app.user.plugins.inbuilt.github.chat_tools import _WRITE_TOOLS
 
     assert set(_HOLDING_WRITE_TOOLS) == set(_WRITE_TOOLS)
 

@@ -5,7 +5,7 @@ import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.plugins.github.routes import router as github_router
+from app.user.plugins.inbuilt.github.routes import router as github_router
 from app.capabilities.connectors.integrations import (
     probe_integration,
 )

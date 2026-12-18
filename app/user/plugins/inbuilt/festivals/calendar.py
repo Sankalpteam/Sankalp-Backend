@@ -24,7 +24,22 @@ from app.ai.execution.text_match import is_pleasantry, mentions, subject_of
 
 INDIA = ZoneInfo("Asia/Kolkata")
 
-_DATA_DIR = Path(__file__).resolve().parents[3] / "data"
+def _data_directory() -> Path:
+    """The repository's data/ folder, wherever this module has moved to.
+
+    This was parents[3], which was right while the file sat at app/plugins/festivals/. Moving the
+    plugin one level deeper made it point at the wrong folder and the calendar went silent - every
+    festival question answered with nothing. Counting levels from a file that moves is a trap; the
+    marker is the folder itself.
+    """
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "data"
+        if candidate.is_dir():
+            return candidate
+    return Path(__file__).resolve().parents[3] / "data"
+
+
+_DATA_DIR = _data_directory()
 _DATA_PATTERN = "karnataka_calendar_*.json"
 
 # Holidays fixed by statute: the same date every year, in every year. These can be answered

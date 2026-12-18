@@ -21,7 +21,7 @@ from app.ai.execution.approval import issue_approval_token, validate_approval_to
 from app.ai.execution.code_sandbox import sandbox_execution_tool
 from app.ai.execution.connector_authorization import authorize_tool
 from app.ai.execution.tool_registry import get_tool_spec
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     get_github_commit as fetch_github_commit,
     list_github_branches as fetch_github_branches,
     list_github_check_runs as fetch_github_check_runs,
@@ -35,7 +35,7 @@ from app.plugins.github.service import (
     list_github_repository_commits as fetch_github_repository_commits,
     compare_github_repository_commits as fetch_github_repository_compare,
 )
-from app.plugins.github.writes import (
+from app.user.plugins.inbuilt.github.writes import (
     github_create_branch as write_github_create_branch,
     github_create_pull_request as write_github_create_pull_request,
     github_delete_branch as write_github_delete_branch,
@@ -144,7 +144,7 @@ def _festival_lookup(payload: str) -> str:
     if not name:
         raise ValueError("Which festival? For example Deepavali, Ugadi or Kannada Rajyotsava.")
 
-    from app.plugins.festivals.calendar import covered_years, find_by_name
+    from app.user.plugins.inbuilt.festivals.calendar import covered_years, find_by_name
 
     raw_year = data.get("year")
     year = None
@@ -428,7 +428,7 @@ async def _github_update_repository_file(payload: str) -> str:
     # The target branch decides whether this is a reversible edit or a write to
     # something that other people and the deploy depend on. A protected branch needs a
     # confirmation even though the edit itself can be undone.
-    from app.plugins.github.branch_protection import protected_branch_reason
+    from app.user.plugins.inbuilt.github.branch_protection import protected_branch_reason
 
     protected_reason = await protected_branch_reason(user_id, repository, str(data.get("branch", "")))
     held = _hold_write(
@@ -770,7 +770,7 @@ async def _verified_write_result(user_id: str, tool: str, data: dict[str, object
     about what is actually there, so every write is followed by an ordinary read and the
     result carries what that read saw.
     """
-    from app.plugins.github.verify import verify_write
+    from app.user.plugins.inbuilt.github.verify import verify_write
 
     payload = dict(result) if isinstance(result, dict) else {"result": result}
     verification = await verify_write(user_id, tool, data, payload)

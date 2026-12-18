@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from app.plugins.zoho_mail import service
+from app.user.plugins.inbuilt.zoho_mail import service
 
 
 def test_replace_draft_keeps_original_when_new_draft_id_is_not_verifiable(monkeypatch) -> None:

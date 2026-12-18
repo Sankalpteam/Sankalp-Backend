@@ -13,7 +13,7 @@ import json
 import pytest
 
 from app.ai.execution.tools import ToolResult
-from app.plugins.github import verify
+from app.user.plugins.inbuilt.github import verify
 
 
 def _reads(monkeypatch, payload: dict | None, *, safe: bool = True):

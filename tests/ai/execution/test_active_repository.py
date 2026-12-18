@@ -12,7 +12,7 @@ import asyncio
 import pytest
 
 from app.ai.execution.reference_resolution import recent_repository
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 BRANCH_LIST = """Branches in indooneteam/indoone (4 returned):
 1. main · a1b2c3d4e5 · protected

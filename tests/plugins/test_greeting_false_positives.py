@@ -14,8 +14,8 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.plugins.festivals.calendar import festival_answer
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.festivals.calendar import festival_answer
+from app.user.plugins.inbuilt.github import chat_tools
 
 AT = datetime(2026, 10, 28, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
 HISTORY = [("user", "list my repos"), ("assistant", "1. indoone\nhttps://github.com/indooneteam/indoone")]

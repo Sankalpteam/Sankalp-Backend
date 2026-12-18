@@ -16,7 +16,7 @@ import json
 import pytest
 
 from app.ai.execution import tools as ai_tools
-from app.plugins.github import branch_protection
+from app.user.plugins.inbuilt.github import branch_protection
 
 
 # ---- the branch question --------------------------------------------------- #
@@ -190,13 +190,13 @@ def test_a_held_protected_write_says_why_it_is_asking(monkeypatch) -> None:
 def test_creating_something_is_not_a_protected_branch_write(tool: str) -> None:
     """A branch creation and a pull request do not modify an existing branch."""
 
-    from app.plugins.github import chat_tools
+    from app.user.plugins.inbuilt.github import chat_tools
 
     assert tool not in chat_tools._PROTECTED_BRANCH_WRITES
 
 
 def test_the_writes_that_can_land_on_a_protected_branch_are_listed() -> None:
-    from app.plugins.github import chat_tools
+    from app.user.plugins.inbuilt.github import chat_tools
 
     assert chat_tools._PROTECTED_BRANCH_WRITES == frozenset(
         {

@@ -9,13 +9,13 @@ from __future__ import annotations
 
 import pytest
 
-from app.plugins.gmail import oauth
+from app.user.plugins.inbuilt.gmail import oauth
 
 
 def test_the_apps_payload_names_are_the_ones_we_read(monkeypatch) -> None:
     """GmailPluginApi posts user_id + server_auth_code + scope. Those are the field names."""
 
-    from app.plugins.gmail.routes import GmailServerAuthCodeRequest
+    from app.user.plugins.inbuilt.gmail.routes import GmailServerAuthCodeRequest
 
     fields = set(GmailServerAuthCodeRequest.model_fields)
 
@@ -23,7 +23,7 @@ def test_the_apps_payload_names_are_the_ones_we_read(monkeypatch) -> None:
 
 
 def test_the_native_token_payload_matches(monkeypatch) -> None:
-    from app.plugins.gmail.routes import GmailNativeTokenRequest
+    from app.user.plugins.inbuilt.gmail.routes import GmailNativeTokenRequest
 
     assert set(GmailNativeTokenRequest.model_fields) == {"user_id", "access_token", "scope"}
 

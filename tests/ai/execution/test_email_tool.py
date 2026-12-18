@@ -78,7 +78,7 @@ async def test_a_read_reaches_its_handler(monkeypatch, tmp_path) -> None:
         return {"ok": True, "result": {"emails": []}}
 
     monkeypatch.setattr(
-        "app.plugins.email.email_tools.execute_email_tool", fake_execute
+        "app.user.plugins.inbuilt.email.email_tools.execute_email_tool", fake_execute
     )
 
     result = await tool_loop.dispatch_tool(

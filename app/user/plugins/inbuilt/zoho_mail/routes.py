@@ -7,7 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
-from app.plugins.zoho_mail.service import (
+from app.user.plugins.inbuilt.zoho_mail.service import (
     get_message_content,
     list_accounts,
     list_folders,
@@ -222,7 +222,7 @@ async def zoho_mail_probe(request: dict) -> dict[str, object]:
     This router is mounted at /integrations/zoho-mail, with a hyphen. The web asks for zoho_mail,
     with an underscore, so the probe never matched and the screen said the status was unknown.
     """
-    from app.plugins.zoho_mail.service import get_integration_token
+    from app.user.plugins.inbuilt.zoho_mail.service import get_integration_token
 
     user_id = str((request or {}).get("user_id") or "").strip()
     if not user_id:

@@ -16,7 +16,7 @@ from app.capabilities.connectors.store import (
     get_pending_email_action,
     save_pending_email_action,
 )
-from app.plugins.zoho_mail.service import (
+from app.user.plugins.inbuilt.zoho_mail.service import (
     delete_message,
     get_message_content,
     list_accounts,

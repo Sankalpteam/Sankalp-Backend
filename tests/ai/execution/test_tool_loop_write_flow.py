@@ -22,7 +22,7 @@ from app.ai.execution import tool_loop
 from app.ai.execution import tools as ai_tools
 from app.ai.execution.approval import issue_approval_token
 from app.capabilities.connectors import store
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 def _branch_result(repository: str, branch: str) -> dict:

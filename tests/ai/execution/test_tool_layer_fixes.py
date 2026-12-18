@@ -17,7 +17,7 @@ from app.ai.execution import tool_loop
 from app.ai.execution import tools as ai_tools
 from app.ai.execution.approval import issue_approval_token
 from app.ai.execution.tools import TOOLS, ToolResult, run_tool
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 @pytest.fixture(autouse=True)

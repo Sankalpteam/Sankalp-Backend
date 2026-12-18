@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 @pytest.mark.asyncio

@@ -381,7 +381,7 @@ async def _execute_github_tool(
     # hint at this point - and the executor checks again with the resolved name.
     protected_reason = ""
     if name in _PROTECTED_BRANCH_WRITES and not any(_supplied_token):
-        from app.plugins.github.branch_protection import protected_branch_reason
+        from app.user.plugins.inbuilt.github.branch_protection import protected_branch_reason
 
         protected_reason = await protected_branch_reason(
             user_id,

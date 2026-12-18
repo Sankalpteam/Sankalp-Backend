@@ -32,7 +32,7 @@ import logging
 
 import httpx
 
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     _GITHUB_REPOS_BASE_URL,
     _github_headers,
     _github_token,

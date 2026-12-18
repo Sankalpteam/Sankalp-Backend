@@ -495,7 +495,7 @@ def _default_executor(user_id: str) -> Callable[..., Any]:
     """
 
     async def run(tool_name: str, arguments: dict[str, Any], token: str | None) -> Any:
-        from app.plugins.github import service as github
+        from app.user.plugins.inbuilt.github import service as github
 
         # ``token`` exists for tests and for a caller that has already resolved one. In the
         # ordinary path it is None and the client uses the user's connection.

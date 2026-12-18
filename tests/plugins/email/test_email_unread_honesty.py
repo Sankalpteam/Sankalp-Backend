@@ -10,7 +10,7 @@ the provider says nothing - which must never be reported as unread.
 
 from __future__ import annotations
 
-from app.plugins.email.email_assistant import _format_results, _unread_state, _wants_unread
+from app.user.plugins.inbuilt.email.email_assistant import _format_results, _unread_state, _wants_unread
 
 
 def test_the_provider_flag_is_read_in_both_directions() -> None:

@@ -123,7 +123,7 @@ def test_the_email_router_no_longer_answers_a_definition_question() -> None:
     import asyncio
     import os
 
-    from app.plugins.email import email_tools
+    from app.user.plugins.inbuilt.email import email_tools
 
     os.environ["INDOONE_CAPABILITY_GATE_ENABLED"] = "true"
 
@@ -141,7 +141,7 @@ def test_the_github_router_no_longer_answers_an_explanation_question() -> None:
     import asyncio
     import os
 
-    from app.plugins.github import chat_tools
+    from app.user.plugins.inbuilt.github import chat_tools
 
     os.environ["INDOONE_CAPABILITY_GATE_ENABLED"] = "true"
 

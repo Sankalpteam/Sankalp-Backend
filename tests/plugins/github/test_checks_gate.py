@@ -11,7 +11,7 @@ import asyncio
 
 import pytest
 
-from app.plugins.github import checks_gate
+from app.user.plugins.inbuilt.github import checks_gate
 
 
 def _run(coro):
@@ -127,7 +127,7 @@ def test_every_bad_conclusion_counts_as_a_failure(monkeypatch, conclusion: str) 
 def test_the_merge_call_refuses_before_it_asks_github_to_merge(monkeypatch) -> None:
     """The gate runs before the PUT, so a blocked merge never reaches the API."""
 
-    from app.plugins.github import writes
+    from app.user.plugins.inbuilt.github import writes
 
     async def blocking(*_args, **_kwargs):
         return ["These checks did not pass: test."]
@@ -148,7 +148,7 @@ def test_the_merge_call_refuses_before_it_asks_github_to_merge(monkeypatch) -> N
             calls.append(url)
             raise AssertionError("the merge must not be attempted")
 
-    monkeypatch.setattr("app.plugins.github.checks_gate.merge_blockers", blocking)
+    monkeypatch.setattr("app.user.plugins.inbuilt.github.checks_gate.merge_blockers", blocking)
     monkeypatch.setattr(writes.httpx, "AsyncClient", _Client)
 
     with pytest.raises(RuntimeError, match="did not pass"):

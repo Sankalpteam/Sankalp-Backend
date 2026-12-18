@@ -15,7 +15,7 @@ async def test_dispatch_routes_github_tools(monkeypatch) -> None:
         seen["call"] = (user_id, name, arguments)
         return {"ok": True, "result": {"repositories": []}}
 
-    monkeypatch.setattr("app.plugins.github.chat_tools._execute_github_tool", fake)
+    monkeypatch.setattr("app.user.plugins.inbuilt.github.chat_tools._execute_github_tool", fake)
 
     result = await tool_loop.dispatch_tool("u1", "c1", "github_list_repositories", {"per_page": 5})
     assert result["ok"] is True
@@ -30,7 +30,7 @@ async def test_dispatch_routes_email_tools(monkeypatch) -> None:
         seen["call"] = (user_id, conversation_id, name, original_message)
         return {"ok": True, "result": {}}
 
-    monkeypatch.setattr("app.plugins.email.email_tools.execute_email_tool", fake)
+    monkeypatch.setattr("app.user.plugins.inbuilt.email.email_tools.execute_email_tool", fake)
 
     result = await tool_loop.dispatch_tool(
         "u1", "c1", "search_emails", {"query": "invoice"}, original_message="find my invoice mail"

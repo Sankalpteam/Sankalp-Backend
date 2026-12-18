@@ -14,7 +14,7 @@ import asyncio
 
 import pytest
 
-from app.plugins.email import email_tools
+from app.user.plugins.inbuilt.email import email_tools
 
 
 @pytest.fixture(autouse=True)

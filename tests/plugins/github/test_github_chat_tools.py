@@ -5,7 +5,7 @@ import pytest
 from app.ai.execution.tool_registry import get_tool_spec, requires_approval
 from app.ai.execution.tools import ToolResult
 from app.ai.execution import tool_failure
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 @pytest.mark.asyncio

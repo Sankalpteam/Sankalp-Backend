@@ -21,14 +21,14 @@ from app.ai.memory.file_context import read_text_file
 from app.ai.memory.memory import extract_memory_candidates
 from app.ai.gateway.service import stream_generate
 from app.user.chat.shared_link import shared_conversation_context
-from app.plugins.github.chat_tools import handle_github_chat_with_tools
+from app.user.plugins.inbuilt.github.chat_tools import handle_github_chat_with_tools
 from app.ai.execution.confirmation import classify_reply_async
 from app.ai.gateway.ai_rules import EMAIL_PENDING_ACTION
 from app.capabilities.connectors.store import (
     get_pending_email_action,
     get_pending_github_action,
 )
-from app.plugins.email.email_tools import handle_email_chat
+from app.user.plugins.inbuilt.email.email_tools import handle_email_chat
 from app.web_research.grounding import split_grounded_sources
 from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 

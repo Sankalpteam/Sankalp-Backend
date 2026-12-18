@@ -295,17 +295,17 @@ async def probe_integration(user_id: str, integration_id: str) -> dict[str, obje
 
 
 
-# Backward-compatible exports: provider-specific implementations live in app.plugins.github.
+# Backward-compatible exports: provider-specific implementations live in app.user.plugins.inbuilt.github.
 async def list_github_repositories(user_id: str, page: int = 1, per_page: int = 30) -> dict[str, object]:
-    from app.plugins.github.service import list_github_repositories as implementation
+    from app.user.plugins.inbuilt.github.service import list_github_repositories as implementation
     return await implementation(user_id, page, per_page)
 
 
 async def list_github_issues(user_id: str, page: int = 1, per_page: int = 30) -> dict[str, object]:
-    from app.plugins.github.service import list_github_issues as implementation
+    from app.user.plugins.inbuilt.github.service import list_github_issues as implementation
     return await implementation(user_id, page, per_page)
 
 
 async def list_github_pull_requests(user_id: str, repository: str, page: int = 1, per_page: int = 30) -> dict[str, object]:
-    from app.plugins.github.service import list_github_pull_requests as implementation
+    from app.user.plugins.inbuilt.github.service import list_github_pull_requests as implementation
     return await implementation(user_id, repository, page, per_page)

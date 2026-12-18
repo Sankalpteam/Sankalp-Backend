@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-import app.plugins.email.email_assistant as email_assistant
+import app.user.plugins.inbuilt.email.email_assistant as email_assistant
 from cryptography.fernet import Fernet
 
 import pytest
 
-from app.plugins.email import email_assistant, email_tools
+from app.user.plugins.inbuilt.email import email_assistant, email_tools
 def test_resolve_provider_rejects_unconnected_explicit_mailbox(monkeypatch) -> None:
     monkeypatch.setattr(
         email_tools,

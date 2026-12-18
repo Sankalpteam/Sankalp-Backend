@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.plugins.github.edit_suggestions import (
+from app.user.plugins.inbuilt.github.edit_suggestions import (
     build_code_edit_prompt,
     parse_code_edit_suggestion,
 )

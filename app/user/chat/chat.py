@@ -18,13 +18,13 @@ import app.agents as _agents
 from app.ai.execution.text_match import subject_of as _subject_of
 from app.agents import pipeline as _pipeline
 from app.ai.execution import action_chips
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     MAX_REPOSITORY_FILE_BYTES,
     _redact_repository_secrets,
     _validated_repository,
     _validated_repository_path,
 )
-from app.plugins.github.edit_suggestions import build_code_edit_prompt, parse_code_edit_suggestion
+from app.user.plugins.inbuilt.github.edit_suggestions import build_code_edit_prompt, parse_code_edit_suggestion
 from app.capabilities.media.document_extract import (
     DOCX_MIME,
     MAX_DOCUMENT_BYTES,
@@ -53,11 +53,11 @@ from app.capabilities.connectors.store import (
 from datetime import datetime, timedelta, timezone
 
 _IST = timezone(timedelta(hours=5, minutes=30))
-from app.plugins.email.email_tools import (
+from app.user.plugins.inbuilt.email.email_tools import (
     handle_email_chat,
     handle_email_chat_with_tools,
 )
-from app.plugins.github.chat_tools import handle_github_chat_with_tools
+from app.user.plugins.inbuilt.github.chat_tools import handle_github_chat_with_tools
 
 logger = logging.getLogger("sankalpvibe.chat")
 

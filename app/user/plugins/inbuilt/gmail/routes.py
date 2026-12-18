@@ -12,7 +12,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.api.security.errors import provider_failure
-from app.plugins.gmail.oauth import (
+from app.user.plugins.inbuilt.gmail.oauth import (
     disconnect_gmail,
     exchange_server_auth_code,
     gmail_auth_config,

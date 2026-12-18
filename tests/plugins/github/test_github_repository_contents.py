@@ -2,7 +2,7 @@ import base64
 
 import pytest
 
-from app.plugins.github import service
+from app.user.plugins.inbuilt.github import service
 
 
 class FakeResponse:
@@ -106,7 +106,7 @@ async def test_search_history_and_compare_are_read_only(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_github_repository_file_commit_requires_approval():
-    from app.plugins.github.writes import github_update_repository_file
+    from app.user.plugins.inbuilt.github.writes import github_update_repository_file
 
     with pytest.raises(PermissionError, match="approval"):
         await github_update_repository_file(
@@ -117,7 +117,7 @@ async def test_github_repository_file_commit_requires_approval():
 
 @pytest.mark.asyncio
 async def test_github_repository_file_commit_uses_expected_sha_and_redacts_no_secrets(monkeypatch):
-    from app.plugins.github import writes
+    from app.user.plugins.inbuilt.github import writes
 
     FakeClient.responses = [FakeResponse({
         "content": {
@@ -151,7 +151,7 @@ async def test_github_repository_file_commit_uses_expected_sha_and_redacts_no_se
 
 @pytest.mark.asyncio
 async def test_github_repository_file_commit_rejects_embedded_credentials(monkeypatch):
-    from app.plugins.github import writes
+    from app.user.plugins.inbuilt.github import writes
 
     monkeypatch.setattr(writes, "_github_token", lambda user_id: "access-token")
     with pytest.raises(ValueError, match="credential or private key"):
@@ -199,7 +199,7 @@ async def test_a_protected_branch_does_not_run_on_an_invalid_approval_token(monk
 
     monkeypatch.setattr(ai_tools, "commit_github_repository_file", _must_not_commit)
     monkeypatch.setattr(
-        "app.plugins.github.branch_protection.protected_branch_reason", _protected
+        "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _protected
     )
     monkeypatch.setattr(ai_tools, "issue_approval_token", lambda *_a, **_k: "issued")
     monkeypatch.setattr(
@@ -249,7 +249,7 @@ async def test_a_reversible_file_write_runs_without_a_token(monkeypatch):
 
     monkeypatch.setattr(ai_tools, "commit_github_repository_file", _commit)
     monkeypatch.setattr(
-        "app.plugins.github.branch_protection.protected_branch_reason", _not_protected
+        "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _not_protected
     )
     monkeypatch.setattr(ai_tools, "_verified_write_result", _passthrough)
 
@@ -275,7 +275,7 @@ async def _passthrough(_user_id, _tool, _data, result):
 
 @pytest.mark.asyncio
 async def test_github_repository_file_create_omits_existing_sha(monkeypatch):
-    from app.plugins.github import writes
+    from app.user.plugins.inbuilt.github import writes
 
     FakeClient.responses = [FakeResponse({
         "content": {
@@ -302,7 +302,7 @@ async def test_github_repository_file_create_omits_existing_sha(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_github_repository_file_create_refuses_existing_sha(monkeypatch):
-    from app.plugins.github import writes
+    from app.user.plugins.inbuilt.github import writes
 
     monkeypatch.setattr(writes, "_github_token", lambda user_id: "access-token")
     with pytest.raises(ValueError, match="must not specify"):

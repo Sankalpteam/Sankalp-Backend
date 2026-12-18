@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import httpx
 
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     MAX_REPOSITORY_FILE_BYTES,
     _github_headers,
     _github_token,
@@ -429,7 +429,7 @@ async def github_merge_pull_request(
 
     # Ask before merging, not after: GitHub's 405 says "conflicts or checks", which is
     # neither the name of the check that failed nor whether it is still running.
-    from app.plugins.github.checks_gate import merge_blockers
+    from app.user.plugins.inbuilt.github.checks_gate import merge_blockers
 
     blockers = await merge_blockers(user, repo, number)
     if blockers:

@@ -13,7 +13,7 @@ import json
 import pytest
 
 from app.ai.execution import action_chips, tools
-from app.plugins.github.chat_tools import _format_github_result
+from app.user.plugins.inbuilt.github.chat_tools import _format_github_result
 
 
 @pytest.fixture(autouse=True)

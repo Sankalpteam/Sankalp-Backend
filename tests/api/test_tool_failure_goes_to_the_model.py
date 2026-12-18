@@ -24,7 +24,7 @@ from app.ai.execution.tool_failure import (
     record_tool_failure,
     take_tool_failure,
 )
-from app.plugins.github.chat_tools import _format_github_result
+from app.user.plugins.inbuilt.github.chat_tools import _format_github_result
 
 
 def test_a_failed_call_returns_no_user_facing_sentence() -> None:

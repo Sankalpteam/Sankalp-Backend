@@ -19,7 +19,7 @@ import asyncio
 import pytest
 
 from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
-from app.plugins.github import service
+from app.user.plugins.inbuilt.github import service
 
 
 def _run(coro):

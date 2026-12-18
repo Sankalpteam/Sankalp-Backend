@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 
 from app.agents import load
-from app.plugins.email import email_tools
+from app.user.plugins.inbuilt.email import email_tools
 
 
 WRITES = (

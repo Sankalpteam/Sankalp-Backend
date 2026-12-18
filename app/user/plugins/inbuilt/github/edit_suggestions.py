@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     MAX_REPOSITORY_FILE_BYTES,
     _redact_repository_secrets,
 )

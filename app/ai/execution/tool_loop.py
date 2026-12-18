@@ -117,7 +117,7 @@ _TOKEN_IN_PAYLOAD = frozenset(
 # the moment a third write joined the plugin's held set the two disagreed: the registry gate would
 # have fired first and the plugin's hold - the one that actually stores the proposal - never ran.
 def _holding_write_tools() -> frozenset[str]:
-    from app.plugins.github.chat_tools import _WRITE_TOOLS
+    from app.user.plugins.inbuilt.github.chat_tools import _WRITE_TOOLS
 
     return frozenset(_WRITE_TOOLS)
 
@@ -460,7 +460,7 @@ async def dispatch_tool(
         }
 
     if name in _EMAIL_TOOL_NAMES:
-        from app.plugins.email.email_tools import execute_email_tool
+        from app.user.plugins.inbuilt.email.email_tools import execute_email_tool
 
         return await execute_email_tool(
             user_id, conversation_id, name, arguments, original_message=original_message
@@ -486,7 +486,7 @@ async def dispatch_tool(
         }
 
     if name in _GITHUB_TOOL_NAMES:
-        from app.plugins.github.chat_tools import _execute_github_tool
+        from app.user.plugins.inbuilt.github.chat_tools import _execute_github_tool
 
         return await _execute_github_tool(user_id, name, arguments)
 

@@ -10,7 +10,7 @@ from app.ai.execution.connector_authorization import authorize_tool
 from pydantic import BaseModel, Field
 from app.api.security.errors import provider_failure
 
-from app.plugins.github.service import (
+from app.user.plugins.inbuilt.github.service import (
     list_github_issues,
     list_github_pull_requests,
     list_github_repositories,
@@ -20,7 +20,7 @@ from app.plugins.github.service import (
     list_github_repository_commits,
     compare_github_repository_commits,
 )
-from app.plugins.github.writes import (
+from app.user.plugins.inbuilt.github.writes import (
     GitHubRepositoryWriteConflict,
     github_comment_issue_or_pr,
     github_create_issue,
@@ -275,7 +275,7 @@ async def github_probe(request: dict) -> dict[str, object]:
     answered 404 and the Plugins screen fell back to "Status unknown" - which looks exactly like an
     account that has never been connected, for one that has.
     """
-    from app.plugins.github.service import _github_token
+    from app.user.plugins.inbuilt.github.service import _github_token
 
     user_id = str((request or {}).get("user_id") or "").strip()
     if not user_id:
@@ -300,7 +300,7 @@ async def github_status(user_id: str = "") -> dict[str, object]:
     "status unknown". Gmail and Zoho Mail already answered this shape; GitHub had no status route at
     all, so a connected account showed Connect.
     """
-    from app.plugins.github.service import _github_token
+    from app.user.plugins.inbuilt.github.service import _github_token
 
     owner = str(user_id or "").strip()
     if not owner:

@@ -16,8 +16,8 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from app.plugins.github import service
-from app.plugins.github.chat_tools import _format_github_result
+from app.user.plugins.inbuilt.github import service
+from app.user.plugins.inbuilt.github.chat_tools import _format_github_result
 
 
 class _Response:

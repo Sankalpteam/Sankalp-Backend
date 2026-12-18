@@ -27,7 +27,7 @@ from app.ai.execution.tool_registry import (
 )
 from app.capabilities.connectors.store import get_integration_token_metadata
 from app.ai.execution.tool_failure import take_tool_failure
-from app.plugins.github.chat_tools import _format_github_result
+from app.user.plugins.inbuilt.github.chat_tools import _format_github_result
 
 logger = logging.getLogger("sankalpvibe.vibe")
 

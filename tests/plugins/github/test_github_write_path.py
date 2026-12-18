@@ -14,7 +14,7 @@ from cryptography.fernet import Fernet
 from app.ai.execution import tools as ai_tools
 from app.ai.execution.tools import ToolResult
 from app.capabilities.connectors import store
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 @pytest.fixture(autouse=True)

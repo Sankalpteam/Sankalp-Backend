@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.plugins.github import chat_tools
+from app.user.plugins.inbuilt.github import chat_tools
 
 
 @pytest.mark.asyncio
@@ -15,7 +15,7 @@ async def test_a_commit_the_model_proposed_is_held(monkeypatch) -> None:
     model-proposed change is most likely to land.
     """
     monkeypatch.setattr(
-        "app.plugins.github.branch_protection.protected_branch_reason", _no_protection
+        "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _no_protection
     )
 
     result = await chat_tools._execute_github_tool(
@@ -42,7 +42,7 @@ async def test_a_commit_the_user_asked_for_runs(monkeypatch) -> None:
 
     monkeypatch.setattr(chat_tools, "run_tool_async", fake_run)
     monkeypatch.setattr(
-        "app.plugins.github.branch_protection.protected_branch_reason", _no_protection
+        "app.user.plugins.inbuilt.github.branch_protection.protected_branch_reason", _no_protection
     )
 
     result = await chat_tools._execute_github_tool(

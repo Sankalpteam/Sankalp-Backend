@@ -464,7 +464,7 @@ def test_a_pending_write_is_resolved_before_the_loop(tmp_path, monkeypatch) -> N
         lambda user_id, conversation_id: {"tool": "github_create_branch"},
     )
     monkeypatch.setattr(
-        "app.plugins.github.chat_tools.handle_github_chat_with_tools", fake_handler
+        "app.user.plugins.inbuilt.github.chat_tools.handle_github_chat_with_tools", fake_handler
     )
     monkeypatch.setattr(channel_common, "run_tool_loop", fake_loop)
     monkeypatch.setattr(whatsapp_ai_reply, "send_whatsapp_text_message", fake_send)
