@@ -4,8 +4,8 @@ import asyncio
 
 import httpx
 
-from app.web_research import tools
-from app.web_research.research import ResearchResult
+from app.tools.web_research import tools
+from app.tools.web_research.research import ResearchResult
 
 
 def _call(query: str, content=None, call_id: str | None = None) -> tools.SearchWebToolCall:

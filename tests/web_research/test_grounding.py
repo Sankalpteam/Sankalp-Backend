@@ -1,6 +1,6 @@
 import pytest
 
-from app.web_research.grounding import (
+from app.tools.web_research.grounding import (
     GroundedEvidence,
     append_sources,
     extract_sources,
@@ -138,7 +138,7 @@ def test_extract_sources_parses_deterministic_source_list() -> None:
 
 
 def test_split_grounded_sources_returns_numbered_links_and_preserves_unparsed_text() -> None:
-    from app.web_research.grounding import split_grounded_sources
+    from app.tools.web_research.grounding import split_grounded_sources
 
     text = "\n".join([
         "Current answer.",

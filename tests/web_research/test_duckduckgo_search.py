@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from app.ai.execution.tool_loop import ALWAYS_ON_TOOL_NAMES
-from app.web_research.research import (
+from app.tools.web_research.research import (
     DuckDuckGoResearchProvider,
     parse_duckduckgo_results,
 )

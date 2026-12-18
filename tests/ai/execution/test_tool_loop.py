@@ -57,8 +57,8 @@ async def test_dispatch_routes_core_text_tools(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_dispatch_routes_search_web(monkeypatch) -> None:
-    from app.web_research.research import ResearchResult
-    from app.web_research.tools import SearchWebToolResult
+    from app.tools.web_research.research import ResearchResult
+    from app.tools.web_research.tools import SearchWebToolResult
 
     async def fake_search(call):
         assert call.query == "latest Sankalp news"
@@ -66,7 +66,7 @@ async def test_dispatch_routes_search_web(monkeypatch) -> None:
             status="ok", results=(ResearchResult(title="T", url="http://x", snippet="s"),)
         )
 
-    monkeypatch.setattr("app.web_research.tools.execute_search_web_call", fake_search)
+    monkeypatch.setattr("app.tools.web_research.tools.execute_search_web_call", fake_search)
 
     result = await tool_loop.dispatch_tool("u1", "c1", "search_web", {"query": "latest Sankalp news"})
     assert result["ok"] is True
@@ -75,12 +75,12 @@ async def test_dispatch_routes_search_web(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_dispatch_reports_unavailable_search(monkeypatch) -> None:
-    from app.web_research.tools import SearchWebToolResult
+    from app.tools.web_research.tools import SearchWebToolResult
 
     async def fake_search(call):
         return SearchWebToolResult(status="unavailable")
 
-    monkeypatch.setattr("app.web_research.tools.execute_search_web_call", fake_search)
+    monkeypatch.setattr("app.tools.web_research.tools.execute_search_web_call", fake_search)
 
     result = await tool_loop.dispatch_tool("u1", "c1", "search_web", {"query": "x"})
     assert result["ok"] is False

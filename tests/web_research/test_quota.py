@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.web_research import quota
+from app.tools.web_research import quota
 
 
 @pytest.fixture

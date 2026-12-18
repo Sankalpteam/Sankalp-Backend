@@ -14,7 +14,7 @@ from app.user.chat.approvals import router as approvals_router
 from app.api.security.auth import extract_principal, validate_production_security_config
 from app.user.content.capabilities import router as capabilities_router
 from app.user.chat.agent_async import router as agent_async_router
-from app.web_research.api import router as web_research_router
+from app.tools.web_research.api import router as web_research_router
 from app.user.chat.chat import router as chat_router
 from app.user.connectors.connector_security import enforce_connector_user_scope
 from app.user.chat.conversations import page_router, router as conversations_router

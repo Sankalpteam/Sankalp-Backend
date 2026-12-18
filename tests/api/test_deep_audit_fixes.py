@@ -82,7 +82,7 @@ def test_the_api_still_requires_a_token_when_auth_is_required(monkeypatch) -> No
 
 
 def test_a_malformed_feed_is_a_runtime_error_not_a_name_error() -> None:
-    from app.web_research import research
+    from app.tools.web_research import research
 
     provider = research.GoogleNewsRssResearchProvider()
 

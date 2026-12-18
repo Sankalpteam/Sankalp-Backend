@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.web_research.fast_path import search_query_from
-from app.web_research.research import build_research_query_variants
+from app.tools.web_research.fast_path import search_query_from
+from app.tools.web_research.research import build_research_query_variants
 
 
 @pytest.mark.parametrize(

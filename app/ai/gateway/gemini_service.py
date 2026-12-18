@@ -33,18 +33,18 @@ BUSY_MESSAGE = (
 class ModelBusyError(RuntimeError):
     """A transient provider outage or rate limit allows bounded fallback."""
 
-from app.web_research.grounding import (
+from app.tools.web_research.grounding import (
     GroundedEvidence,
     append_sources,
     build_grounded_prompt_instruction,
 )
-from app.web_research.tools import (
+from app.tools.web_research.tools import (
     build_search_web_function_response,
     build_search_web_tools,
     execute_search_web_call,
     extract_search_web_call,
 )
-from app.web_research.research import ResearchResult
+from app.tools.web_research.research import ResearchResult
 from app.ai.gateway.observability import (
     add_model_usage,
     measured_model_call,

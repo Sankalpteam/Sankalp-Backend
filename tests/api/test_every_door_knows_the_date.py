@@ -49,7 +49,7 @@ def test_the_channels_use_the_builder() -> None:
 
 
 def test_the_web_research_answer_uses_the_builder() -> None:
-    from app.web_research import fast_path
+    from app.tools.web_research import fast_path
 
     assert "Today is" in fast_path._instruction("")
     assert "conversation_instruction(" in inspect.getsource(fast_path._instruction)

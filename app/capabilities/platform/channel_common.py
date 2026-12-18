@@ -11,7 +11,7 @@ from app.ai.execution.request_context import conversation_instruction
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
 from app.ai.execution.reply_guard import guard_reply, looks_like_raw_research
 from app.user.plugins.inbuilt.github.chat_tools import handle_github_chat_with_tools
-from app.web_research.fast_path import answer_instead_of_promise
+from app.tools.web_research.fast_path import answer_instead_of_promise
 from app.ai.execution.tool_loop import run_tool_loop
 from app.ai.gateway.service import generate_reply
 from app.ai.memory.conversation_store import ConversationStore

@@ -32,7 +32,7 @@ def _patch_search(monkeypatch, payload):
     async def fake_call(call):
         return payload
 
-    import app.web_research.tools as tools
+    import app.tools.web_research.tools as tools
 
     monkeypatch.setattr(tools, "execute_search_web_call", fake_call)
 

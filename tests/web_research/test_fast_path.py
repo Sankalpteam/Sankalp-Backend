@@ -15,9 +15,9 @@ import asyncio
 
 import pytest
 
-from app.web_research import fast_path
-from app.web_research.research import ResearchResult
-from app.web_research.tools import SearchWebToolResult
+from app.tools.web_research import fast_path
+from app.tools.web_research.research import ResearchResult
+from app.tools.web_research.tools import SearchWebToolResult
 
 PROMISES = ("one moment", "ಒಂದು ಕ್ಷಣ", "i will fetch", "i'll fetch", "kodu", "fetch it")
 

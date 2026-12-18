@@ -507,7 +507,7 @@ async def dispatch_tool(
         # sentence boundary - and running the search here instead would leave all of that
         # guarding a path nobody uses.
         from app.agents import web_supervisor
-        from app.web_research.tools import SearchWebToolCall, execute_search_web_call
+        from app.tools.web_research.tools import SearchWebToolCall, execute_search_web_call
 
         supervisor = web_supervisor()
         # The supervisor reads an iterable of results, so the wrapper hands it the list and

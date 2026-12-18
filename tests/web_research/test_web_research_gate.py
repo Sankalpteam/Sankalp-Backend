@@ -14,7 +14,7 @@ from __future__ import annotations
 import pytest
 
 from app.ai.execution.tool_loop import model_tool_declarations
-from app.web_research.tools import wants_web_research
+from app.tools.web_research.tools import wants_web_research
 
 
 def _names(declarations: list[dict]) -> list[str]:

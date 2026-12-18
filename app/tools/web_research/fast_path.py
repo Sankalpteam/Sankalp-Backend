@@ -23,9 +23,9 @@ import re
 from app.ai.gateway.service import generate_reply
 from app.ai.quality.promise import is_promise
 from app.ai.execution.text_match import subject_of
-from app.web_research.grounding import GroundedEvidence, append_sources
-from app.web_research.research import format_results
-from app.web_research.tools import (
+from app.tools.web_research.grounding import GroundedEvidence, append_sources
+from app.tools.web_research.research import format_results
+from app.tools.web_research.tools import (
     SearchWebToolCall,
     execute_search_web_call,
     wants_web_research,

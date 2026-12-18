@@ -6,8 +6,8 @@ import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
 
-from app.web_research import api
-from app.web_research.research import ResearchResult
+from app.tools.web_research import api
+from app.tools.web_research.research import ResearchResult
 
 
 def test_research_endpoint_returns_sources(monkeypatch: pytest.MonkeyPatch) -> None:

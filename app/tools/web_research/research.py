@@ -188,7 +188,7 @@ class TavilyResearchProvider(ResearchProvider):
             "Content-Type": "application/json",
             "User-Agent": "Sankalp-Research/1.0",
         }
-        from app.web_research.quota import take_tavily_request_credit
+        from app.tools.web_research.quota import take_tavily_request_credit
 
         if not take_tavily_request_credit():
             logger.info("Tavily allowance spent; skipping this request")
@@ -271,7 +271,7 @@ class BrightDataSerpProvider(ResearchProvider):
 
         # One credit, one request. If this month's allowance is spent the provider simply
         # answers nothing and the keyless sources carry the turn.
-        from app.web_research.quota import take_serp_request_credit
+        from app.tools.web_research.quota import take_serp_request_credit
 
         if not take_serp_request_credit():
             logger.info("SERP allowance spent; skipping this request")
@@ -919,7 +919,7 @@ def build_free_research_provider() -> MultiSourceResearchProvider:
     Everything after it is keyless, so the answer never depends on a paid provider being
     available.
     """
-    from app.web_research.quota import take_serp_credit, take_tavily_credit  # noqa: F401
+    from app.tools.web_research.quota import take_serp_credit, take_tavily_credit  # noqa: F401
 
     providers: list[ResearchProvider] = []
 

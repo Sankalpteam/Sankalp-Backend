@@ -1,6 +1,6 @@
 import pytest
 
-from app.web_research.research import HttpResearchProvider
+from app.tools.web_research.research import HttpResearchProvider
 
 
 def test_research_provider_rejects_excessive_timeout() -> None:

@@ -11,7 +11,7 @@ import httpx
 
 logger = logging.getLogger("sankalpvibe.research")
 
-from app.web_research.research import ResearchResult, build_free_research_provider
+from app.tools.web_research.research import ResearchResult, build_free_research_provider
 from app.ai.gateway.ai_rules import SEARCH_INVALID_QUERY, SEARCH_NO_RESULTS, SEARCH_UNAVAILABLE
 
 MAX_SEARCH_QUERY_LENGTH = 500

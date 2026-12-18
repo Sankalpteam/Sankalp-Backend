@@ -529,7 +529,7 @@ def _default_searcher() -> Callable[..., Any]:
     """The research provider that already exists, so there is one search implementation."""
 
     async def run(query: str, limit: int) -> list[Any]:
-        from app.web_research.research import DuckDuckGoResearchProvider
+        from app.tools.web_research.research import DuckDuckGoResearchProvider
 
         return await DuckDuckGoResearchProvider().search(query, limit=limit)
 
