@@ -83,3 +83,51 @@ async def send(user_id: str, method: str, path: str, payload: dict[str, Any] | N
         )
         response.raise_for_status()
         return response.json() if response.content else {}
+
+
+async def resolve_repository(user_id: str, repository: str) -> str:
+    """owner/name from whatever the person typed.
+
+    People say "Indo", not "someone/Indo" - the owner is the account they are already signed in as,
+    and asking them for it is asking them to repeat something we know. A name with no owner is looked
+    up in their own repositories, which is also the only list that could match: a bare "Indo" must
+    never resolve to a repository belonging to someone else.
+
+    Raises ValueError when nothing matches, naming what was searched, so the answer can say "you have
+    no repository called X" instead of "not found", which sounds like the tool broke.
+    """
+    from app.user.plugins.inbuilt.github import validation
+
+    wanted = (repository or "").strip()
+    if not wanted:
+        raise ValueError("repository is required")
+    if "/" in wanted:
+        return validation.validated_repository(wanted)
+
+    page = 1
+    names: list[str] = []
+    while page <= 5:
+        batch = await send(
+            user_id,
+            "GET",
+            "/user/repos",
+            {"per_page": 100, "page": page, "sort": "updated", "affiliation": "owner,collaborator,organization_member"},
+        )
+        if not isinstance(batch, list) or not batch:
+            break
+        for item in batch:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name") or "")
+            full = str(item.get("full_name") or "")
+            names.append(name)
+            if name.casefold() == wanted.casefold() and full:
+                return full
+        if len(batch) < 100:
+            break
+        page += 1
+
+    raise ValueError(
+        f"no repository called {wanted!r} in this account - ask for the exact name, "
+        "or use owner/name"
+    )
