@@ -14,7 +14,7 @@ import pytest
 
 from app.agents import load
 
-auditor = load("27_master_kingdom_health_auditor")
+from app.server import health as auditor
 
 KOLKATA = ZoneInfo("Asia/Kolkata")
 

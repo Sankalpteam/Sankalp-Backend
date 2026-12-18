@@ -120,7 +120,10 @@ def quota_guard() -> ModuleType:
 
 
 def kingdom_auditor() -> ModuleType:
-    return load("27_master_kingdom_health_auditor")
+    # Moved to app/server/health.py. "Is the system well?" is a server question.
+    from app.server import health
+
+    return health
 
 
 def capability_gate() -> ModuleType:
