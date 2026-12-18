@@ -30,7 +30,7 @@ from app.capabilities.connectors.store import (
 )
 from app.user.plugins.inbuilt.email.email_tools import handle_email_chat
 from app.tools.web_research.grounding import split_grounded_sources
-from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
+from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
 logger = logging.getLogger("sankalpvibe.chat.stream")
 

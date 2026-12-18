@@ -34,7 +34,7 @@ from app.capabilities.media.document_extract import (
 from app.capabilities.media.vision import ALLOWED_IMAGE_MIMES, MAX_IMAGE_BYTES
 from app.tools.web_research.fast_path import answer_instead_of_promise
 from app.tools.web_research.grounding import split_grounded_sources
-from app.api.security.dependencies import current_user_id
+from app.server.security.dependencies import current_user_id
 from app.ai.gateway.gemini_service import ModelBusyError
 from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction

@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from app.storage import database
 from app.storage.migrations import ensure_schema
-from app.api.security.dependencies import current_user_id
+from app.server.security.dependencies import current_user_id
 
 router = APIRouter(tags=["notifications"])
 

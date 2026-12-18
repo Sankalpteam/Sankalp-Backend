@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.channels.instagram.capabilities.instagram_insights import get_account_insights, get_media_insights
-from app.api.security.errors import provider_failure
+from app.server.security.errors import provider_failure
 
 router = APIRouter(prefix="/integrations/instagram/insights", tags=["instagram-insights"])
 

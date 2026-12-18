@@ -45,7 +45,7 @@ from app.user.vibe.voice.voice_registry import (
     ready_event,
 )
 
-from app.api.security.errors import provider_failure
+from app.server.security.errors import provider_failure
 
 router = APIRouter(tags=["capabilities"])
 

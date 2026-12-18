@@ -2,7 +2,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from app.api.security.network_security import (
+from app.server.security.network_security import (
     allowed_origins,
     configure_network_security,
     validate_network_security_config,
@@ -187,7 +187,7 @@ def test_the_origin_the_web_is_actually_served_from_is_allowed() -> None:
     integration.
     """
 
-    from app.api.security.network_security import allowed_origins
+    from app.server.security.network_security import allowed_origins
 
     origins = allowed_origins()
 
@@ -197,7 +197,7 @@ def test_the_origin_the_web_is_actually_served_from_is_allowed() -> None:
 def test_the_origins_it_replaced_still_work() -> None:
     """The move is not finished; both hosts are live and both have to answer."""
 
-    from app.api.security.network_security import allowed_origins
+    from app.server.security.network_security import allowed_origins
 
     origins = allowed_origins()
 

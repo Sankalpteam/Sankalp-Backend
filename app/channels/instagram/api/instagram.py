@@ -14,7 +14,7 @@ from app.channels.instagram.capabilities.instagram import (
     publish_media,
 )
 from app.capabilities.connectors.store import create_oauth_state
-from app.api.security.errors import provider_failure
+from app.server.security.errors import provider_failure
 
 router = APIRouter(prefix="/integrations/instagram", tags=["instagram"])
 

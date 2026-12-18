@@ -91,7 +91,7 @@ def test_a_key_authenticates_and_a_revoked_one_does_not(client) -> None:
     The authenticate path existed in the store and nothing called it: a developer could mint a key,
     copy it, and have nowhere to use it.
     """
-    from app.api.security.auth import extract_principal
+    from app.server.security.auth import extract_principal
 
     created = client.post("/v1/keys", headers=_h("u1"), json={"name": "server"}).json()
 
@@ -104,7 +104,7 @@ def test_a_key_authenticates_and_a_revoked_one_does_not(client) -> None:
 
 
 def test_an_unknown_key_is_refused(client) -> None:
-    from app.api.security.auth import extract_principal
+    from app.server.security.auth import extract_principal
 
     with pytest.raises(ValueError):
         extract_principal("Bearer sk_live_thiswasneverissued")

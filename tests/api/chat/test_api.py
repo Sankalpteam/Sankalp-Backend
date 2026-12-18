@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.ai.memory.conversation_store import ConversationStore
-from app.api.security.request_context import clear_principal_id, get_principal_id, require_principal_id, set_principal_id
+from app.server.security.request_context import clear_principal_id, get_principal_id, require_principal_id, set_principal_id
 from app.ai.execution import request_context as ai_request_context
 from app.main import app
 

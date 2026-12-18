@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 
 from app.channels.instagram.ai_reply import process_instagram_webhook
 from app.channels.instagram.capabilities.instagram_webhooks import normalize_event, verify_challenge, verify_signature
-from app.api.security.errors import provider_failure
+from app.server.security.errors import provider_failure
 
 router = APIRouter(prefix="/integrations/instagram/webhook", tags=["instagram-webhooks"])
 

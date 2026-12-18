@@ -11,7 +11,7 @@ from app.capabilities.connectors.integrations import (
 )
 from app.capabilities.connectors.store import create_oauth_state
 from secrets import token_urlsafe
-from app.api.security.errors import provider_failure
+from app.server.security.errors import provider_failure
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
 router.include_router(github_router)

@@ -18,7 +18,7 @@ from typing import Any
 
 from fastapi import HTTPException, Request
 
-from app.api.security.dependencies import enforce_user_match
+from app.server.security.dependencies import enforce_user_match
 
 logger = logging.getLogger("sankalpvibe.connector_security")
 

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from app.ai.memory.conversation_store import ConversationStore
 from app.user.chat.share_page import render_not_found, render_share_page
-from app.api.security.dependencies import current_user_id
+from app.server.security.dependencies import current_user_id
 
 router = APIRouter(tags=["conversations"])
 _store = ConversationStore()

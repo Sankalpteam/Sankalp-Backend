@@ -5,7 +5,7 @@ from __future__ import annotations
 import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
+from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
 from app.user.plugins.inbuilt.zoho_mail.service import (
     get_message_content,

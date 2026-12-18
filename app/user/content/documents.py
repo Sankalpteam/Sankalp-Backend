@@ -5,7 +5,7 @@ import base64
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
-from app.api.security.dependencies import current_user_id
+from app.server.security.dependencies import current_user_id
 from app.capabilities.media.document_extract import MAX_DOCUMENT_BYTES, extract_document
 
 

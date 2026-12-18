@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.channels.instagram.capabilities.instagram_automation import plan_automation
 from app.channels.instagram.capabilities.instagram_comments import reply_to_comment
 from app.channels.instagram.capabilities.instagram_messaging import send_text_message
-from app.api.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
+from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
 router = APIRouter(prefix="/integrations/instagram/automation", tags=["instagram-automation"])
 
