@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 
 from app.ai.memory.conversation_store import ConversationStore
-from app.capabilities.platform import channel_common
+from app.channels import channel_common
 
 
 def _wire(tmp_path, monkeypatch, *, model_reply: str | None = None):

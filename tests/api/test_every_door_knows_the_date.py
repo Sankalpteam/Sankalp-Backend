@@ -42,7 +42,7 @@ def test_the_streaming_endpoint_uses_the_builder() -> None:
 
 
 def test_the_channels_use_the_builder() -> None:
-    from app.capabilities.platform import channel_common
+    from app.channels import channel_common
 
     assert "Today is" in channel_common._instruction("")
     assert "conversation_instruction(" in inspect.getsource(channel_common._instruction)

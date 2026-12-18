@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.capabilities.platform.channel_common import channel_owner
+from app.channels.channel_common import channel_owner
 
 
 def test_without_an_owner_the_channel_answers_as_itself(monkeypatch) -> None:

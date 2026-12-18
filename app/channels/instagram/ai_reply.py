@@ -4,7 +4,7 @@ import logging
 import os
 from typing import Any
 
-from app.capabilities.platform.channel_common import (
+from app.channels.channel_common import (
     _enabled,
     _generate_with_history,
     _owner_user_id,

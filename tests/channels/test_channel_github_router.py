@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.capabilities.platform import channel_common
+from app.channels import channel_common
 
 
 @pytest.mark.asyncio

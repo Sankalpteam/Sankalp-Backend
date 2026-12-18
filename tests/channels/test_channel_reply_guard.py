@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.capabilities.platform.channel_common import looks_like_raw_research
+from app.channels.channel_common import looks_like_raw_research
 
 
 @pytest.mark.parametrize(

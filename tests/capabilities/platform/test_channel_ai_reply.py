@@ -2,7 +2,7 @@ import asyncio
 
 from app.ai.memory.conversation_store import ConversationStore
 from app.capabilities.connectors import store
-from app.capabilities.platform import channel_common
+from app.channels import channel_common
 from app.channels.instagram import ai_reply as instagram_ai_reply
 from app.channels.telegram import ai_reply as telegram_ai_reply
 from app.channels.whatsapp import ai_reply as whatsapp_ai_reply

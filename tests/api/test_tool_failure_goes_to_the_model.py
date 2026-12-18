@@ -72,7 +72,7 @@ def test_an_empty_reason_adds_nothing() -> None:
 
 def test_every_surface_passes_the_reason_to_the_model() -> None:
     from app.user.chat import chat, platform
-    from app.capabilities.platform import channel_common
+    from app.channels import channel_common
 
     for source in (
         inspect.getsource(chat),
@@ -90,7 +90,7 @@ def test_an_empty_reply_is_not_an_answer() -> None:
     person is left looking at nothing with no way to know whether anything happened.
     """
     from app.user.chat import chat, platform
-    from app.capabilities.platform import channel_common
+    from app.channels import channel_common
 
     for source in (
         inspect.getsource(chat),

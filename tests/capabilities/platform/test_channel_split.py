@@ -11,7 +11,7 @@ wrong in Kannada.
 
 from __future__ import annotations
 
-from app.capabilities.platform.channel_common import split_reply
+from app.channels.channel_common import split_reply
 
 
 def test_a_short_answer_is_one_message() -> None:

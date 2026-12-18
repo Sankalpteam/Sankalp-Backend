@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.capabilities.platform import channel_common
+from app.channels import channel_common
 
 
 def test_the_guard_is_given_an_identifier_it_understands() -> None:

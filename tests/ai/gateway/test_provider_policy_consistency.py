@@ -5,7 +5,7 @@ import pytest
 
 from app.ai.gateway import provider_policy, service
 from app.ai.execution import tool_loop
-from app.capabilities.platform import channel_common
+from app.channels import channel_common
 
 
 @pytest.mark.parametrize(
