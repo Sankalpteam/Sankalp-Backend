@@ -16,7 +16,7 @@ from fastapi.testclient import TestClient
 
 from app.agents import load
 
-arbiter = load("09_token_budget_arbiter")
+from app.ai.execution import budget as arbiter
 
 SECRET = "x" * 32
 

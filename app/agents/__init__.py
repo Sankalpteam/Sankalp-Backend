@@ -74,7 +74,10 @@ def condenser() -> ModuleType:
 
 
 def arbiter() -> ModuleType:
-    return load("09_token_budget_arbiter")
+    # Moved to app/ai/execution/budget.py, beside the loop that spends it.
+    from app.ai.execution import budget
+
+    return budget
 
 
 def model_arbiter() -> ModuleType:
