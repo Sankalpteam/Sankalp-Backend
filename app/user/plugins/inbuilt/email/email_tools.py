@@ -284,9 +284,9 @@ def _sanitize_for_model(value: Any) -> Any:
 
 
 def _mail_supervisor() -> Any:
-    from app.agents import mail_supervisor
+    from app.user.plugins.inbuilt.email import supervisor as mail_supervisor
 
-    return mail_supervisor()
+    return mail_supervisor
 
 
 async def execute_email_tool(
@@ -659,9 +659,9 @@ async def handle_email_chat_with_tools(
     # The gate can only refuse here; it never lets through something the check above would
     # have rejected.
     if EMAIL_CONTEXT_RE.search(text):
-        from app.agents import capability_gate
+        from app.ai.execution import capability_gate
 
-        if not capability_gate().wants(text, capability_gate().MAIL):
+        if not capability_gate.wants(text, capability_gate.MAIL):
             return None
 
     from app.ai.gateway.gemini_service import generate_gemini_function_call_reply, run_with_provider_fallback
