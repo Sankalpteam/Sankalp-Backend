@@ -20,7 +20,7 @@ import pytest
 
 from app.agents import load
 
-sentinel = load("02_inquisitor_sentinel")
+from app.server import injection_guard as sentinel
 
 
 @pytest.fixture(autouse=True)

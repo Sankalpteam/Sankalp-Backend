@@ -39,7 +39,11 @@ def gatekeeper() -> ModuleType:
 
 
 def sentinel() -> ModuleType:
-    return load("02_inquisitor_sentinel")
+    # Moved to app/server/injection_guard.py. It reads a request for prompt injection - normalise,
+    # detect, judge - which is ingress defence, the same work as the rate limiter beside it.
+    from app.server import injection_guard
+
+    return injection_guard
 
 
 def vault() -> ModuleType:

@@ -124,7 +124,7 @@ def process(
 
     # 02 - the intent reader. An attack is refused, not sanitised: the user is told in their
     # own language and the provider is never called.
-    guard = _module(_sentinel, "02_inquisitor_sentinel")
+    guard = _module(_sentinel, "injection_guard")
 
     if guard is not None and guard.enabled():
         verdict = guard.evaluate(prompt)
