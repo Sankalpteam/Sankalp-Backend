@@ -8,12 +8,26 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
 
 MAX_BYTES = 400_000
 
 
 async def run(user_id: str, repository: str, path: str, ref: str = "") -> dict[str, Any]:
+    # Shape first, then lookup, for the same reason as the listing tools: a lookup needs the account's
+    # token, and a caller who mistyped a name should not be told to reconnect GitHub.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
+
+    path = validation.validated_repository_path(path)
+    if not path:
+        raise ValueError("path must identify a file")
+
     params: dict[str, Any] = {}
     if ref:
         params["ref"] = ref
