@@ -12,9 +12,13 @@ from .. import client, errors
 async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, Any]:
     """Every branch, not the first page of them.
 
-    Deleting "all but main" needs the whole list; a single page of thirty would have deleted thirty and
-    reported the repository clean.
+    Deleting "all but main" needs the whole list, and so does "how many branches are there" - a page of
+    thirty would answer both wrongly and sound certain doing it.
+
+    per_page is what the caller asked to see, not what to fetch: a hundred are fetched per request and
+    the loop continues until a short page arrives, so the count is the repository's, not the limit's.
     """
+    wanted = max(1, int(per_page))
     branches: list[dict[str, Any]] = []
     page = 1
     while page <= 10:
@@ -23,7 +27,7 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
                 user_id,
                 f"/repos/{repository}/branches",
                 page=page,
-                per_page=min(100, max(1, int(per_page))),
+                per_page=100,
             )
         except httpx.HTTPStatusError as exc:
             return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
@@ -41,4 +45,13 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
         if len(items) < 100:
             break
         page += 1
-    return {"ok": True, "repository": repository, "branches": branches, "count": len(branches)}
+
+    total = len(branches)
+    return {
+        "ok": True,
+        "repository": repository,
+        "branches": branches[:wanted],
+        "count": total,
+        "total": total,
+        "shown": min(wanted, total),
+    }
