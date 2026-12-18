@@ -823,12 +823,15 @@ async def _github_create_branch(payload: str) -> str:
     user_id = str(data.get("user_id", "")).strip()
     if not user_id:
         raise ValueError("user_id is required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/create_branch.py
+    from app.user.plugins.inbuilt.github.tools import create_branch
+
     spec = get_tool_spec("github_create_branch")
     held = _hold_write(data, user_id, "github_create_branch")
     if held is not None:
         return held
     result = await _run_async(
-        write_github_create_branch(
+        create_branch.run(
             user_id=user_id,
             repository=str(data.get("repository", "")),
             branch=str(data.get("branch", "")),

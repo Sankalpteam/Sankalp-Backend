@@ -59,7 +59,9 @@ def test_an_explicit_request_runs_without_a_confirmation(monkeypatch):
         seen.append(kwargs)
         return _branch_result(kwargs["repository"], kwargs["branch"])
 
-    monkeypatch.setattr(ai_tools, "write_github_create_branch", _fake_write)
+    from app.user.plugins.inbuilt.github.tools import create_branch as _create_branch_tool
+
+    monkeypatch.setattr(_create_branch_tool, "run", _fake_write)
 
     result = asyncio.run(tool_loop.dispatch_tool(
         "u-1", "c-1", "github_create_branch",

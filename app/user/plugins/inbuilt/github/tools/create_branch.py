@@ -9,7 +9,9 @@ import httpx
 from .. import client, errors
 
 
-async def run(user_id: str, repository: str, branch: str, from_ref: str = "") -> dict[str, Any]:
+async def run(
+    user_id: str, repository: str, branch: str, from_ref: str = "", approved: bool = False
+) -> dict[str, Any]:
     """Create a branch pointing where from_ref points.
 
     from_ref defaults to the repository's default branch rather than the literal word "main": a
