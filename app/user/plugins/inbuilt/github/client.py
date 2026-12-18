@@ -88,10 +88,10 @@ async def send(user_id: str, method: str, path: str, payload: dict[str, Any] | N
 async def resolve_repository(user_id: str, repository: str) -> str:
     """owner/name from whatever the person typed.
 
-    People say "Indo", not "someone/Indo" - the owner is the account they are already signed in as,
-    and asking them for it is asking them to repeat something we know. A name with no owner is looked
-    up in their own repositories, which is also the only list that could match: a bare "Indo" must
-    never resolve to a repository belonging to someone else.
+    People say a repository's name, not "someone/that-name" - the owner is the account they are
+    already signed in as, and asking for it is asking them to repeat something we know. A name with
+    no owner is looked up in their own repositories, which is also the only list it may match: a bare
+    name must never resolve to a repository belonging to someone else.
 
     Raises ValueError when nothing matches, naming what was searched, so the answer can say "you have
     no repository called X" instead of "not found", which sounds like the tool broke.

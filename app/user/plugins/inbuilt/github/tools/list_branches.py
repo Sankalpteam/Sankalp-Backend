@@ -18,8 +18,8 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
     per_page is what the caller asked to see, not what to fetch: a hundred are fetched per request and
     the loop continues until a short page arrives, so the count is the repository's, not the limit's.
     """
-    # "Indo" is what a person says; the owner is the account they are already in. Resolved against
-    # their own repositories, so a bare name can never reach somebody else's.
+    # A name without an owner is what a person says; the owner is the account they are already in.
+    # Resolved against their own repositories, so a bare name can never reach somebody else's.
     repository = await client.resolve_repository(user_id, repository)
 
     wanted = max(1, int(per_page))
