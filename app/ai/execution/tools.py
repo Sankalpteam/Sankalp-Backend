@@ -354,9 +354,12 @@ async def _github_read_repository_file(payload: str) -> str:
     path = str(data.get("path", "")).strip()
     if not user_id or not repository or not path:
         raise ValueError("user_id, repository and file path are required")
+    # One tool, one file: app/user/plugins/inbuilt/github/tools/read_file.py
+    from app.user.plugins.inbuilt.github.tools import read_file
+
     spec = get_tool_spec("github_read_repository_file")
     result = await _run_async(
-        fetch_github_repository_file(user_id, repository, path, str(data.get("ref", ""))),
+        read_file.run(user_id, repository, path, str(data.get("ref", ""))),
         spec.timeout_seconds if spec else 30.0,
     )
     return json.dumps(result, ensure_ascii=False, sort_keys=True)
