@@ -32,13 +32,10 @@ import logging
 
 import httpx
 
-from app.user.plugins.inbuilt.github.service import (
-    _GITHUB_REPOS_BASE_URL,
-    _github_headers,
-    _github_token,
-    _validated_repository,
-    _validated_repository_ref,
-)
+from app.user.plugins.inbuilt.github import client as _client
+from app.user.plugins.inbuilt.github import validation as _validation
+
+_REPOS_URL = f"{_client.BASE_URL}/repos"
 
 logger = logging.getLogger("sankalpvibe.github.branch_protection")
 
@@ -46,12 +43,12 @@ logger = logging.getLogger("sankalpvibe.github.branch_protection")
 async def default_branch(user_id: str, repository: str) -> str:
     """The repository's default branch, or an empty string when it cannot be read."""
 
-    repo = _validated_repository(repository)
+    repo = _validation.validated_repository(repository)
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.get(
-                f"{_GITHUB_REPOS_BASE_URL}/{repo}",
-                headers=_github_headers(_github_token(user_id.strip())),
+                f"{_REPOS_URL}/{repo}",
+                headers=_client.headers(_client.token_for(user_id.strip())),
             )
             response.raise_for_status()
             body = response.json()
@@ -65,13 +62,13 @@ async def default_branch(user_id: str, repository: str) -> str:
 async def is_protected(user_id: str, repository: str, branch: str) -> bool:
     """Whether GitHub reports this branch as protected. Unknown reads as protected."""
 
-    repo = _validated_repository(repository)
+    repo = _validation.validated_repository(repository)
     try:
-        ref = _validated_repository_ref(branch)
+        ref = _validation.validated_repository_ref(branch)
         async with httpx.AsyncClient(timeout=15.0) as client:
             response = await client.get(
-                f"{_GITHUB_REPOS_BASE_URL}/{repo}/branches/{ref}",
-                headers=_github_headers(_github_token(user_id.strip())),
+                f"{_REPOS_URL}/{repo}/branches/{ref}",
+                headers=_client.headers(_client.token_for(user_id.strip())),
             )
             if response.status_code == 404:
                 # The branch does not exist yet. A write that creates it is creating

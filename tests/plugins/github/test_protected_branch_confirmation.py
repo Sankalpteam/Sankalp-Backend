@@ -120,7 +120,9 @@ def test_a_missing_branch_is_not_protected(monkeypatch) -> None:
             return _Response()
 
     monkeypatch.setattr(branch_protection.httpx, "AsyncClient", _Client)
-    monkeypatch.setattr(branch_protection, "_github_token", lambda _user: "token")
+    from app.user.plugins.inbuilt.github import client as _gh_client
+
+    monkeypatch.setattr(_gh_client, "token_for", lambda _user: "token")
 
     assert _run(branch_protection.is_protected("u1", "o/r", "new-branch")) is False
 
