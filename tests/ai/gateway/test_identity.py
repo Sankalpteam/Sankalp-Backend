@@ -10,7 +10,7 @@ from pathlib import Path
 from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, TOOL_SYSTEM_INSTRUCTION
 from app.ai.gateway.company_profile import APP_SITE, COMPANY_INSTRUCTION, COMPANY_SITE
 
-VOICE_SOURCE = Path(__file__).resolve().parents[3] / "app" / "user" / "voice" / "vibe.py"
+VOICE_SOURCE = Path(__file__).resolve().parents[3] / "app" / "user" / "vibe" / "vibe.py"
 
 
 def test_the_answer_path_names_the_assistant() -> None:

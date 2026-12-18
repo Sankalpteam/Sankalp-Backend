@@ -7,7 +7,7 @@ import asyncio
 
 import pytest
 
-from app.user.voice import vibe as vibe_module
+from app.user.vibe import vibe as vibe_module
 class FakeSocket:
     """Stands in for a WebSocket, recording what it was asked for."""
 
