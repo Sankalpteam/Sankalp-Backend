@@ -16,11 +16,12 @@ BASE_URL = "https://api.github.com"
 TIMEOUT_SECONDS = 20.0
 
 
-class GitHubNotConnected(RuntimeError):
+class GitHubNotConnected(ValueError):
     """No stored GitHub token for this account.
 
-    A configuration answer, not a server fault: the caller reports it as 400, and the sentence says
-    what to do rather than what broke.
+    A ValueError, not a RuntimeError, because every route already catches ValueError and answers 400 -
+    "GitHub is not connected for this account". A RuntimeError walked past those handlers and became a
+    500, which tells the person the server broke when nothing did.
     """
 
 
