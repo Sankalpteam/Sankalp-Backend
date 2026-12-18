@@ -43,12 +43,24 @@ def token_for(user_id: str) -> str:
         raise GitHubNotConnected(
             "GitHub is not connected for this account. Open Plugins, connect GitHub, then retry."
         )
-    access_token = str(getattr(row, "access_token", "") or "").strip()
-    if not access_token:
+    # The stored value is encrypted at rest. Returning it as it sits would send ciphertext to GitHub
+    # in an Authorization header - a 401 for every call, and a token that looks present everywhere it
+    # is checked. This is the one line that must not be skipped when the token read is rewritten.
+    from app.capabilities.connectors.integrations import _fernet
+
+    stored = getattr(row, "access_token", None)
+    if stored is None and isinstance(row, dict):
+        stored = row.get("access_token")
+    if not stored:
         raise GitHubNotConnected(
             "The saved GitHub authorization is empty. Open Plugins, choose GitHub, reconnect, then retry."
         )
-    return access_token
+    try:
+        return _fernet().decrypt(bytes(stored)).decode("utf-8")
+    except Exception as exc:  # noqa: BLE001 - any failure here means the same thing to the person
+        raise GitHubNotConnected(
+            "The saved GitHub authorization cannot be read. Open Plugins, choose GitHub, reconnect."
+        ) from exc
 
 
 def client() -> httpx.AsyncClient:
