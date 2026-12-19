@@ -1,0 +1,62 @@
+"""What github_delete_branch accepts."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+
+from ... import client, validation
+
+
+async def prepare(user_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    """The branches this call will delete, or ValueError naming what is wrong.
+
+    It took one branch, so "delete all branches except main" deleted one and reported success. Many is
+    the common case, so many is what it accepts.
+
+    An empty list is not a deletion. A request that resolves to no branch is answered as a request that
+    named no branch, because the loop running zero times and reporting success is true about the call
+    and false about the repository.
+
+    approved is checked last, and it is checked here rather than in the tool: deleting a branch cannot
+    be undone, so nothing may reach the HTTP call without a person having confirmed it.
+    """
+    raw = str(arguments.get("repository") or "").strip()
+    if "/" in raw:
+        repository = validation.validated_repository(raw)
+    elif validation.is_plausible_repository_name(raw):
+        repository = await client.resolve_repository(user_id, raw)
+    else:
+        raise ValueError("repository must use owner/name format")
+
+    keep = str(arguments.get("keep") or "").strip()
+    branches = arguments.get("branches") or []
+    single = str(arguments.get("branch") or "").strip()
+
+    targets: list[str] = []
+    if keep:
+        try:
+            listing = await client.get(user_id, f"/repos/{repository}/branches", per_page=100)
+        except httpx.HTTPStatusError as exc:
+            raise ValueError("I could not read that repository's branches") from exc
+        targets = [
+            str(item.get("name") or "")
+            for item in (listing if isinstance(listing, list) else [])
+            if isinstance(item, dict) and str(item.get("name") or "") not in {"", keep}
+        ]
+    elif branches:
+        targets = [str(name).strip() for name in branches if str(name or "").strip()]
+    elif single:
+        targets = [single]
+
+    if not targets:
+        raise ValueError(
+            "No branch was named, so nothing was deleted. Say which branch, or name the one to keep."
+        )
+
+    if not arguments.get("approved"):
+        raise PermissionError(
+            f"Deleting {len(targets)} branches cannot be undone. Confirm to continue."
+        )
+    return {"repository": repository, "targets": targets}

@@ -6,8 +6,9 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
-from ..models import BranchDeletion
+from ... import client, errors
+from . import prepare, present
+from ...models import BranchDeletion
 
 
 async def run(
@@ -91,4 +92,5 @@ async def run(
 
     result = record.as_dict()
     result.update({"ok": not record.failed, "repository": repository})
+    result["text"] = present.present(result)
     return result
