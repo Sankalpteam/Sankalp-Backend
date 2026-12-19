@@ -15,7 +15,9 @@ def present(result: dict[str, Any]) -> str:
     if not result.get("ok"):
         return str(result.get("message") or "I could not read that commit.")
 
-    commit = result.get("commit") or {}
+    # The tool returns the commit's fields at the top level; this looked for them under "commit" and
+    # found nothing, so the answer was empty. The nested shape is accepted too, for a caller that wraps.
+    commit = result.get("commit") or result
     sha = str(commit.get("sha") or "")[:7]
     author = str(commit.get("author") or "")
     date = str(commit.get("date") or "")[:10]

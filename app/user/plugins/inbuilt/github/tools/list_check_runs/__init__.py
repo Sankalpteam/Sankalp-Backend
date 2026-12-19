@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors, validation
 
 _FAILED = {"failure", "timed_out", "cancelled"}
 
