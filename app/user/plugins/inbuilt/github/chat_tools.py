@@ -639,6 +639,12 @@ def _format_github_result(name: str, result: dict[str, Any]) -> str:
         )
         return ""
 
+    # The tool decided how its answer reads; pass it on rather than reshaping it here. A list that
+    # arrives as a paragraph is a list somebody has to count, and the tool knows its own shape.
+    shown = str(result.get("text") or "").strip()
+    if shown:
+        return shown
+
     # Agent 11 already scrubbed this: home paths, credentials and an oversized diff are
     # handled there, so the text it produced is the one the model should read.
     sanitized = str(result.get("sanitized_text") or "").strip()
