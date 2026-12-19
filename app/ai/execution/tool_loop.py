@@ -80,9 +80,22 @@ def _sandbox_offered() -> bool:
 # Only these three: the supervisor is read-only by design, and every write still goes through
 # the plugin's approval flow.
 _GITHUB_SUPERVISOR_ROUTES: dict[str, tuple[str, dict[str, str]]] = {
-    "github_list_branches": ("github_list_branches", {"repository": "repo", "per_page": "limit"}),
-    "github_get_commit": ("github_get_commit", {"repository": "repo", "sha": "ref"}),
-    "github_list_pull_requests": ("github_list_prs", {"repository": "repo"}),
+    # repository_hint is listed before repository on purpose: the model may send either, and the later
+    # key wins in the mapping below, so a real repository beats a bare hint when both arrive. Without
+    # the hint at all, a call that named its repository the way the schema invites reached the
+    # supervisor with no repo and was refused.
+    "github_list_branches": (
+        "github_list_branches",
+        {"repository_hint": "repo", "repository": "repo", "per_page": "limit"},
+    ),
+    "github_get_commit": (
+        "github_get_commit",
+        {"repository_hint": "repo", "repository": "repo", "sha": "ref"},
+    ),
+    "github_list_pull_requests": (
+        "github_list_prs",
+        {"repository_hint": "repo", "repository": "repo"},
+    ),
 }
 # Email tools that change state and must run at most once per user message.
 _EMAIL_WRITE_TOOLS = frozenset(
