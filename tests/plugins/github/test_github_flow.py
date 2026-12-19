@@ -1,126 +1,16 @@
-"""The GitHub flow: the parser's patterns, the formatter's answers, the approval rule.
+"""The GitHub answer, and the approval rule that guards the writes.
 
-The parser is the part of this file that is expensive to replace, because its
-patterns were each added for a real message in a real language. These tests pin
-what it does today, so a change to it cannot quietly drop a language.
+The formatter's job is to hand over the tool's own data rather than a sentence, and the approval rule's
+job is to hold only what cannot be undone. The routing tests that used to live here tested a keyword
+parser that no longer decides anything - the model chooses the tool.
+
 """
-
-import json
 
 import pytest
 
 from app.ai.execution import tool_failure
 from app.user.plugins.inbuilt.github import chat_tools
 
-
-# --------------------------------------------------------------------------- #
-# The parser: what it routes, and - just as important - what it refuses to route
-# --------------------------------------------------------------------------- #
-
-def _action(message, history=None):
-    return chat_tools._github_action(message, history)
-
-
-def test_a_repository_question_routes_to_the_repository_tool():
-    assert _action("nanna repos torsi") == ("github_list_repositories", {"page": 1, "per_page": 10})
-
-
-def test_a_branch_question_routes_to_the_branch_tool():
-    result = _action("IndoMail repo alli estu branches ede")
-    assert isinstance(result, tuple), result
-    assert result[0] == "github_list_branches"
-    assert result[1]["repository_hint"] == "IndoMail"
-
-
-def test_a_checks_question_routes_to_the_checks_tool():
-    result = _action("github repo checks tori")
-    assert isinstance(result, tuple), result
-    assert result[0] == "github_list_check_runs"
-
-
-def test_a_pull_request_diff_routes_to_the_pr_files_tool():
-    result = _action("github repo pull request 12 files tori")
-    assert isinstance(result, tuple), result
-    assert result[0] == "github_list_pull_request_files"
-    assert result[1]["number"] == 12
-
-
-def test_one_commit_routes_to_the_commit_tool():
-    result = _action("github repo commit 093447c tori")
-    assert isinstance(result, tuple), result
-    assert result[0] == "github_get_commit"
-    assert result[1]["sha"] == "093447c"
-
-
-@pytest.mark.parametrize("message,expected", [
-    ("ok alli terminal antha new branch create madi", "github_create_branch"),
-    ("create a branch called terminal", "github_create_branch"),
-])
-def test_a_write_IS_routed_by_the_parser(message, expected):
-    """A write must be answered here, not handed to the model.
-
-    It used to return None so the model would handle it. The model then asked for
-    permission over and over, because nothing held the request, and it invented
-    branch names when it claimed to have created one. The handler answers a write
-    deterministically instead: it holds it, asks in fixed words, and the same
-    conversation resolves it.
-    """
-    result = _action(message)
-    assert isinstance(result, tuple), result
-    assert result[0] == expected, result
-
-
-@pytest.mark.parametrize("message", [
-    "github repo alli hosa branch madi",
-    "branch delete madi",
-])
-def test_a_write_with_no_name_asks_for_one(message):
-    """No branch name in the message means a question back, not a guess."""
-    result = _action(message)
-    assert isinstance(result, str), result
-
-
-@pytest.mark.parametrize("message,name", [
-    ("ok alli terminal antha new branch create madi", "terminal"),
-    ("create a branch called terminal", "terminal"),
-    ("create a branch called feature-x", "feature-x"),
-])
-def test_the_branch_name_is_taken_from_the_message(message, name):
-    result = _action(message)
-    assert isinstance(result, tuple), result
-    assert result[1]["branch"] == name, result
-
-
-@pytest.mark.parametrize("word", [
-    "torsi", "torisu", "tori", "helu", "kodu", "madi", "maadi", "madu", "olage", "holage",
-])
-def test_the_romanised_action_words_are_still_recognised(word):
-    """These were each added because a real message failed without them."""
-    assert chat_tools._ACTION_RE.search(f"github repo {word}") is not None, word
-
-
-@pytest.mark.parametrize("word", [
-    "ತೋರಿಸು", "ತೋರಿಸಿ", "ಹುಡುಕು", "ನೋಡು", "ಕೊಡು", "ಮಾಡು", "ಮಾಡಿ", "ಶಾಖೆ", "ಬ್ರಾಂಚ್",
-])
-def test_the_kannada_words_are_still_recognised(word):
-    assert chat_tools._ACTION_RE.search(f"github repo {word}") is not None or \
-           chat_tools._GITHUB_TARGET_RE.search(word) is not None, word
-
-
-@pytest.mark.parametrize("word", ["देखो", "देखिए", "खोजें", "पढ़ें", "रिपोजिटरी"])
-def test_the_hindi_words_are_still_recognised(word):
-    assert chat_tools._ACTION_RE.search(f"github {word}") is not None or \
-           chat_tools._GITHUB_TARGET_RE.search(word) is not None, word
-
-
-@pytest.mark.parametrize("word", ["branch", "branches", "checks", "ci"])
-def test_the_new_target_words_are_recognised(word):
-    assert chat_tools._GITHUB_TARGET_RE.search(f"github repo {word}") is not None, word
-
-
-# --------------------------------------------------------------------------- #
-# The formatter: every declared tool must come back with data, not a sentence
-# --------------------------------------------------------------------------- #
 
 _FORMATTER_SAMPLES = {
     "github_list_repositories": {"repositories": [{"full_name": "o/r", "private": False, "default_branch": "main"}]},
