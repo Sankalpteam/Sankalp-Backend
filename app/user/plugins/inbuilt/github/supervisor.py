@@ -7,7 +7,7 @@ trusted with:
 1. **Declarations.** The four tools it may call, in the shape a function-calling provider
    expects. Nothing else is offered, so nothing else can be called.
 2. **Arguments.** A repository is resolved from what people actually type ("backend" means
-   indooneteam/Indoone-Backend) and then checked against the repository's own validators. A
+   owner/repository) and then checked against the repository's own validators. A
    ref carrying a shell metacharacter or an invalid git sequence is refused before a request
    is made - a hallucinated branch name must not become an outbound URL.
 3. **Credentials.** The token is read here, from the user's stored connection or the
@@ -297,7 +297,7 @@ def sanitize_payload(raw_content: str, *, limit: int = MAX_DIFF_CHARS) -> str:
     """
     body = raw_content or ""
 
-    # A payload that names /home/ubuntu/Indoone-Backend tells the model where the box lives,
+    # A payload that names a home directory tells the model where the box lives,
     # and a model can repeat it. The user gains nothing from the prefix; the repository path
     # after it is what they asked about.
     body = _HOME_PATH.sub("~", body)
