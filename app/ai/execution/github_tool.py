@@ -188,6 +188,14 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         if isinstance(value, str):
             rest[key] = value.strip()
 
+    # The schema offers repository_hint for "the repo name the user said, when the owner is unknown",
+    # and every handler reads `repository`. Nothing joined them, so a call that named its repository
+    # the way the schema invites arrived with an empty one, was refused as missing its arguments, and
+    # the model - handed no reason - told the user GitHub was not responding. One place, because the
+    # argument is the same for every action.
+    if rest.get("repository") in (None, "") and rest.get("repository_hint") not in (None, ""):
+        rest["repository"] = rest["repository_hint"]
+
     missing = [
         name for name in REQUIRED.get(action, ())
         if rest.get(name) in (None, "", [])
