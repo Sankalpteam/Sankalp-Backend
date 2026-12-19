@@ -6,29 +6,21 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare
 
 
 async def run(user_id: str, repository: str, state: str = "open", page: int = 1, per_page: int = 20) -> dict[str, Any]:
-    # The name is checked before the token is read. A caller with a malformed repository should be told
-    # about the repository - "use owner/name" - not about a connection that may be perfectly fine. The
-    # order used to be the other way round here, and the person was sent to reconnect for a typo.
-    # Raised, not returned: the route catches ValueError and answers 400 with the sentence. A tool that
-    # returned an error dict instead would leave the route at 200 with an empty body, which is what the
-    # test caught.
-    # Shape first, then lookup. A name that could not be a repository at all is answered as a name -
-    # "use owner/name" - before any request, because a lookup needs the account's token and a caller
-    # with a typo should not be told to reconnect. Only a name that could be one is looked up.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    wanted = max(1, int(per_page))
-    start = max(1, int(page))
+    # What this tool accepts is decided in prepare.py, not here: the rule and the thing it guards are
+    # edited independently, so one cannot break the other.
+    prepared = await prepare.prepare(
+        user_id,
+        {"repository": repository, "state": state, "page": page, "per_page": per_page},
+    )
+    repository = prepared["repository"]
+    state = prepared["state"]
+    wanted = prepared["per_page"]
+    start = prepared["page"]
     collected: list[dict[str, Any]] = []
     current = start
     while current <= start + 9:
