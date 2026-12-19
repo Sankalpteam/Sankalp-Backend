@@ -373,7 +373,7 @@ def _human_problem(problem: str) -> str:
     if problem.startswith("missing argument"):
         argument = problem.split("'")[1] if "'" in problem else "argument"
         names = {
-            "repo": "Which repository? Give it as owner/name, for example Sankalpteam/Sankalp.",
+            "repo": "Which repository? Name it, or give it as owner/name.",
             "ref": "Which commit or branch?",
             "sha": "Which commit?",
             "path": "Which file?",
