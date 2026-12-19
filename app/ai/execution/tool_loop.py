@@ -720,7 +720,7 @@ _COLLAPSED_TOOLS: dict[str, Any] = {}
 
 
 def _collapsed() -> dict[str, Any]:
-    from app.ai.execution import instagram_tool
+    from app.channels.instagram import declaration as instagram_tool
     from app.user.plugins.inbuilt.emails import declaration as email_tool
     from app.user.plugins.inbuilt.github import declaration as github_tool
     from app.tools.coding import declaration as code_tool

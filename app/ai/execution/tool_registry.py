@@ -110,7 +110,7 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 
 from app.tools.coding import declaration as _code_tool
 from app.user.plugins.inbuilt.github import declaration as _github_tool
-from app.ai.execution import instagram_tool as _instagram_tool
+from app.channels.instagram import declaration as _instagram_tool
 
 def _connector_parameter_union(prefix: str) -> dict[str, Any]:
     """Every parameter any handler with this prefix reads.
@@ -708,7 +708,7 @@ TOOL_SPECS = (
             categories=("instagram", "external"),
             connector_id="instagram",
             capability="profile.read",
-            module="app.ai.execution.instagram_tool",
+            module="app.channels.instagram.declaration",
         ),
         ToolSpec(
             "code",
