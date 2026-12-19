@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from ... import client, errors
+from . import prepare, present
 
 
 async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any]:
@@ -15,6 +16,9 @@ async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any
     A hundred per page because the list is read whole: a repository past the thirtieth was invisible to
     a lookup that asked for thirty, and the person was told they did not own their own repository.
     """
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = prepare.prepare(user_id, {"page": page, "per_page": per_page})
+
     try:
         items = await client.get(
             user_id,
@@ -47,4 +51,9 @@ async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any
         for item in (items if isinstance(items, list) else [])
         if isinstance(item, dict)
     ]
-    return {"ok": True, "repositories": repositories, "count": len(repositories)}
+    result = {"ok": True, "repositories": repositories, "count": len(repositories)}
+    # The answer as text, and the addresses on their own, so a front end can draw a copy button and a
+    # browser button per repository without parsing a sentence.
+    result["text"] = present.present(result)
+    result["links"] = present.links(result)
+    return result
