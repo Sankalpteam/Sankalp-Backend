@@ -62,6 +62,9 @@ async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> 
     result = {
         "ok": True,
         "repository": repository,
+        # The answer opens with what was searched for, and it was not returned - so the header read
+        # "" in Indo instead of the term the person had given.
+        "query": term,
         "query": term,
         "matches": hits[:wanted],
         "count": total or seen,
