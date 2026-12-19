@@ -53,7 +53,10 @@ MAX_DIFF_CHARS = 10_000
 # A git ref may contain letters, digits, dot, dash, underscore and slash. Anything else -
 # especially a shell metacharacter - is not a branch name, it is an injection attempt or a
 # hallucination, and either way it does not become a URL.
-_SAFE_REF = re.compile(r"^[A-Za-z0-9._/-]{1,120}$")
+# A git ref may carry ~ and ^ - they are how "three commits back" is written - and must not
+# carry "..", which is the compare separator and reads as a path that walks upward. The pattern
+# had both the wrong way round: main~3 was refused and ../etc was accepted.
+_SAFE_REF = re.compile(r"^(?!.*\.\.)[A-Za-z0-9._/~^-]{1,120}$")
 _SAFE_REPO = re.compile(r"^(?:[A-Za-z0-9._-]{1,60}/)?[A-Za-z0-9._-]{1,80}$")
 
 _PRIVATE_KEY = re.compile(
