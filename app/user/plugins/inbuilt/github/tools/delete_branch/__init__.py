@@ -31,47 +31,19 @@ async def run(
     # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
     # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
     # list it may match - because writing to somebody else's repository is worse than any read.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    targets: list[str] = []
-
-    if keep:
-        try:
-            listing = await client.get(user_id, f"/repos/{repository}/branches", per_page=100)
-        except httpx.HTTPStatusError as exc:
-            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-        targets = [
-            str(item.get("name") or "")
-            for item in (listing if isinstance(listing, list) else [])
-            if isinstance(item, dict) and str(item.get("name") or "") not in {"", keep}
-        ]
-    elif branches:
-        targets = [name for name in branches if str(name or "").strip()]
-    elif branch.strip():
-        targets = [branch.strip()]
-    else:
-        return {
-            "ok": False,
-            "code": "INVALID_ARGUMENT",
-            "message": "Which branch should I delete? Give a branch, a list, or keep one and delete the rest.",
-        }
-
-    # An empty list is not a deletion. Before this, "all branches except main" arrived as a list with
-    # one blank name, the list filtered to nothing, the loop ran zero times, and the answer said one
-    # branch had been deleted - true about the call and false about the repository. A request that
-    # resolves to no branch is answered as a request that named no branch.
-    if not targets:
-        return {
-            "ok": False,
-            "code": "INVALID_ARGUMENT",
-            "message": "No branch was named, so nothing was deleted. Say which branch, or name the one to keep.",
-        }
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id,
+        {
+            "repository": repository,
+            "branch": branch,
+            "branches": branches,
+            "keep": keep,
+            "approved": approved,
+        },
+    )
+    repository = prepared["repository"]
+    targets = prepared["targets"]
 
     record = BranchDeletion(requested=len(targets))
 
