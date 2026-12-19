@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import rules
+from . import prepare
 
 
 async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]:
@@ -19,8 +19,8 @@ async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]
     A hundred are fetched per request and the loop runs until a short page arrives, so "how many
     issues do I have" is the account's count and not the first page of twenty.
     """
-    # What this tool accepts is decided in rules.py, not here.
-    prepared = rules.prepare(user_id, {"page": page, "per_page": per_page})
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = prepare.prepare(user_id, {"page": page, "per_page": per_page})
     wanted = prepared["per_page"]
     start = prepared["page"]
     collected: list[dict[str, Any]] = []
