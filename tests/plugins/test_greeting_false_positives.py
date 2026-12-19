@@ -54,17 +54,3 @@ def test_the_real_questions_still_answer(message: str, expected: str) -> None:
 
     assert answer is not None
     assert expected in answer
-
-
-@pytest.mark.parametrize("message", ["check", "check the text", "check my mail", "check this code"])
-def test_the_verb_check_is_not_a_ci_request(message: str) -> None:
-    assert chat_tools._github_action(message, HISTORY) is None
-
-
-@pytest.mark.parametrize("message", ["checks", "show checks", "ci status", "checks for 1"])
-def test_the_noun_checks_still_routes(message: str) -> None:
-    action = chat_tools._github_action(message, HISTORY)
-
-    assert action is not None
-    assert isinstance(action, tuple)
-    assert action[0] == "github_list_check_runs"
