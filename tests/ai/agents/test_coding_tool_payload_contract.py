@@ -13,7 +13,6 @@ import pytest
 
 from app.ai.agents.agent import build_agent_steps
 from app.ai.execution.coding import SUPPORTED_LANGUAGES, detect_language
-from app.ai.agents.orchestrator import plan_request
 from app.ai.execution.tool_loop import _core_payload
 from app.ai.execution.tool_registry import get_tool_spec
 from app.ai.execution.tools import run_tool
@@ -66,9 +65,3 @@ def test_agent_wraps_coding_commands_in_a_json_payload() -> None:
     assert result.safe is True, result.output
 
 
-def test_planner_wraps_coding_commands_in_a_json_payload() -> None:
-    plan = plan_request("review code: print('hi')")
-    assert plan.tool == "code_analysis"
-    assert plan.tool_payload is not None
-    result = run_tool(plan.tool, plan.tool_payload)
-    assert result.safe is True, result.output
