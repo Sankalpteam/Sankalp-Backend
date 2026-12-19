@@ -6,25 +6,19 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present
 
 
 async def run(user_id: str, repository: str, path: str = "", ref: str = "") -> dict[str, Any]:
-    # Shape first, then lookup: a lookup needs the account's token, and a caller with a typo should be
-    # answered about the typo rather than told to reconnect GitHub.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id, {"repository": repository, "path": path, "ref": ref}
+    )
+    repository = prepared["repository"]
+    path = prepared["path"]
+    ref = prepared["ref"]
 
-    path = validation.validated_repository_path(path)
-
-    params: dict[str, Any] = {}
-    if ref:
-        params["ref"] = ref
     try:
         payload = await client.get(user_id, f"/repos/{repository}/contents/{path}", **params)
     except httpx.HTTPStatusError as exc:
@@ -42,4 +36,6 @@ async def run(user_id: str, repository: str, path: str = "", ref: str = "") -> d
         for item in items
         if isinstance(item, dict)
     ]
-    return {"ok": True, "repository": repository, "path": path, "entries": entries, "count": len(entries)}
+    result = {"ok": True, "repository": repository, "path": path, "entries": entries, "count": len(entries)}
+    result["text"] = present.present(result)
+    return result
