@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import prepare
+from . import prepare, present
 
 
 async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]:
@@ -57,9 +57,11 @@ async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]
         if isinstance(item, dict)
     ]
     total = len(issues)
-    return {
+    result = {
         "ok": True,
         "issues": issues[:wanted],
         "count": total,
         "shown": min(wanted, total),
     }
+    result["text"] = present.present(result)
+    return result

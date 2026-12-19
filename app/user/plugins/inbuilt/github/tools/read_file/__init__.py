@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import prepare
+from . import prepare, present
 
 MAX_BYTES = 400_000
 
@@ -47,7 +47,7 @@ async def run(user_id: str, repository: str, path: str, ref: str = "") -> dict[s
             "message": f"That file is {len(raw)} bytes. Ask for a smaller one, or a specific range.",
         }
 
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "path": str(payload.get("path") or path),
@@ -55,3 +55,5 @@ async def run(user_id: str, repository: str, path: str, ref: str = "") -> dict[s
         "size": int(payload.get("size") or len(raw)),
         "text": raw.decode("utf-8", errors="replace"),
     }
+    result["text"] = present.present(result)
+    return result

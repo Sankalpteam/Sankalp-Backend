@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import prepare
+from . import prepare, present
 
 
 async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, Any]:
@@ -48,7 +48,7 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
         page += 1
 
     total = len(branches)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "branches": branches[:wanted],
@@ -56,3 +56,5 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
         "total": total,
         "shown": min(wanted, total),
     }
+    result["text"] = present.present(result)
+    return result

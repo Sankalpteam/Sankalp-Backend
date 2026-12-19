@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import prepare
+from . import prepare, present
 
 
 async def run(user_id: str, repository: str, state: str = "open", page: int = 1, per_page: int = 20) -> dict[str, Any]:
@@ -57,10 +57,12 @@ async def run(user_id: str, repository: str, state: str = "open", page: int = 1,
         if isinstance(item, dict)
     ]
     total = len(pulls)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "pull_requests": pulls[:wanted],
         "count": total,
         "shown": min(wanted, total),
     }
+    result["text"] = present.present(result)
+    return result

@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import prepare
+from . import prepare, present
 
 
 async def run(
@@ -65,10 +65,12 @@ async def run(
         if isinstance(item, dict)
     ]
     total = len(commits)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "commits": commits[:wanted],
         "count": total,
         "shown": min(wanted, total),
     }
+    result["text"] = present.present(result)
+    return result
