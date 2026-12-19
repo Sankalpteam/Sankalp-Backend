@@ -21,7 +21,11 @@ def present(result: dict[str, Any]) -> str:
     if not pulls:
         return f"{repository} has no pull requests."
 
-    lines = [f"{total} pull requests in {repository}:", ""]
+    # A hundred is the page, not the repository's total.
+    if total >= 100:
+        lines = [f"The {total} most recent pull requests in {repository}:", ""]
+    else:
+        lines = [f"{total} pull requests in {repository}:", ""]
     for index, item in enumerate(pulls, start=1):
         number = item.get("number") or 0
         title = str(item.get("title") or "")

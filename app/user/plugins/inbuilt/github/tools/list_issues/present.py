@@ -20,7 +20,11 @@ def present(result: dict[str, Any]) -> str:
     if not issues:
         return "You have no open issues assigned to you."
 
-    lines = [f"{total} open issues assigned to you:", ""]
+    # A hundred is the page, not the account's total. Said plainly, so the number is not read as one.
+    if total >= 100:
+        lines = [f"The {total} most recent open issues assigned to you:", ""]
+    else:
+        lines = [f"{total} open issues assigned to you:", ""]
     for index, item in enumerate(issues, start=1):
         number = item.get("number") or 0
         title = str(item.get("title") or "")
