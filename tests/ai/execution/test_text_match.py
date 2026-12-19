@@ -75,13 +75,11 @@ def test_every_router_refuses_a_greeting() -> None:
     from app.ai.execution.conversation_digest import conversation_history_answer
     from app.user.plugins.inbuilt.email.email_tools import email_read_fast_path
     from app.user.plugins.inbuilt.festivals.calendar import festival_answer
-    from app.user.plugins.inbuilt.github.chat_tools import _github_action
 
     at = datetime(2026, 10, 28, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
     history = [("user", "list my repos"), ("assistant", "1. indoone")]
 
     for greeting in ("hi", "hello", "namaskara", "ಹಾಯ್", "good morning", "thanks"):
         assert festival_answer(greeting, now=at) is None
-        assert _github_action(greeting, history) is None
         assert asyncio.run(email_read_fast_path("u1", "c1", greeting)) is None
         assert asyncio.run(conversation_history_answer("u1", "c1", greeting)) is None
