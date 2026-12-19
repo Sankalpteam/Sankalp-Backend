@@ -79,6 +79,3 @@ def test_a_write_verb_is_marked_as_one(message: str) -> None:
 )
 def test_work_that_needs_judgement_is_marked_leave_alone(message: str) -> None:
     assert normalize(message).leave_alone is True
-
-
-@pytest.mark.parametrize(
