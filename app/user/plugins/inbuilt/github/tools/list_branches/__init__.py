@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import rules
+from . import prepare
 
 
 async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, Any]:
