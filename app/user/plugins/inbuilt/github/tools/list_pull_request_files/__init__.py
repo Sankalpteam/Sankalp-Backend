@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present
 
 
 async def run(user_id: str, repository: str, number: int, per_page: int = 30) -> dict[str, Any]:
@@ -18,18 +19,13 @@ async def run(user_id: str, repository: str, number: int, per_page: int = 30) ->
     A hundred are fetched per request and the loop runs until a short page arrives, so a large pull
     request is not reported as thirty files.
     """
-    if int(number) < 1:
-        raise ValueError("number must be a pull request number")
-
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    wanted = max(1, int(per_page))
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id, {"repository": repository, "number": number, "per_page": per_page}
+    )
+    repository = prepared["repository"]
+    number = prepared["number"]
+    wanted = prepared["per_page"]
     collected: list[dict[str, Any]] = []
     page = 1
     while page <= 10:
@@ -60,7 +56,7 @@ async def run(user_id: str, repository: str, number: int, per_page: int = 30) ->
         for item in collected
     ]
     total = len(files)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "number": int(number),
@@ -68,3 +64,5 @@ async def run(user_id: str, repository: str, number: int, per_page: int = 30) ->
         "count": total,
         "shown": min(wanted, total),
     }
+    result["text"] = present.present(result)
+    return result
