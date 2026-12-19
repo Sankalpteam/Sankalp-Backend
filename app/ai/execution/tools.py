@@ -13,7 +13,7 @@ import time
 from dataclasses import dataclass
 from typing import Awaitable, Callable
 
-from app.ai.execution.coding import code_analysis_tool, code_fix_suggestions_tool, code_transform_tool
+from app.tools.coding import code_analysis_tool, code_fix_suggestions_tool, code_transform_tool
 from datetime import datetime, timedelta, timezone
 
 from app.ai.gateway.observability import track

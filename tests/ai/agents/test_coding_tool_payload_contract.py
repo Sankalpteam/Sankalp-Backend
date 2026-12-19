@@ -12,7 +12,7 @@ import json
 import pytest
 
 from app.ai.agents.agent import build_agent_steps
-from app.ai.execution.coding import SUPPORTED_LANGUAGES, detect_language
+from app.tools.coding import SUPPORTED_LANGUAGES, detect_language
 from app.ai.execution.tool_loop import _core_payload
 from app.ai.execution.tool_registry import get_tool_spec
 from app.ai.execution.tools import run_tool
