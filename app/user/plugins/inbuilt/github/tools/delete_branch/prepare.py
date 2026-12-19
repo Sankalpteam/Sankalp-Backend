@@ -36,15 +36,29 @@ async def prepare(user_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
 
     targets: list[str] = []
     if keep:
-        try:
-            listing = await client.get(user_id, f"/repos/{repository}/branches", per_page=100)
-        except httpx.HTTPStatusError as exc:
-            raise ValueError("I could not read that repository's branches") from exc
-        targets = [
-            str(item.get("name") or "")
-            for item in (listing if isinstance(listing, list) else [])
-            if isinstance(item, dict) and str(item.get("name") or "") not in {"", keep}
-        ]
+        # Every page, not the first. A repository with more than a hundred branches would have had the
+        # rest left behind and the deletion reported as complete - the partial result this tool's own
+        # answer is careful never to claim.
+        names: list[str] = []
+        page = 1
+        while page <= 10:
+            try:
+                listing = await client.get(
+                    user_id, f"/repos/{repository}/branches", page=page, per_page=100
+                )
+            except httpx.HTTPStatusError as exc:
+                raise ValueError("I could not read that repository's branches") from exc
+            if not isinstance(listing, list) or not listing:
+                break
+            names.extend(
+                str(item.get("name") or "")
+                for item in listing
+                if isinstance(item, dict) and str(item.get("name") or "")
+            )
+            if len(listing) < 100:
+                break
+            page += 1
+        targets = [name for name in names if name != keep]
     elif branches:
         targets = [str(name).strip() for name in branches if str(name or "").strip()]
     elif single:
