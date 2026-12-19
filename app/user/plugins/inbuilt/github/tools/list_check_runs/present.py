@@ -16,7 +16,9 @@ def present(result: dict[str, Any]) -> str:
 
     runs = result.get("check_runs") or []
     ref = str(result.get("ref") or "")
-    failed = result.get("failed") or []
+    # Counted from the runs shown, not from every failure in the repository: failed covers all of them
+    # and runs is the page, so the two together reported a number that belonged to neither.
+    failed = [run for run in runs if str(run.get("conclusion") or "") in {"failure", "timed_out", "cancelled"}]
     passed = len(runs) - len(failed)
 
     if not runs:
