@@ -94,7 +94,9 @@ _GITHUB_SUPERVISOR_ROUTES: dict[str, tuple[str, dict[str, str]]] = {
     ),
     "github_list_pull_requests": (
         "github_list_prs",
-        {"repository_hint": "repo", "repository": "repo"},
+        # state was dropped here, so "show the closed pull requests" answered with the open ones and
+        # looked like the filter being ignored. The supervisor declares it; the route did not pass it.
+        {"repository_hint": "repo", "repository": "repo", "state": "state"},
     ),
 }
 # Email tools that change state and must run at most once per user message.
