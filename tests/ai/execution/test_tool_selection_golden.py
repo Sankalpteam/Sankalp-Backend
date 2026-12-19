@@ -81,7 +81,7 @@ def test_the_set_is_big_enough_and_covers_every_tool() -> None:
 
 def test_every_email_case_names_an_action_that_exists() -> None:
     """Same reason as GitHub: the tool name alone scores nothing once one tool covers eleven."""
-    from app.ai.execution.email_tool import ACTIONS
+    from app.user.plugins.inbuilt.emails.declaration import ACTIONS
 
     email_cases = [case for case in _cases() if case["expected"] == "email"]
 

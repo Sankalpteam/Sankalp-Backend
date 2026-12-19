@@ -21,7 +21,8 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
-from app.ai.execution import email_tool, prompt_registry, tool_breaker
+from app.ai.execution import prompt_registry, tool_breaker
+from app.user.plugins.inbuilt.emails import declaration as email_tool
 from app.user.plugins.inbuilt.github import declaration as github_tool
 from app.ai.execution.turn_trace import TurnTrace
 
@@ -310,7 +311,7 @@ def model_tool_declarations(
 
     # One email tool with an action, for the same reason as GitHub: eleven near-identical names
     # for one thing, and 1,586 tokens on every round. The eleven handlers are untouched and still
-    # resolve by name; see app/ai/execution/email_tool.py.
+    # resolve by name; see app/user/plugins/inbuilt/emails/declaration.py.
     if full or email_tool.TOOL_NAME in (wanted_names or set()):
         declarations.append(
             email_tool.declaration(
@@ -719,7 +720,8 @@ _COLLAPSED_TOOLS: dict[str, Any] = {}
 
 
 def _collapsed() -> dict[str, Any]:
-    from app.ai.execution import email_tool, instagram_tool
+    from app.ai.execution import instagram_tool
+    from app.user.plugins.inbuilt.emails import declaration as email_tool
     from app.user.plugins.inbuilt.github import declaration as github_tool
     from app.tools.coding import declaration as code_tool
 

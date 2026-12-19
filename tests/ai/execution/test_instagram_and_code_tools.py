@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from app.ai.execution import email_tool, instagram_tool
+from app.ai.execution import instagram_tool
+from app.user.plugins.inbuilt.emails import declaration as email_tool
 from app.tools.coding import declaration as code_tool
 from app.ai.execution.tool_loop import model_tool_declarations
 from app.ai.execution.tool_registry import TOOL_SPECS
