@@ -1046,8 +1046,12 @@ async def run_tool_loop(
             result["message"] = tool_breaker.retry_hint(name, reason)
         if name in _EMAIL_WRITE_TOOLS and result.get("ok") is True:
             write_done["value"] = True
+        # A tool that says how its answer should read is believed. The model is asked to pass the text
+        # on, not to reshape it: a list that arrives as a paragraph is a list somebody has to count, and
+        # the tool knows its own shape better than a model reading raw fields does.
+        shown = result.get("text") if isinstance(result, dict) else None
         try:
-            executed.append((name, json.dumps(result, ensure_ascii=False)[:4_000]))
+            executed.append((name, (shown or json.dumps(result, ensure_ascii=False))[:4_000]))
         except (TypeError, ValueError):
             executed.append((name, str(result)[:4_000]))
         return result
