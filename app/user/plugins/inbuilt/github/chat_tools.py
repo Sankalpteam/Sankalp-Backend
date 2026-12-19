@@ -60,6 +60,7 @@ def _branch_name(text: str) -> str:
         r"([A-Za-z0-9_.\-/]{1,80})\s+(?:antha|anta|annu|named|called)\b",
         r"\b(?:called|named|antha|anta)\s+([A-Za-z0-9_.\-/]{1,80})",
         r"\bbranch\s+([A-Za-z0-9_.\-/]{1,80})",
+        r"\b(?:madi|maadi|madu|create|make)\s+([A-Za-z0-9_.\-/]{1,80})\s*$",
         r"([A-Za-z0-9_.\-/]{1,80})\s+\bbranch\b",
     )
     noise = {
@@ -100,6 +101,10 @@ def _repository_hint_from_message(text: str) -> str:
     # request the person had made plainly.
     prepositional = re.findall(
         r"\b(?:in|of|from|for)\s+([A-Za-z0-9_.-]{2,80})\b", text, re.IGNORECASE
+    )
+    # "Indo alli branches eshtu ide" - Kannada puts the postposition after the name.
+    prepositional += re.findall(
+        r"\b([A-Za-z0-9_.-]{2,80})\s+(?:alli|nalli|olage|holage|ge|nige)\b", text, re.IGNORECASE
     )
     for item in reversed(after + before + prepositional):
         if item.casefold() not in ignored:
@@ -334,7 +339,9 @@ def _github_action(message: str, history: list[tuple[str, str]] | None) -> tuple
             if not name:
                 return "Which branch should I delete?"
             return "github_delete_branch", {"repository": repository, "repository_hint": repository_hint, "branch": name}
-        if re.search(r"\b(create|make|new|add)\b|\b(madi|maadi|madu|madu)\b|ರಚಿಸು|ಹೊಸ|ಮಾಡು|ಮಾಡಿ", text, re.IGNORECASE):
+        # "madi" means "do", not "create": "Indo branches list madi" was read as a request to create a
+        # branch, and answered by asking what to call one. Creating needs a word that says new.
+        if re.search(r"\b(create|make|new|add|hosa)\b|ರಚಿಸು|ಹೊಸ|ಹೊಸದು", text, re.IGNORECASE):
             name = _branch_name(text)
             if not name:
                 return "What should I call the new branch?"
