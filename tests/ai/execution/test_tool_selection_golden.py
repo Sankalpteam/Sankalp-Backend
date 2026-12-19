@@ -100,7 +100,7 @@ def test_every_github_case_names_an_action_that_exists() -> None:
     `github`. Without the action they would all pass on the strength of the tool name, whatever
     the model then asked GitHub to do - which is the failure this set exists to catch.
     """
-    from app.ai.execution.github_tool import ACTIONS
+    from app.user.plugins.inbuilt.github.declaration import ACTIONS
 
     github_cases = [case for case in _cases() if case["expected"] == "github"]
 

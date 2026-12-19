@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from app.ai.execution import github_tool
+from app.user.plugins.inbuilt.github import declaration as github_tool
 from app.ai.execution.tool_loop import model_tool_declarations
 from app.ai.execution.tool_registry import TOOL_SPECS
 

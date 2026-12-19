@@ -109,7 +109,7 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 
 
 from app.tools.coding import declaration as _code_tool
-from app.ai.execution import github_tool as _github_tool
+from app.user.plugins.inbuilt.github import declaration as _github_tool
 from app.ai.execution import instagram_tool as _instagram_tool
 
 def _connector_parameter_union(prefix: str) -> dict[str, Any]:
@@ -640,7 +640,7 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
 # supervisor and every test key that names one. What changes is what the model is offered. It gets
 # a single `github` tool with an `action`, because seventeen near-identical names is a choice the
 # model has to make on every repository question, and 2,122 tokens on every round of every
-# message. See app/ai/execution/github_tool.py.
+# message. See app/user/plugins/inbuilt/github/declaration.py.
 TOOL_SPECS = (
     tuple(
         # The seventeen stay in the catalogue - the dispatcher, the approval rules and the
@@ -687,7 +687,7 @@ TOOL_SPECS = (
             # registers, so it would have failed closed if this tool ever took the ordinary
             # authorization path instead of the expansion one.
             capability="repos.read",
-            module="app.ai.execution.github_tool",
+            module="app.user.plugins.inbuilt.github.declaration",
         ),
         ToolSpec(
             "instagram",

@@ -16,7 +16,7 @@ def test_every_registered_tool_has_runtime_implementation() -> None:
     expansion is checked here rather than exempted - an action naming a handler that does not
     exist would be a tool with nowhere to run.
     """
-    from app.ai.execution import github_tool
+    from app.user.plugins.inbuilt.github import declaration as github_tool
 
     known = {spec.name for spec in TOOL_SPECS}
     github_actions_resolve = set(github_tool.ACTIONS.values()).issubset(known)

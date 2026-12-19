@@ -21,7 +21,8 @@ import os
 from typing import Any, Iterable
 
 from app.ai.execution.approval import decide_tool
-from app.ai.execution import email_tool, github_tool, prompt_registry, tool_breaker
+from app.ai.execution import email_tool, prompt_registry, tool_breaker
+from app.user.plugins.inbuilt.github import declaration as github_tool
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
@@ -718,7 +719,8 @@ _COLLAPSED_TOOLS: dict[str, Any] = {}
 
 
 def _collapsed() -> dict[str, Any]:
-    from app.ai.execution import email_tool, github_tool, instagram_tool
+    from app.ai.execution import email_tool, instagram_tool
+    from app.user.plugins.inbuilt.github import declaration as github_tool
     from app.tools.coding import declaration as code_tool
 
     if not _COLLAPSED_TOOLS:

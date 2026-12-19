@@ -275,7 +275,8 @@ def _entry(
 def _catalogue(extra_declarations: Iterable[dict[str, Any]] = ()) -> list[_Entry]:
     """Every tool that can be discovered, from the one place tools are defined."""
 
-    from app.ai.execution import email_tool, github_tool, instagram_tool
+    from app.ai.execution import email_tool, instagram_tool
+    from app.user.plugins.inbuilt.github import declaration as github_tool
     from app.tools.coding import declaration as code_tool
 
     collapsed = {
