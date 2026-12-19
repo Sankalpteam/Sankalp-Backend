@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present
 
 ALLOWED = {"merge", "squash", "rebase"}
 
@@ -17,13 +18,14 @@ async def run(
     # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
     # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
     # list it may match - because writing to somebody else's repository is worse than any read.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id,
+        {"repository": repository, "number": number, "method": method, "approved": approved},
+    )
+    repository = prepared["repository"]
+    number = prepared["number"]
+    method = prepared["method"]
 
     try:
         merged = await client.send(
@@ -37,7 +39,7 @@ async def run(
 
     data = merged if isinstance(merged, dict) else {}
     done = bool(data.get("merged"))
-    return {
+    result = {
         "ok": done,
         "repository": repository,
         "number": int(number),
@@ -45,3 +47,5 @@ async def run(
         "sha": str(data.get("sha") or ""),
         "message": str(data.get("message") or ("Merged." if done else "GitHub did not merge this.")),
     }
+    result["text"] = present.present(result)
+    return result
