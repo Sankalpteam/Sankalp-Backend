@@ -58,32 +58,3 @@ def test_no_repository_anywhere_returns_nothing() -> None:
     assert recent_repository(None) == ""
 
 
-def test_a_follow_up_binds_the_active_repository_instead_of_asking(monkeypatch) -> None:
-    captured: dict[str, object] = {}
-
-    async def fake_execute(user_id, name, arguments, approval_tokens=(), conversation_id=None, message=""):
-        captured["name"] = name
-        captured["arguments"] = dict(arguments)
-        return {"ok": True, "result": {"repository": "indooneteam/indoone", "branches": []}}
-
-    monkeypatch.setattr(chat_tools, "_execute_github_tool", fake_execute)
-    monkeypatch.setattr(chat_tools, "_format_github_result", lambda *_a, **_k: "done")
-
-    history = [
-        ("user", "list my repos"),
-        ("assistant", BRANCH_LIST),
-    ]
-
-    reply = asyncio.run(
-        chat_tools.handle_github_chat_with_tools(
-            "user-one",
-            "show branches",
-            history=history,
-            conversation_id="c1",
-        )
-    )
-
-    assert reply == "done"
-    assert captured["name"] == "github_list_branches"
-    # Bound from the thread, not asked for.
-    assert captured["arguments"]["repository"] == "indooneteam/indoone"

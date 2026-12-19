@@ -1059,7 +1059,10 @@ async def handle_github_chat_with_tools(
             stored_action = "the change"
         return waiting_prompt(_WRITE_INTENT.get(stored_action, "this GitHub change"))
 
-    request = _github_action(message, history)
+    # The model chooses the tool. This read the message's words and picked an action itself; no set of
+    # patterns covered how people write, and each new pattern broke another. The declarations are
+    # offered, and the decision is the model's.
+    request = None
     if request is None:
         return None
     if isinstance(request, str):

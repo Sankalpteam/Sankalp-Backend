@@ -39,27 +39,5 @@ def test_a_message_that_is_not_about_github_still_reaches_the_model() -> None:
     assert chat_tools._github_action("hello there", HISTORY) is None
 
 
-def test_the_bare_ordinal_binds_the_repository_it_points_at(monkeypatch) -> None:
-    captured: dict[str, object] = {}
-
-    async def fake_execute(user_id, name, arguments, approval_tokens=(), conversation_id=None, message=""):
-        captured["name"] = name
-        captured["arguments"] = dict(arguments)
-        return {"ok": True, "result": {"repository": "indooneteam/indoone", "branches": []}}
-
-    monkeypatch.setattr(chat_tools, "_execute_github_tool", fake_execute)
-    monkeypatch.setattr(chat_tools, "_format_github_result", lambda *_a, **_k: "1. main\n2. develop")
-
-    reply = asyncio.run(
-        chat_tools.handle_github_chat_with_tools(
-            "user-one", "1 ralli", history=HISTORY, conversation_id="c1"
-        )
-    )
-
-    assert reply == "1. main\n2. develop"
-    assert captured["name"] == "github_list_branches"
-    assert captured["arguments"]["repository"] == "indooneteam/indoone"
-
-
 def test_the_instruction_forbids_invented_names() -> None:
     assert "Never invent a branch" in TOOL_SYSTEM_INSTRUCTION
