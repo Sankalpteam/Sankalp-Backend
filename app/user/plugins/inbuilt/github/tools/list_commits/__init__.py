@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 
 from ... import client, errors
-from . import rules
+from . import prepare
 
 
 async def run(
@@ -20,9 +20,9 @@ async def run(
 
     A bare repository name is resolved in the caller's own repositories, as it is for branches.
     """
-    # What this tool accepts is decided in rules.py, not here: the rule and the thing it guards are
+    # What this tool accepts is decided in prepare.py, not here: the rule and the thing it guards are
     # edited independently, so one cannot break the other.
-    prepared = await rules.prepare(
+    prepared = await prepare.prepare(
         user_id,
         {"repository": repository, "ref": ref, "path": path, "page": page, "per_page": per_page},
     )
