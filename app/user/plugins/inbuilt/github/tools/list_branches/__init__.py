@@ -19,6 +19,11 @@ async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, A
     per_page is what the caller asked to see, not what to fetch: a hundred are fetched per request and
     the loop continues until a short page arrives, so the count is the repository's, not the limit's.
     """
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id, {"repository": repository, "per_page": per_page}
+    )
+    repository = prepared["repository"]
     wanted = prepared["per_page"]
     branches: list[dict[str, Any]] = []
     page = 1
