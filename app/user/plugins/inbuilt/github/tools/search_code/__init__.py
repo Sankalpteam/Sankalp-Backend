@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present
 
 
 async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> dict[str, Any]:
@@ -17,19 +18,13 @@ async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> 
     arrives or the caller has what they asked for - GitHub stops paging a code search after a thousand
     results, so the loop is bounded at ten pages and says how many it actually saw.
     """
-    term = (query or "").strip()
-    if not term:
-        return {"ok": False, "code": "INVALID_ARGUMENT", "message": "What should I search for?"}
-
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    wanted = max(1, int(per_page))
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id, {"repository": repository, "query": query, "per_page": per_page}
+    )
+    repository = prepared["repository"]
+    term = prepared["query"]
+    wanted = prepared["per_page"]
     collected: list[dict[str, Any]] = []
     page = 1
     total = 0
@@ -62,7 +57,7 @@ async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> 
         for item in collected
     ]
     seen = len(hits)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "query": term,
@@ -70,3 +65,5 @@ async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> 
         "count": total or seen,
         "shown": min(wanted, seen),
     }
+    result["text"] = present.present(result)
+    return result
