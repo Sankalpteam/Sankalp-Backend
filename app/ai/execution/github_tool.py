@@ -185,7 +185,15 @@ def expand(arguments: dict[str, Any]) -> tuple[str, dict[str, Any]]:
 
     # A string argument has to be a string. A list where a repository name belongs reached the
     # URL builder and came back as a transport failure, which blamed GitHub for the model's shape.
+    # branches is the one argument the schema declares as a list, so it is the one a list may carry.
+    # Rejecting every list made it unusable: the model sent the shape the schema asked for and was
+    # told the shape was wrong.
+    if isinstance(rest.get("branches"), (list, tuple)):
+        rest["branches"] = [str(name).strip() for name in rest["branches"] if str(name or "").strip()]
+
     for key, value in list(rest.items()):
+        if key == "branches" and isinstance(value, list):
+            continue
         if isinstance(value, (list, dict, tuple, set)):
             raise BadArgument(
                 f"{TOOL_NAME} {action}: {key} has to be a single value, and that is a "
