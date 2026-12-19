@@ -36,7 +36,9 @@ async def run(user_id: str, page: int = 1, per_page: int = 20) -> dict[str, Any]
                 per_page=100,
             )
         except httpx.HTTPStatusError as exc:
-            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed["text"] = present.present(_failed)
+            return _failed
         if not isinstance(items, list) or not items:
             break
         collected.extend(item for item in items if isinstance(item, dict))

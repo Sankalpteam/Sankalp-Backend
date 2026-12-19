@@ -29,17 +29,20 @@ async def run(user_id: str, repository: str, path: str, ref: str = "") -> dict[s
     try:
         payload = await client.get(user_id, f"/repos/{repository}/contents/{path}", **params)
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     if not isinstance(payload, dict):
-        return {"ok": False, "code": "GITHUB_FAILED", "message": "That path is not a file."}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": "That path is not a file."}
+        _failed["text"] = present.present(_failed)
+        return _failed
     encoded = str(payload.get("content") or "")
     try:
         raw = base64.b64decode(encoded) if encoded else b""
     except (binascii.Error, ValueError):
-        return {"ok": False, "code": "GITHUB_FAILED", "message": "That file is not readable text."}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": "That file is not readable text."}
+        _failed["text"] = present.present(_failed)
+        return _failed
     if len(raw) > MAX_BYTES:
         return {
             "ok": False,

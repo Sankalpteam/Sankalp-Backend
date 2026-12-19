@@ -38,7 +38,9 @@ async def run(user_id: str, repository: str, query: str, per_page: int = 20) -> 
                 page=page,
             )
         except httpx.HTTPStatusError as exc:
-            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed["text"] = present.present(_failed)
+            return _failed
         if not isinstance(payload, dict):
             break
         total = int(payload.get("total_count") or 0)

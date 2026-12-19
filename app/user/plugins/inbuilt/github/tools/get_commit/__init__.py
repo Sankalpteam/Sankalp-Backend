@@ -19,8 +19,9 @@ async def run(user_id: str, repository: str, sha: str) -> dict[str, Any]:
     try:
         payload = await client.get(user_id, f"/repos/{repository}/commits/{ref}")
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     data = payload if isinstance(payload, dict) else {}
     commit = data.get("commit") or {}
     files = [

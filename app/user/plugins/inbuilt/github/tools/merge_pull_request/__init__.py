@@ -35,8 +35,9 @@ async def run(
             {"merge_method": method if method in ALLOWED else "merge"},
         )
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     data = merged if isinstance(merged, dict) else {}
     done = bool(data.get("merged"))
     result = {

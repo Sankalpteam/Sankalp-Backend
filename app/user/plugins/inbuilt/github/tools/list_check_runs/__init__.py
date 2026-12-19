@@ -38,7 +38,9 @@ async def run(user_id: str, repository: str, ref: str, per_page: int = 30) -> di
                 page=page,
             )
         except httpx.HTTPStatusError as exc:
-            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+            _failed["text"] = present.present(_failed)
+            return _failed
         if not isinstance(payload, dict):
             break
         batch = [item for item in (payload.get("check_runs") or []) if isinstance(item, dict)]

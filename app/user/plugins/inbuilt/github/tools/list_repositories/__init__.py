@@ -33,8 +33,9 @@ async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any
             affiliation="owner,collaborator,organization_member",
         )
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     repositories = [
         {
             "full_name": str(item.get("full_name") or ""),

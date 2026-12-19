@@ -79,8 +79,9 @@ async def run(
     try:
         written = await client.send(user_id, "PUT", f"/repos/{repo}/contents/{target}", payload)
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     data = written if isinstance(written, dict) else {}
     commit = data.get("commit") or {}
     result = {

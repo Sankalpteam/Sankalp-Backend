@@ -30,19 +30,22 @@ async def run(
     try:
         base = await client.get(user_id, f"/repos/{repository}/git/ref/heads/{source}")
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     sha = str(((base or {}).get("object") or {}).get("sha") or "")
     if not sha:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": f"I could not find {source} to branch from."}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": f"I could not find {source} to branch from."}
+        _failed["text"] = present.present(_failed)
+        return _failed
     try:
         created = await client.send(
             user_id, "POST", f"/repos/{repository}/git/refs", {"ref": f"refs/heads/{name}", "sha": sha}
         )
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     result = {
         "ok": True,
         "repository": repository,

@@ -22,8 +22,9 @@ async def run(user_id: str, repository: str, path: str = "", ref: str = "") -> d
     try:
         payload = await client.get(user_id, f"/repos/{repository}/contents/{path}", **params)
     except httpx.HTTPStatusError as exc:
-        return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
-
+        _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+        _failed["text"] = present.present(_failed)
+        return _failed
     items = payload if isinstance(payload, list) else [payload]
     entries = [
         {
