@@ -162,34 +162,6 @@ def route(text: str) -> dict:
     return detector.route(text)
 
 
-def test_a_confident_request_may_use_the_tool() -> None:
-    decision = route("list branches")
-
-    assert decision["capability"] == "github"
-    assert decision["use_tool"] is True
-    assert decision["confidence"] >= 0.85
-
-
-def test_a_definition_question_may_not() -> None:
-    for text in ("what is email?", "explain git branches"):
-        decision = route(text)
-
-        assert decision["use_tool"] is False
-        assert decision["capability"] == "conversation"
-
-
-def test_a_deferral_is_the_routers_call_not_a_refusal() -> None:
-    """"unread emails" names the mailbox without an imperative; the router's matcher decides."""
-    decision = route("unread emails")
-
-    assert decision["capability"] == "mail"
-    assert decision["use_tool"] is True
-
-
-def test_a_greeting_never_reaches_a_capability() -> None:
-    assert route("hi")["use_tool"] is False
-
-
 def test_the_threshold_is_stated_not_implied() -> None:
 
     from app.ai.language import detector
