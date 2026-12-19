@@ -375,6 +375,16 @@ async def _execute_github_tool(
     # that asked the approvals endpoint), or inside the arguments (the replay of a
     # write this handler held and the user then confirmed). Both are valid.
     _supplied_token = approval_tokens or (str(arguments.get("approval_token") or "").strip(),)
+
+    # A person answers a question we asked with "yes", "ok", "done" - that is the confirmation. Until
+    # now only a client-supplied token counted, so typing one of those re-asked the same question
+    # forever, which is not how a conversation works and not how a confirmation should. The verdict is
+    # by meaning; only `confirm` counts, and a model that cannot tell leaves the write held.
+    if not any(_supplied_token) and await classify_reply_async(message) == CONFIRM:
+        try:
+            _supplied_token = (issue_approval_token(user_id, name, ttl_seconds=300),)
+        except (RuntimeError, ValueError):
+            _supplied_token = ()
     # A write to a protected branch is confirmed even when the user asked for it in
     # their own words: reversibility says the change can be undone, not that nothing
     # breaks while it is applied. Best effort here - the repository may still be a
