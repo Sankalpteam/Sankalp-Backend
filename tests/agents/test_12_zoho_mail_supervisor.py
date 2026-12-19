@@ -13,7 +13,7 @@ import time
 import pytest
 
 
-from app.user.plugins.inbuilt.emails.email import supervisor as mail
+from app.user.plugins.inbuilt.emails.shared import supervisor as mail
 
 
 @pytest.fixture(autouse=True)

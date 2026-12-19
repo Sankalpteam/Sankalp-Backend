@@ -21,7 +21,7 @@ import pytest
 from cryptography.fernet import Fernet
 
 from app.capabilities.connectors import store
-from app.user.plugins.inbuilt.emails.email import email_assistant
+from app.user.plugins.inbuilt.emails.shared import email_assistant
 
 
 @pytest.fixture(autouse=True)

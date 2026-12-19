@@ -10,7 +10,7 @@ import asyncio
 
 import pytest
 
-from app.user.plugins.inbuilt.emails.email.email_tools import email_read_fast_path
+from app.user.plugins.inbuilt.emails.shared.email_tools import email_read_fast_path
 
 
 @pytest.mark.parametrize(

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.user.plugins.inbuilt.emails.email import email_assistant
+from app.user.plugins.inbuilt.emails.shared import email_assistant
 
 
 @pytest.mark.asyncio

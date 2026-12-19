@@ -21,7 +21,7 @@ import httpx
 
 from app.ai.gateway.service import generate_reply
 from app.capabilities.connectors.store import get_integration_token_metadata, get_pending_email_action
-from app.user.plugins.inbuilt.emails.email.email_assistant import (
+from app.user.plugins.inbuilt.emails.shared.email_assistant import (
     EMAIL_ADDRESS_RE,
     EMAIL_CONTEXT_RE,
     _compose_fields,
@@ -284,7 +284,7 @@ def _sanitize_for_model(value: Any) -> Any:
 
 
 def _mail_supervisor() -> Any:
-    from app.user.plugins.inbuilt.emails.email import supervisor as mail_supervisor
+    from app.user.plugins.inbuilt.emails.shared import supervisor as mail_supervisor
 
     return mail_supervisor
 
