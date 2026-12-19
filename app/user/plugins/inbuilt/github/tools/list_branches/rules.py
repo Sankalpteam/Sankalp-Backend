@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ... import client, validation
+from .... import client, validation
 
 
 async def prepare(user_id: str, arguments: dict[str, Any]) -> dict[str, Any]:

@@ -6,8 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
-from .rules import list_branches as rules
+from ... import client, errors
+from . import rules
 
 
 async def run(user_id: str, repository: str, per_page: int = 100) -> dict[str, Any]:
