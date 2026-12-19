@@ -50,7 +50,10 @@ def validated_repository_ref(ref: str) -> str:
         return ""
     if (
         len(normalized) > 128
-        or not re.fullmatch(r"[A-Za-z0-9_./-]+", normalized)
+        # ~ and ^ are how git spells "three commits back" and "the parent", and a person asking what
+        # changed since main~3 is naming a real ref. Two dots are refused below because they are the
+        # compare separator: a ref containing one would silently become a different comparison.
+        or not re.fullmatch(r"[A-Za-z0-9_./~^-]+", normalized)
         or normalized.startswith("/")
         or normalized.endswith("/")
         or ".." in normalized
