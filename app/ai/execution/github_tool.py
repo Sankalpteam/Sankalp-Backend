@@ -48,12 +48,12 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     "list_check_runs": ("repository",),
     "get_commit": ("repository", "sha"),
     "create_branch": ("repository", "branch"),
-    "delete_branch": ("repository", "branch"),
+    "delete_branch": ("repository",),
     "create_pull_request": ("repository", "title", "head"),
     "merge_pull_request": ("repository", "number"),
-    "read_file": ("path",),
-    "search_code": ("query",),
-    "compare_commits": ("base", "head"),
+    "read_file": ("repository", "path"),
+    "search_code": ("repository", "query"),
+    "compare_commits": ("repository", "base", "head"),
     "update_file": ("repository", "path", "content", "message"),
 }
 
@@ -103,6 +103,13 @@ _PARAMETERS: dict[str, Any] = {
     "number": {"type": "INTEGER", "description": "Pull request number."},
     "per_page": {"type": "INTEGER", "description": "How many to return, 1 through 100."},
     "limit": {"type": "INTEGER", "description": "How many to return."},
+    "page": {"type": "INTEGER", "description": "Which page of results, from 1."},
+    "state": {"type": "STRING", "description": "Pull requests: open, closed or all."},
+    "title": {"type": "STRING", "description": "Pull request title."},
+    "body": {"type": "STRING", "description": "Pull request description."},
+    "method": {"type": "STRING", "description": "Merge method: merge, squash or rebase."},
+    "keep": {"type": "STRING", "description": "Branch to keep when deleting the rest."},
+    "branches": {"type": "ARRAY", "description": "Branch names to delete."},
 }
 
 DECLARATION: dict[str, Any] = {
