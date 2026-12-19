@@ -1,42 +1,14 @@
-"""A branch request in ordinary Kannada reaches the tool, not the model.
+"""The tool instruction forbids a branch name the model was not given.
 
-"1 ralli" names no verb and no repository. It used to fall through to the model, which
-answered with branch names that never existed - the single most damaging failure in this
-plugin, because a fabricated branch reads exactly like a real one.
+A fabricated branch reads exactly like a real one, which is the most damaging failure this plugin can
+produce: the person acts on a name that never existed. The routing tests that used to live here tested a
+keyword router that no longer decides anything; the model chooses the tool, and this is what is left to
+hold.
 """
 
 from __future__ import annotations
 
-import asyncio
-
-import pytest
-
 from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
-from app.user.plugins.inbuilt.github import chat_tools
-
-REPO_LIST = """Most recently updated accessible GitHub repositories:
-1. indoone
-https://github.com/indooneteam/indoone
-
-2. Indoone-Backend
-https://github.com/indooneteam/Indoone-Backend"""
-
-HISTORY = [("user", "list my repos"), ("assistant", REPO_LIST)]
-
-
-@pytest.mark.parametrize(
-    "message",
-    ["1 ralli", "1 alli branch", "branches in 1", "2 ralli branches", "show branches"],
-)
-def test_a_branch_request_routes_to_the_tool(message: str) -> None:
-    action = chat_tools._github_action(message, HISTORY)
-
-    assert action is not None, "the request must not reach the model"
-    assert action[0] == "github_list_branches"
-
-
-def test_a_message_that_is_not_about_github_still_reaches_the_model() -> None:
-    assert chat_tools._github_action("hello there", HISTORY) is None
 
 
 def test_the_instruction_forbids_invented_names() -> None:
