@@ -118,43 +118,6 @@ def _ordinal_index(value: str) -> int | None:
     return _ORDINAL_WORDS.get(word)
 
 
-def resolve_selection(value: str, items: list[str]) -> str | None:
-    """The item this value selects, or None when it selects nothing or too much.
-
-    An ordinal is taken literally. A partial name resolves only when exactly one item
-    contains it - two matches is ambiguity, and picking one of them would be a guess
-    dressed up as an answer.
-    """
-    if not items:
-        return None
-
-    index = _ordinal_index(value)
-
-    if index is not None:
-        if index == -1:
-            return items[-1]
-        if 1 <= index <= len(items):
-            return items[index - 1]
-        return None
-
-    needle = (value or "").strip().casefold()
-
-    if not needle:
-        return None
-
-    matches = [item for item in items if needle in item.casefold()]
-
-    if len(matches) == 1:
-        return matches[0]
-
-    return None
-
-
-def _looks_like_repository_list(text: str) -> bool:
-    """A repository list carries GitHub URLs; a branch list carries names only."""
-    return bool(_REPOSITORY_URL.search(text or ""))
-
-
 def resolve_from_history(
     value: str,
     history: list[tuple[str, str]] | None,
