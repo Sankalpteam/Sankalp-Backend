@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from ... import client, errors
+from . import rules
 
 
 async def run(
@@ -19,10 +20,17 @@ async def run(
 
     A bare repository name is resolved in the caller's own repositories, as it is for branches.
     """
-    repository = await client.resolve_repository(user_id, repository)
-
-    wanted = max(1, int(per_page))
-    start = max(1, int(page))
+    # What this tool accepts is decided in rules.py, not here: the rule and the thing it guards are
+    # edited independently, so one cannot break the other.
+    prepared = await rules.prepare(
+        user_id,
+        {"repository": repository, "ref": ref, "path": path, "page": page, "per_page": per_page},
+    )
+    repository = prepared["repository"]
+    ref = prepared["ref"]
+    path = prepared["path"]
+    wanted = prepared["per_page"]
+    start = prepared["page"]
     collected: list[dict[str, Any]] = []
     current = start
     while current <= start + 9:
