@@ -21,7 +21,12 @@ def present(result: dict[str, Any]) -> str:
     if not commits:
         return f"{repository} has no commits."
 
-    lines = [f"{total} commits in {repository}:", ""]
+    # "100 commits" reads as the repository's total when it is only what was fetched. A repository with
+    # two thousand commits was described as having a hundred, and the person had no way to tell.
+    if total >= 100:
+        lines = [f"The {total} most recent commits in {repository}:", ""]
+    else:
+        lines = [f"{total} commits in {repository}:", ""]
     for index, item in enumerate(commits, start=1):
         sha = str(item.get("sha") or "")[:7]
         date = str(item.get("date") or "")[:10]
