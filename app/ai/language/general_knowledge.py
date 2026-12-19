@@ -320,24 +320,6 @@ _NATIVE_KANNADA_QUESTION_TOKENS = (
     "ವಿವರಿಸಿ",
 )
 
-_NATIVE_KANNADA_QUESTION_TOKENS = (
-    "ಎಂದರೇನು",
-    "ಅರ್ಥವೇನು",
-    "ಅರ್ಥ ಏನು",
-    "ಎಷ್ಟು",
-    "ಎಷ್ಟಿದೆ",
-    "ಯಾವುದು",
-    "ಯಾವಾಗ",
-    "ಯಾವ",
-    "ಯಾರು",
-    "ಎಲ್ಲಿ",
-    "ಏಕೆ",
-    "ಹೇಗೆ",
-    "ಏನು",
-    "ಬಗ್ಗೆ",
-    "ವಿವರಿಸಿ",
-)
-
 
 def _question_to_topic(message: str) -> str:
     """Reduce natural-language factual questions to a useful article query."""
