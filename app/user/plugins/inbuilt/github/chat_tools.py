@@ -27,24 +27,6 @@ from app.capabilities.connectors.store import (
 )
 from app.ai.execution.tools import ToolResult, _explicit_write_intent, run_tool_async
 
-_GITHUB_TARGET_RE = re.compile(
-    r"\b(repositories|repository|repos|repo|pull\s+requests?|prs?|issues?|assigned\s+issues|files?|folders?|directories|contents|code|commits?|history|compare|readme|branches?|checks?|ci|workflows?)\b"
-    r"|ಶಾಖೆ|ಬ್ರಾಂಚ್|ಶಾಖೆಗಳು|ಬ್ರಾಂಚ್‌ಗಳು|ಚೆಕ್|ಚೆಕ್‌ಗಳು"
-    # a standalone alternative, so "branch" and "check" match on their own and
-    # cannot be swallowed by the group above
-    r"|\b(branch|branches|check|checks|ci)\b"
-    r"|(?:ರಿಪೊಸಿಟರಿ|ರೆಪೊಸಿಟರಿ)(?:ಗಳು|ಗಳನ್ನು|ಯನ್ನು)?"
-    r"|(?:ಅಸೈನ್ಡ್\s*)?ಇಶ್ಯೂ(?:ಗಳು|ಗಳನ್ನು)?|ಪುಲ್\s*ರಿಕ್ವೆಸ್ಟ್|ಪಿಆರ್"
-    r"|ಫೈಲ್|ಫೈಲ್ಗಳು|ಫೋಲ್ಡರ್|ಕೋಡ್|ಒಳಗ(?:ೆ|ಿರುವ|ಿನ|ಿದೆ)|ಕಮಿಟ್|ಹೋಲಿಸು"
-    r"|(?:repo|repository|repositories|repositry|रिपोजिटरी|रिपॉजिटरी|రిపోజిటరీ|رِپُوستری|repository)(?:s)?",
-    re.IGNORECASE,
-)
-_ACTION_RE = re.compile(
-    r"\b(list|show|find|get|fetch|load|check|review|display|refresh|what|which|give|see|tell|please|bring|read|open|browse|analyze|explain|search|compare|inspect|inside)\b"
-    r"|\b(madu|maadu|maadi|madi|maad|create|make|new|torisu|torisi|torsi|tori|helu|heli|kodu|kodi|h?olag(?:e|ade)|ede|ide|en\s+(?:ide|ede)|enu\s+(?:ide|ede)|enella\s+(?:ide|ede)|holage|olage|olagade)\b"
-    r"|ತೋರಿಸು|ತೋರಿಸಿ|ಪಟ್ಟಿ|ಕೊಡು|ಕೊಡಿ|ಹೇಳು|ಹೇಳಿ|ನೋಡು|ನೋಡಿ|ಹುಡುಕು|ಹುಡುಕಿ|ಮಾಡು|ಮಾಡಿ|ಚೆಕ್|ಓದು|ತೆರೆ|ವಿವರಿಸು|ಒಳಗ(?:ೆ|ಿರುವ|ಿನ|ಿದೆ)|ಹೋಲಿಸು|ಏನು|ಏನೆಲ್ಲಾ|ಏನೇನು|ಏನಿದೆ|ಇವೆ|ಇದೆ|देखो|देखिए|शो|देखें|सर्च|खोजें|पढ़ें|तस्वीर|list|show|find|open|read",
-    re.IGNORECASE,
-)
 _REPOSITORY_NAME_RE = re.compile(r"\b([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\b")
 
 
