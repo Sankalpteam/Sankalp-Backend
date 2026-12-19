@@ -20,7 +20,7 @@ from app.ai.gateway.observability import track
 from app.ai.gateway.ai_rules import CONFIRM_OR_CANCEL
 from app.ai.execution import action_chips
 from app.ai.execution.approval import issue_approval_token, validate_approval_token
-from app.ai.execution.code_sandbox import sandbox_execution_tool
+from app.ai.execution.sandbox_request import sandbox_execution_tool
 from app.ai.execution.connector_authorization import authorize_tool
 from app.ai.execution.tool_registry import get_tool_spec
 from app.channels.instagram.capabilities.instagram import (
