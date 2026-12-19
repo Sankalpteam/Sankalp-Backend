@@ -110,6 +110,9 @@ _PARAMETERS: dict[str, Any] = {
     "method": {"type": "STRING", "description": "Merge method: merge, squash or rebase."},
     "keep": {"type": "STRING", "description": "Branch to keep when deleting the rest."},
     "branches": {"type": "ARRAY", "description": "Branch names to delete."},
+    # update_file refuses a missing sha unless the call says the file is new, and nothing offered the
+    # flag - so a new file could never be created: it always needed the sha of one that already existed.
+    "create": {"type": "BOOLEAN", "description": "True when writing a file that does not exist yet."},
 }
 
 DECLARATION: dict[str, Any] = {
