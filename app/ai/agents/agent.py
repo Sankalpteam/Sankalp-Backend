@@ -11,7 +11,6 @@ from app.ai.execution.agent_contracts import serialize_tool_result
 from app.ai.execution.agent_policy import deadline_failure, remaining_budget, should_retry
 from app.ai.execution.approval import decide_tool
 from app.ai.execution.coding import build_code_tool_payload
-from app.ai.agents.orchestrator import Plan, plan_request
 from app.ai.execution.tool_registry import get_tool_spec, tool_names
 from app.ai.execution.tools import ToolResult, run_tool
 from app.capabilities.connectors.store import create_agent_run, search_memories, update_agent_run
