@@ -501,7 +501,7 @@ async def dispatch_tool(
         # Through agent 15: it checks the shape of the code against an AST whitelist, runs it
         # in a child process with CPU and memory limits, and reports a killed child as a
         # timeout rather than as a crash.
-        from app.tools import code_sandbox
+        from app.tools.coding import sandbox as code_sandbox
 
         sandbox = code_sandbox
         outcome = sandbox.validate_and_execute(

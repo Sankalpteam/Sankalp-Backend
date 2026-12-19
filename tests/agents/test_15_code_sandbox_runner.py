@@ -14,7 +14,7 @@ import time
 import pytest
 
 
-from app.tools import code_sandbox as sandbox
+from app.tools.coding import sandbox
 
 
 def run(code: str, timeout_seconds: float | None = None, **kwargs):

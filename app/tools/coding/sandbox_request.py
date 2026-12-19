@@ -63,7 +63,7 @@ def sandbox_execution_tool(payload: str) -> str:
             ensure_ascii=False,
         )
 
-    from app.tools import code_sandbox
+    from app.tools.coding import sandbox as code_sandbox
 
     runner = code_sandbox
     outcome = runner.validate_and_execute(
