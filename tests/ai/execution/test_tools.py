@@ -6,7 +6,8 @@ import threading
 import time
 
 from app.ai.execution.tool_registry import get_tool_spec
-from app.ai.execution.tools import MAX_CALCULATOR_ABS_VALUE, MAX_CALCULATOR_EXPONENT, TOOLS, _run_async, run_tool
+from app.ai.execution.tools import TOOLS, _run_async, run_tool
+from app.tools.calculator import MAX_CALCULATOR_ABS_VALUE, MAX_CALCULATOR_EXPONENT
 
 
 def test_text_stats_tool_is_deterministic() -> None:
