@@ -1046,12 +1046,23 @@ async def run_tool_loop(
             original_message=message,
             approval_tokens=tokens,
         )
+        # A caller-side refusal is not the tool being down. Counting it opened the breaker after three
+        # typos, and the breaker then told the model to say the service was not responding - over a
+        # tool that had answered every call with the reason. Only a failure of the tool itself counts.
+        _caller_side = str(result.get("code") or "") in {
+            "INVALID_ARGUMENT",
+            "MISSING_ARGUMENTS",
+            "UNKNOWN_TOOL",
+            "APPROVAL_REQUIRED",
+            "APPROVAL_UNAVAILABLE",
+        }
         if result.get("ok"):
             tool_breaker.record_success(user_id, name)
         else:
             reason = str(result.get("message") or result.get("code") or "tool failed")
             trace.failed(reason)
-            tool_breaker.record_failure(user_id, name)
+            if not _caller_side:
+                tool_breaker.record_failure(user_id, name)
             attempts.failed(name)
             # The failure goes back as the tool's result, with a sentence saying what to do
             # instead. Handing back the raw error let the model repeat the same call.
