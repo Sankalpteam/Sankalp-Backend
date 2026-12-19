@@ -20,23 +20,13 @@ async def run(user_id: str, repository: str, ref: str, per_page: int = 30) -> di
     The ref is checked before it is pasted into a URL path. A hundred runs are fetched per request and
     the loop runs until a short page arrives, so \"did CI pass\" is answered from the whole set.
     """
-    wanted_ref = validation.validated_repository_ref(ref)
-    if not wanted_ref:
-        return {
-            "ok": False,
-            "code": "INVALID_ARGUMENT",
-            "message": "Which branch or commit should I check?",
-        }
-
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    wanted = max(1, int(per_page))
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id, {"repository": repository, "ref": ref, "per_page": per_page}
+    )
+    repository = prepared["repository"]
+    wanted_ref = prepared["ref"]
+    wanted = prepared["per_page"]
     collected: list[dict[str, Any]] = []
     page = 1
     while page <= 10:
@@ -68,7 +58,7 @@ async def run(user_id: str, repository: str, ref: str, per_page: int = 30) -> di
     ]
     failed = [run for run in runs if run["conclusion"] in _FAILED]
     total = len(runs)
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "ref": wanted_ref,
@@ -77,3 +67,5 @@ async def run(user_id: str, repository: str, ref: str, per_page: int = 30) -> di
         "shown": min(wanted, total),
         "failed": failed,
     }
+    result["text"] = present.present(result)
+    return result
