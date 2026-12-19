@@ -69,6 +69,17 @@ async def prepare(user_id: str, arguments: dict[str, Any]) -> dict[str, Any]:
             "No branch was named, so nothing was deleted. Say which branch, or name the one to keep."
         )
 
+    # A repository's default branch is not a branch like the others: deleting it leaves the repository
+    # without one, and GitHub answers with an error that says nothing about what the person meant. The
+    # names are refused here so the answer can say why.
+    protected = {"main", "master"}
+    named = [name for name in targets if name.casefold() in protected]
+    if named:
+        raise ValueError(
+            f"{', '.join(named)} is the repository's default branch and is not deleted. "
+            "Name the branches you want removed, or keep the default one."
+        )
+
     if not arguments.get("approved"):
         raise PermissionError(
             f"Deleting {len(targets)} branches cannot be undone. Confirm to continue."
