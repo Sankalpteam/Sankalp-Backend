@@ -759,13 +759,8 @@ async def handle_github_chat_with_tools(
     # "show branches of 2" names no repository the parser recognises, so the selection in
     # the message itself is the reference. Only when the request named no repository at all
     # - an explicit one always wins over a bare number.
-    if not str(resolved_arguments.get("repository") or "").strip() and not str(
-        resolved_arguments.get("repository_hint") or ""
-    ).strip():
-        selection = reference_resolution.selection_token(message)
-
-        if selection:
-            resolved_arguments["repository_hint"] = selection
+    # A bare number - "branches of 2" - used to be read as a reference by its digits. The model reads
+    # the thread and names the repository itself, which is the whole reason the router went.
 
     for key in ("repository", "repository_hint", "branch"):
         value = str(resolved_arguments.get(key) or "").strip()
