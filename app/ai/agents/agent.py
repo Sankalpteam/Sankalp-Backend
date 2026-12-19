@@ -77,9 +77,10 @@ def build_agent_steps(message: str, user_id: str = "", contacts: list[dict[str, 
     if explicit: return tuple(_step(tool, payload, index) for index, (_, tool, payload) in enumerate(explicit, start=1))
     expressions = _extract_calculations(normalized)
     if expressions: return tuple(_step("calculator", expression, index) for index, expression in enumerate(expressions, start=1))
-    plan: Plan = plan_request(normalized)
-    if not plan.executable: return ()
-    return (_step(plan.tool or "", plan.tool_payload or "", 1),)
+    # plan_request read the message's words and chose a tool for it. The model chooses: the declarations
+    # are offered and it decides. Arithmetic and an explicitly named tool still parse here, because those
+    # are reading the message, not deciding what to do with it.
+    return ()
 
 def _load_memory_context(user_id: str, message: str) -> tuple[dict[str, Any], ...]:
     if not user_id.strip(): return ()
