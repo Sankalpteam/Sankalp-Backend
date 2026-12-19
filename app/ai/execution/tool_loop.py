@@ -473,10 +473,15 @@ async def dispatch_tool(
         envelope = supervisor.envelope(outcome)
 
         if envelope["status"] == "success":
+            # The supervisor's own text is the answer for this call. Without it the model was handed
+            # raw fields, reshaped them, and a numbered list arrived as a paragraph - or, worse, was
+            # replaced by a sentence the model made up.
+            _scrubbed = str(getattr(outcome, "sanitized_output", "") or "")
             return {
                 "ok": True,
                 "result": envelope["payload"]["data"],
-                "sanitized_text": str(getattr(outcome, "sanitized_output", "") or ""),
+                "sanitized_text": _scrubbed,
+                "text": _scrubbed,
             }
 
         return {
