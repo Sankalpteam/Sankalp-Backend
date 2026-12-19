@@ -6,7 +6,8 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present
 
 
 async def run(
@@ -17,28 +18,14 @@ async def run(
     from_ref defaults to the repository's default branch rather than the literal word "main": a
     repository whose default is master, or trunk, would have refused the guess.
     """
-    # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
-    # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
-    # list it may match - because writing to somebody else's repository is worse than any read.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
-
-    name = (branch or "").strip()
-    if not name:
-        return {"ok": False, "code": "INVALID_ARGUMENT", "message": "What should I call the new branch?"}
-
-    source = (from_ref or "").strip()
-    if not source:
-        try:
-            repo = await client.get(user_id, f"/repos/{repository}")
-            source = str((repo or {}).get("default_branch") or "main")
-        except httpx.HTTPStatusError as exc:
-            return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(
+        user_id,
+        {"repository": repository, "branch": branch, "from_ref": from_ref, "approved": approved},
+    )
+    repository = prepared["repository"]
+    name = prepared["branch"]
+    source = prepared["from_ref"]
 
     try:
         base = await client.get(user_id, f"/repos/{repository}/git/ref/heads/{source}")
@@ -56,7 +43,7 @@ async def run(
     except httpx.HTTPStatusError as exc:
         return {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
 
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "branch": name,
@@ -64,3 +51,5 @@ async def run(
         "sha": sha,
         "ref": str((created or {}).get("ref") or f"refs/heads/{name}"),
     }
+    result["text"] = present.present(result)
+    return result
