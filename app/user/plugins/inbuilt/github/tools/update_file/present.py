@@ -21,4 +21,7 @@ def present(result: dict[str, Any]) -> str:
 
     where = f" to {branch}" if branch else ""
     tail = f" ({sha})" if sha else ""
-    return f"Committed {path} to {repository}{where}{tail}."
+    line = f"Committed {path} to {repository}{where}{tail}."
+    sha_full = str(result.get("commit_sha") or "")
+    link = f"https://github.com/{repository}/commit/{sha_full}" if repository and sha_full else ""
+    return f"{line}\n{link}" if link else line

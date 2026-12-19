@@ -17,4 +17,7 @@ def present(result: dict[str, Any]) -> str:
     number = result.get("number") or 0
     method = str(result.get("method") or "merge")
     merged = bool(result.get("merged"))
-    return f"PR #{number} merged ({method})." if merged else f"PR #{number} was not merged."
+    repository = str(result.get("repository") or "")
+    link = f"https://github.com/{repository}/pull/{number}" if repository and number else ""
+    line = f"PR #{number} merged ({method})." if merged else f"PR #{number} was not merged."
+    return f"{line}\n{link}" if link else line

@@ -17,4 +17,6 @@ def present(result: dict[str, Any]) -> str:
     branch = str(result.get("branch") or "")
     repository = str(result.get("repository") or "")
     source = str(result.get("from_ref") or "")
-    return f"Branch {branch} created in {repository}, from {source}."
+    link = f"https://github.com/{repository}/tree/{branch}" if repository and branch else ""
+    line = f"Branch {branch} created in {repository}, from {source}."
+    return f"{line}\n{link}" if link else line
