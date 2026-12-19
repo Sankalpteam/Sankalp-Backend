@@ -23,8 +23,8 @@ async def run(user_id: str, page: int = 1, per_page: int = 100) -> dict[str, Any
         items = await client.get(
             user_id,
             "/user/repos",
-            page=max(1, int(page)),
-            per_page=min(100, max(1, int(per_page))),
+            page=prepared["page"],
+            per_page=prepared["per_page"],
             # "updated", not "pushed": a repository pushed to last week but edited yesterday is the
             # one the person means when they ask for their repositories, and it is what GitHub's own
             # listing shows. "pushed" sorts by a narrower event and pushes recent edits down the list.
