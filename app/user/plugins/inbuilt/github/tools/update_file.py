@@ -48,6 +48,17 @@ async def run(
     Everything here raises ValueError or PermissionError; the route catches both and answers 400. A tool
     that returned an error dict instead would leave the route at 200 with an empty body.
     """
+    # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
+    # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
+    # list it may match - because writing to somebody else's repository is worse than any read.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
+
     if not (user_id or "").strip():
         raise ValueError("user_id is required")
     repo = validation.validated_repository(repository)

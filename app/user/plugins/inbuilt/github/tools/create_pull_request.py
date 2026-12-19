@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
 
 
 async def run(
@@ -23,6 +23,17 @@ async def run(
     base defaults to the repository's own default branch rather than the word "main", so a repository
     whose default is master or trunk does not refuse the guess.
     """
+    # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
+    # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
+    # list it may match - because writing to somebody else's repository is worse than any read.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
+
     from_ref = (head or "").strip()
     if not from_ref:
         return {"ok": False, "code": "INVALID_ARGUMENT", "message": "Which branch should this come from?"}

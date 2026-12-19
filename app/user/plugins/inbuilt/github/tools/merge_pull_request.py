@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors
+from .. import client, errors, validation
 
 ALLOWED = {"merge", "squash", "rebase"}
 
@@ -14,6 +14,17 @@ ALLOWED = {"merge", "squash", "rebase"}
 async def run(
     user_id: str, repository: str, number: int, method: str = "merge", approved: bool = False
 ) -> dict[str, Any]:
+    # Shape first, then lookup. A lookup needs the account's token, so a caller with a typo must be
+    # answered about the typo. And a bare name is resolved in the caller's own repositories - the only
+    # list it may match - because writing to somebody else's repository is worse than any read.
+    value = (repository or "").strip()
+    if "/" in value:
+        repository = validation.validated_repository(value)
+    elif validation.is_plausible_repository_name(value):
+        repository = await client.resolve_repository(user_id, value)
+    else:
+        raise ValueError("repository must use owner/name format")
+
     try:
         merged = await client.send(
             user_id,
