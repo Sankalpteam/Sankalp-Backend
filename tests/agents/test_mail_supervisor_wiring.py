@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 
-from app.user.plugins.inbuilt.email import supervisor as mail
+from app.user.plugins.inbuilt.emails.email import supervisor as mail
 
 
 def test_the_sanitiser_redacts_an_otp() -> None:
@@ -31,7 +31,7 @@ def test_it_leaves_ordinary_prose_alone() -> None:
 @pytest.mark.asyncio
 async def test_the_live_dispatcher_sanitises_every_text_field(monkeypatch) -> None:
     """The proof it is wired: the tool result the model receives carries no OTP."""
-    from app.user.plugins.inbuilt.email import email_tools
+    from app.user.plugins.inbuilt.emails.email import email_tools
 
     async def fake_raw(*args, **kwargs):
         return {
@@ -53,7 +53,7 @@ async def test_the_live_dispatcher_sanitises_every_text_field(monkeypatch) -> No
 
 @pytest.mark.asyncio
 async def test_a_nested_body_is_sanitised_too(monkeypatch) -> None:
-    from app.user.plugins.inbuilt.email import email_tools
+    from app.user.plugins.inbuilt.emails.email import email_tools
 
     async def fake_raw(*args, **kwargs):
         return {"ok": True, "thread": {"messages": [{"body": "code 771204"}]}}
@@ -67,7 +67,7 @@ async def test_a_nested_body_is_sanitised_too(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_a_failure_result_passes_through(monkeypatch) -> None:
-    from app.user.plugins.inbuilt.email import email_tools
+    from app.user.plugins.inbuilt.emails.email import email_tools
 
     async def fake_raw(*args, **kwargs):
         return {"ok": False, "code": "NO_PROVIDER", "message": "Connect Zoho in Plugins."}

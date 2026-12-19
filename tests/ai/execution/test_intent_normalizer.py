@@ -14,7 +14,7 @@ import pytest
 
 from app.ai.execution import conversation_digest
 from app.ai.execution.intent_normalizer import normalize
-from app.user.plugins.inbuilt.email import email_tools
+from app.user.plugins.inbuilt.emails.email import email_tools
 from app.user.plugins.inbuilt.github import chat_tools
 
 REPO_LIST = """Most recently updated accessible GitHub repositories:

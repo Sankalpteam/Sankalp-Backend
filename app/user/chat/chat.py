@@ -55,7 +55,7 @@ from app.capabilities.connectors.store import (
 from datetime import datetime, timedelta, timezone
 
 _IST = timezone(timedelta(hours=5, minutes=30))
-from app.user.plugins.inbuilt.email.email_tools import (
+from app.user.plugins.inbuilt.emails.email.email_tools import (
     handle_email_chat,
     handle_email_chat_with_tools,
 )

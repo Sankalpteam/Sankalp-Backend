@@ -30,7 +30,7 @@ async def test_dispatch_routes_email_tools(monkeypatch) -> None:
         seen["call"] = (user_id, conversation_id, name, original_message)
         return {"ok": True, "result": {}}
 
-    monkeypatch.setattr("app.user.plugins.inbuilt.email.email_tools.execute_email_tool", fake)
+    monkeypatch.setattr("app.user.plugins.inbuilt.emails.email.email_tools.execute_email_tool", fake)
 
     result = await tool_loop.dispatch_tool(
         "u1", "c1", "search_emails", {"query": "invoice"}, original_message="find my invoice mail"

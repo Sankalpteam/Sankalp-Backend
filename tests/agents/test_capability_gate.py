@@ -122,7 +122,7 @@ def test_the_email_router_no_longer_answers_a_definition_question() -> None:
     import asyncio
     import os
 
-    from app.user.plugins.inbuilt.email import email_tools
+    from app.user.plugins.inbuilt.emails.email import email_tools
 
     os.environ["INDOONE_CAPABILITY_GATE_ENABLED"] = "true"
 

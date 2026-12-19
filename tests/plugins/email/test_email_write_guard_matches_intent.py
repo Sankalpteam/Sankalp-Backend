@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.user.plugins.inbuilt.email import email_tools
+from app.user.plugins.inbuilt.emails.email import email_tools
 
 
 WRITES = (

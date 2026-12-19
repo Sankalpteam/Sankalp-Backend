@@ -534,7 +534,7 @@ def _default_executor() -> Callable[..., Any]:
     """The repository's own mail client, behind the credential rule."""
 
     async def run(tool_name: str, arguments: dict[str, Any], token: str | None) -> Any:
-        from app.user.plugins.inbuilt.email import email_tools
+        from app.user.plugins.inbuilt.emails.email import email_tools
 
         # The mail client resolves the caller's stored Zoho connection itself; ``token`` is
         # for a caller that already has one (tests, or a channel handler).

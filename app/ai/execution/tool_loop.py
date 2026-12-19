@@ -492,7 +492,7 @@ async def dispatch_tool(
         }
 
     if name in _EMAIL_TOOL_NAMES:
-        from app.user.plugins.inbuilt.email.email_tools import execute_email_tool
+        from app.user.plugins.inbuilt.emails.email.email_tools import execute_email_tool
 
         return await execute_email_tool(
             user_id, conversation_id, name, arguments, original_message=original_message

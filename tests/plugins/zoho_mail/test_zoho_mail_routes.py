@@ -6,8 +6,8 @@ from urllib.parse import parse_qs, urlparse
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.user.plugins.inbuilt.zoho_mail import oauth as zoho_oauth
-from app.user.plugins.inbuilt.zoho_mail import oauth_routes
+from app.user.plugins.inbuilt.emails.zoho_mail import oauth as zoho_oauth
+from app.user.plugins.inbuilt.emails.zoho_mail import oauth_routes
 
 
 def _client(monkeypatch) -> TestClient:
@@ -113,7 +113,7 @@ def test_zoho_mail_generic_integration_registry_supports_oauth() -> None:
 
 
 def test_zoho_mail_reply_endpoint_calls_provider_service(monkeypatch) -> None:
-    from app.user.plugins.inbuilt.zoho_mail import routes as zoho_routes
+    from app.user.plugins.inbuilt.emails.zoho_mail import routes as zoho_routes
 
     async def fake_reply(
         user_id: str,
@@ -183,7 +183,7 @@ def test_zoho_mail_callback_missing_code_and_state_returns_clear_400(monkeypatch
 
 
 def test_zoho_mail_send_requires_explicit_approval(monkeypatch) -> None:
-    from app.user.plugins.inbuilt.zoho_mail import routes as zoho_routes
+    from app.user.plugins.inbuilt.emails.zoho_mail import routes as zoho_routes
 
     async def fake_send(*args, approved=False, **kwargs):
         if not approved:

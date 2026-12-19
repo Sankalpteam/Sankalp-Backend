@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.capabilities.connectors.store import get_integration_token_metadata
 from app.server.security.errors import provider_failure
-from app.user.plugins.inbuilt.zoho_mail.oauth import (
+from app.user.plugins.inbuilt.emails.zoho_mail.oauth import (
     cancel_zoho_mail_authorization,
     disconnect_zoho_mail,
     exchange_zoho_mail_authorization_code,

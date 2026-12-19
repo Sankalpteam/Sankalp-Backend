@@ -22,9 +22,9 @@ from app.user.content.documents import router as documents_router
 from app.user.content.files import router as files_router
 from app.server.security.errors import error_response
 from app.user.connectors.integrations import router as integrations_router
-from app.user.plugins.inbuilt.zoho_mail.oauth_routes import router as zoho_mail_oauth_router
-from app.user.plugins.inbuilt.gmail.routes import router as gmail_router
-from app.user.plugins.inbuilt.zoho_mail.routes import router as zoho_mail_router
+from app.user.plugins.inbuilt.emails.zoho_mail.oauth_routes import router as zoho_mail_oauth_router
+from app.user.plugins.inbuilt.emails.gmail.routes import router as gmail_router
+from app.user.plugins.inbuilt.emails.zoho_mail.routes import router as zoho_mail_router
 from app.channels.instagram.api.instagram import router as instagram_router
 from app.channels.instagram.api.instagram_comments import router as instagram_comments_router
 from app.channels.instagram.api.instagram_insights import router as instagram_insights_router

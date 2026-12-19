@@ -21,7 +21,7 @@ import httpx
 
 from app.ai.gateway.service import generate_reply
 from app.capabilities.connectors.store import get_integration_token_metadata, get_pending_email_action
-from app.user.plugins.inbuilt.email.email_assistant import (
+from app.user.plugins.inbuilt.emails.email.email_assistant import (
     EMAIL_ADDRESS_RE,
     EMAIL_CONTEXT_RE,
     _compose_fields,
@@ -37,7 +37,7 @@ from app.user.plugins.inbuilt.email.email_assistant import (
     _zoho_accounts,
     handle_email_chat,
 )
-from app.user.plugins.inbuilt.zoho_mail.service import (
+from app.user.plugins.inbuilt.emails.zoho_mail.service import (
     list_accounts,
     list_folders,
     replace_draft,
@@ -284,7 +284,7 @@ def _sanitize_for_model(value: Any) -> Any:
 
 
 def _mail_supervisor() -> Any:
-    from app.user.plugins.inbuilt.email import supervisor as mail_supervisor
+    from app.user.plugins.inbuilt.emails.email import supervisor as mail_supervisor
 
     return mail_supervisor
 

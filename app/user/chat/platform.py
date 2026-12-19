@@ -28,7 +28,7 @@ from app.capabilities.connectors.store import (
     get_pending_email_action,
     get_pending_github_action,
 )
-from app.user.plugins.inbuilt.email.email_tools import handle_email_chat
+from app.user.plugins.inbuilt.emails.email.email_tools import handle_email_chat
 from app.tools.web_research.grounding import split_grounded_sources
 from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
