@@ -59,8 +59,8 @@ def _branch_name(text: str) -> str:
         r"branch\s+(?:called|named)\s+([A-Za-z0-9_.\-/]{1,80})",
         r"([A-Za-z0-9_.\-/]{1,80})\s+(?:antha|anta|annu|named|called)\b",
         r"\b(?:called|named|antha|anta)\s+([A-Za-z0-9_.\-/]{1,80})",
-        r"branch\s+([A-Za-z0-9_.\-/]{1,80})",
-        r"([A-Za-z0-9_.\-/]{1,80})\s+branch",
+        r"\bbranch\s+([A-Za-z0-9_.\-/]{1,80})",
+        r"([A-Za-z0-9_.\-/]{1,80})\s+\bbranch\b",
     )
     noise = {
         "branch", "branches", "new", "create", "make", "madi", "maadi", "madu",
@@ -69,6 +69,8 @@ def _branch_name(text: str) -> str:
         "hosa", "hos", "hosa", "hosa-branch", "swalpa", "alli", "evaga",
         "one", "add", "also", "there", "then", "now", "me", "my", "nanna",
         "delete", "remove", "togo", "eshtu", "estu", "yavudu", "yava",
+        # "delete all branches except main" named no branch: "all" is the set, not a name.
+        "all", "every", "each", "except", "keep", "only", "rest", "others", "everything",
         "pull", "request", "requests", "pr", "prs", "merge", "open", "raise",
         "submit", "from", "to", "into", "onto", "checks", "check", "ci",
         "ಹೊಸ", "ಶಾಖೆ", "ಮಾಡು", "ಮಾಡಿ", "ರಚಿಸು", "ಬ್ರಾಂಚ್",
@@ -93,7 +95,13 @@ def _repository_hint_from_message(text: str) -> str:
     repository_noun = r"(?:repo|repository|repositories|ರಿಪೊಸಿಟರಿ|ರೆಪೊಸಿಟರಿ)(?:ಯೊಳಗೆ|ಯಲ್ಲಿ|ಯನ್ನು|ಗಳನ್ನು|ಗಳು|ಯ)?"
     after = re.findall(rf"\b{repository_noun}(?:\s+named)?\s+([A-Za-z0-9_.-]+)\b", text, re.IGNORECASE)
     before = re.findall(rf"\b([A-Za-z0-9_.-]+)\s+{repository_noun}\b", text, re.IGNORECASE)
-    for item in reversed(after + before):
+    # "list branches in Indo", "commits of Indo" - the name follows a preposition, and there is no
+    # repository noun to hang it on. Without this the repository arrived empty and the tool refused a
+    # request the person had made plainly.
+    prepositional = re.findall(
+        r"\b(?:in|of|from|for)\s+([A-Za-z0-9_.-]{2,80})\b", text, re.IGNORECASE
+    )
+    for item in reversed(after + before + prepositional):
         if item.casefold() not in ignored:
             return item
     return ""
@@ -308,6 +316,20 @@ def _github_action(message: str, history: list[tuple[str, str]] | None) -> tuple
         # branch names. The handler answers it deterministically instead: it holds
         # the write, asks in fixed words, and the same conversation resolves it.
         if re.search(r"\b(delete|remove|togo)\b|ಅಳಿಸು", text, re.IGNORECASE):
+            # "delete all branches except main" names the one to keep, not the ones to delete. It used
+            # to be read as a branch called "all", which would have deleted a branch by that name and
+            # left the rest alone - the opposite of what was asked.
+            keep = re.search(
+                r"\b(?:except|other\s+than|apart\s+from|leave|keep)\s+([A-Za-z0-9_.\-/]{1,80})",
+                text,
+                re.IGNORECASE,
+            )
+            if keep:
+                return "github_delete_branch", {
+                    "repository": repository,
+                    "repository_hint": repository_hint,
+                    "keep": keep.group(1).strip(".,!?`'\""),
+                }
             name = _branch_name(text)
             if not name:
                 return "Which branch should I delete?"
