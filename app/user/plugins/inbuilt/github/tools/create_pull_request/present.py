@@ -18,7 +18,9 @@ def present(result: dict[str, Any]) -> str:
     title = str(result.get("title") or "")
     head = str(result.get("head") or "")
     base = str(result.get("base") or "")
-    url = str(result.get("url") or "")
+    # html_url is what GitHub calls it; url is what this reads. One of them was missing, so the
+    # link never reached the answer.
+    url = str(result.get("url") or result.get("html_url") or "")
 
     lines = [f"PR #{number} created", f'"{title}" — {head} → {base}']
     if url:

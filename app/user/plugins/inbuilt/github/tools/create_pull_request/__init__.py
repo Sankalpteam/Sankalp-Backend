@@ -63,6 +63,8 @@ async def run(
         "repository": repository,
         "number": int(data.get("number") or 0),
         "html_url": str(data.get("html_url") or ""),
+        "url": str(data.get("html_url") or ""),
+        "title": str(data.get("title") or title),
         "head": from_ref,
         "base": into,
     }
