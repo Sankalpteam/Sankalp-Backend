@@ -92,6 +92,17 @@ _GITHUB_SUPERVISOR_ROUTES: dict[str, tuple[str, dict[str, str]]] = {
         "github_get_commit",
         {"repository_hint": "repo", "repository": "repo", "sha": "ref"},
     ),
+    # The model is offered the supervisor's own names. Two of its four declarations were routed under
+    # different keys, so those calls never matched and fell through to a plugin path that has no such
+    # action - a tool the model could see and could never run.
+    "github_list_prs": (
+        "github_list_prs",
+        {"repository_hint": "repo", "repository": "repo", "state": "state"},
+    ),
+    "github_get_diff": (
+        "github_get_diff",
+        {"repository_hint": "repo", "repository": "repo", "base": "base", "head": "head"},
+    ),
     "github_list_pull_requests": (
         "github_list_prs",
         # state was dropped here, so "show the closed pull requests" answered with the open ones and
