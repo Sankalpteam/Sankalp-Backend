@@ -718,7 +718,8 @@ _COLLAPSED_TOOLS: dict[str, Any] = {}
 
 
 def _collapsed() -> dict[str, Any]:
-    from app.ai.execution import code_tool, email_tool, github_tool, instagram_tool
+    from app.ai.execution import email_tool, github_tool, instagram_tool
+    from app.tools.coding import declaration as code_tool
 
     if not _COLLAPSED_TOOLS:
         for module in (github_tool, email_tool, instagram_tool, code_tool):

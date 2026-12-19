@@ -108,7 +108,7 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 }
 
 
-from app.ai.execution import code_tool as _code_tool
+from app.tools.coding import declaration as _code_tool
 from app.ai.execution import github_tool as _github_tool
 from app.ai.execution import instagram_tool as _instagram_tool
 
@@ -727,7 +727,7 @@ TOOL_SPECS = (
                 "required": ["action"],
             },
             categories=("code",),
-            module="app.ai.execution.code_tool",
+            module="app.tools.coding.declaration",
         ),
     )
 )
