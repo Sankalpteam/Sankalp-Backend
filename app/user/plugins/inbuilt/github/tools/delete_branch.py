@@ -61,6 +61,17 @@ async def run(
             "message": "Which branch should I delete? Give a branch, a list, or keep one and delete the rest.",
         }
 
+    # An empty list is not a deletion. Before this, "all branches except main" arrived as a list with
+    # one blank name, the list filtered to nothing, the loop ran zero times, and the answer said one
+    # branch had been deleted - true about the call and false about the repository. A request that
+    # resolves to no branch is answered as a request that named no branch.
+    if not targets:
+        return {
+            "ok": False,
+            "code": "INVALID_ARGUMENT",
+            "message": "No branch was named, so nothing was deleted. Say which branch, or name the one to keep.",
+        }
+
     record = BranchDeletion(requested=len(targets))
 
     async with client.client() as http:
