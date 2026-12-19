@@ -6,23 +6,15 @@ from typing import Any
 
 import httpx
 
-from .. import client, errors, validation
+from ... import client, errors
+from . import prepare, present, validation
 
 
 async def run(user_id: str, repository: str, sha: str) -> dict[str, Any]:
-    ref = (sha or "").strip()
-    if not ref:
-        return {"ok": False, "code": "INVALID_ARGUMENT", "message": "Which commit should I read?"}
-
-    # Shape first, then lookup: a lookup needs the account's token, and a caller with a typo should be
-    # answered about the typo rather than told to reconnect GitHub.
-    value = (repository or "").strip()
-    if "/" in value:
-        repository = validation.validated_repository(value)
-    elif validation.is_plausible_repository_name(value):
-        repository = await client.resolve_repository(user_id, value)
-    else:
-        raise ValueError("repository must use owner/name format")
+    # What this tool accepts is decided in prepare.py, not here.
+    prepared = await prepare.prepare(user_id, {"repository": repository, "sha": sha})
+    repository = prepared["repository"]
+    ref = prepared["ref"]
 
     try:
         payload = await client.get(user_id, f"/repos/{repository}/commits/{ref}")
@@ -41,7 +33,7 @@ async def run(user_id: str, repository: str, sha: str) -> dict[str, Any]:
         for item in (data.get("files") or [])
         if isinstance(item, dict)
     ]
-    return {
+    result = {
         "ok": True,
         "repository": repository,
         "sha": str(data.get("sha") or ref),
@@ -51,3 +43,5 @@ async def run(user_id: str, repository: str, sha: str) -> dict[str, Any]:
         "files": files,
         "count": len(files),
     }
+    result["text"] = present.present(result)
+    return result
