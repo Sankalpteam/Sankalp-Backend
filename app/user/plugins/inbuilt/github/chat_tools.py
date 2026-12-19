@@ -393,6 +393,15 @@ async def _execute_github_tool(
     }
     if name not in allowed:
         return {"ok": False, "code": "UNKNOWN_TOOL", "message": "This GitHub action is not available."}
+
+    # The router reads a repository name out of the sentence and carries it as repository_hint; the
+    # tools read `repository`. Nothing joined the two, so every routed call arrived with an empty
+    # repository and was refused before it reached GitHub - and the model, handed no reason, said
+    # "GitHub is not responding". One place, because it is the same argument for every tool.
+    if not str(arguments.get("repository") or "").strip():
+        hint = str(arguments.get("repository_hint") or "").strip()
+        if hint:
+            arguments = {**arguments, "repository": hint}
     # A token can arrive either way: in the request's approval_tokens (a client
     # that asked the approvals endpoint), or inside the arguments (the replay of a
     # write this handler held and the user then confirmed). Both are valid.
