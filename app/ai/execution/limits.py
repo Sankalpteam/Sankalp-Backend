@@ -47,8 +47,8 @@ _DEFAULT_PER_MINUTE = 30.0
 # How many requests may arrive back to back before the rate matters. Ten is one
 # screenful of taps; a genuine conversation never exceeds it.
 _DEFAULT_BURST = 10
-# A day's worth of chat for one account. Five hundred messages is far more than a
-# person types, and it is the number that bounds what one account can cost.
+# A day's worth of chat for one account. Fifty messages is far more than a person
+# types in a day, and it is the number that bounds what one account can cost.
 logger = logging.getLogger("sankalp.limits")
 
 _DEFAULT_DAILY_QUOTA = 50
