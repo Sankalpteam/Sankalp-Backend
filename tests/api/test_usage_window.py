@@ -8,7 +8,7 @@ from app.user import usage as usage_limits
 
 def test_the_gate_and_the_screen_use_the_same_window() -> None:
     """Two answers to one question is how a screen ends up promising something the gate refuses."""
-    assert chat_limits._today() == usage_limits.window_bounds()[0]
+    assert chat_limits._current_window() == usage_limits.window_bounds()[0]
 
 
 def test_the_gate_and_the_screen_use_the_same_quota() -> None:

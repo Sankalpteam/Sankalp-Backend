@@ -285,7 +285,7 @@ def reset_api_buckets() -> None:
 # ---- the daily quota ------------------------------------------------------- #
 
 
-def _today() -> str:
+def _current_window() -> str:
     """The window key: one five-hour bucket, anchored to the epoch.
 
     It was a UTC day. A daily allowance spent by lunchtime left someone waiting until midnight for no
@@ -313,14 +313,14 @@ def initialize() -> None:
 
 
 def _consume_daily(user_id: str, *, window: str | None = None) -> Admission:
-    """Add one to today's counter and refuse if that took the user over the quota.
+    """Add one to this window's counter and refuse if that took the user over the quota.
 
     The increment and the read happen in one transaction so two requests racing each
     other cannot both read the pre-increment value.
     """
 
     quota = daily_quota()
-    key = window or _today()
+    key = window or _current_window()
     stamp = datetime.now(timezone.utc).isoformat()
     with closing(database.connect()) as db:
         db.execute(
@@ -367,7 +367,7 @@ def usage_today(user_id: str, *, window: str | None = None) -> int:
     normalized = str(user_id or "").strip()
     if not normalized:
         return 0
-    key = window or _today()
+    key = window or _current_window()
     try:
         with closing(database.connect()) as db:
             row = db.execute(
