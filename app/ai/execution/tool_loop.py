@@ -838,6 +838,12 @@ def _script(text: str) -> str:
         return "none"
     return max(counts, key=lambda name: counts[name])
 
+_NO_TOOL_DECLARATION: dict[str, Any] = {
+    "name": "no_tool",
+    "description": "Unused. Present so the call carries a declaration; it is never invoked.",
+    "parameters": {"type": "OBJECT", "properties": {}},
+}
+
 _VERIFY_PROMPT = (
     "You are checking one answer before it is shown. You have the tool results it was written "
     "from. If every fact in the answer is supported by those results, reply with exactly: OK. "
@@ -870,7 +876,10 @@ async def _verify_against_tools(
             f"Tool results:\n{evidence}\n\nAnswer to check:\n{answer}",
             **{
                 **shared,
-                "tool_declarations": [],
+                # An empty list raises "at least one function declaration is required", so this check
+                # never ran: every turn logged the error and kept the unchecked answer. It needs a
+                # declaration to make the call, and max_tool_rounds 0 means it can never use one.
+                "tool_declarations": [_NO_TOOL_DECLARATION],
                 "extra_system_instruction": _VERIFY_PROMPT,
                 "max_tool_rounds": 0,
             },
