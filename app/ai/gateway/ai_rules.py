@@ -79,7 +79,16 @@ _TOOL_ONLY_RULES = (
     "so plainly - an invented name cannot be told apart from a real one by the person "
     "reading it."
 )
-TOOL_SYSTEM_INSTRUCTION = ANSWER_SYSTEM_INSTRUCTION + "\n\n" + _TOOL_ONLY_RULES
+# A write that has run is done. Without this the model read its own success as a proposal and asked for
+# the same confirmation again, and the second run had no branch name left to work with.
+A_WRITE_THAT_RAN_IS_DONE = (
+    "When a change has been made, say what was done and stop. Do not offer it again, do not ask for "
+    "another confirmation, and do not repeat it because the person says thank you."
+)
+
+TOOL_SYSTEM_INSTRUCTION = (
+    ANSWER_SYSTEM_INSTRUCTION + "\n\n" + _TOOL_ONLY_RULES + "\n\n" + A_WRITE_THAT_RAN_IS_DONE
+)
 
 # ---- Messages the tool loop sends the model ---------------------------------
 
@@ -106,6 +115,7 @@ EVIDENCE_SUFFIX = (
 # ---- Confirmations the user is asked for ------------------------------------
 
 CONFIRM_OR_CANCEL = "Nothing has been changed yet. Reply CONFIRM to go ahead, or CANCEL to stop."
+
 EMAIL_PENDING_ACTION = (
     "There is a pending email action awaiting your decision. "
     "Reply CONFIRM to approve it or CANCEL to stop it before starting another email action."
