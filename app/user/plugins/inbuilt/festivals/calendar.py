@@ -5,7 +5,7 @@ they live in per-year data files with their source recorded, and the answer is r
 them. A model asked for "when is Deepavali" will produce a confident date; this will
 produce the date in the file, or say that the year is not covered yet.
 
-Years are discovered from the files rather than hard-coded: `data/karnataka_calendar_YYYY.json`
+Years are discovered from the files rather than hard-coded: `data/calendar_YYYY.json`
 is read at first use, so adding a year is adding a file. That matters because the Karnataka
 gazette is published in November or December of the *preceding* year - the 2027 list does not
 exist yet, and inventing it would be worse than saying so.
@@ -40,7 +40,7 @@ def _data_directory() -> Path:
 
 
 _DATA_DIR = _data_directory()
-_DATA_PATTERN = "karnataka_calendar_*.json"
+_DATA_PATTERN = "calendar_*.json"
 
 # Holidays fixed by statute: the same date every year, in every year. These can be answered
 # for a year the gazette has not reached yet, because they cannot move.
