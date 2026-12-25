@@ -353,7 +353,10 @@ def _treasury_key_parts(request: Request, message: str) -> tuple[str, str, str, 
     language = getattr(linguistics, "primary_language", "") or ""
     register = getattr(linguistics, "register_tone", "") or ""
 
-    return cleaned, language, register, _subject_of(cleaned)
+    # The subject was a word match, and it was wrong: "Indo alli branches eshtu ide" came back "code".
+    # Two different questions that matched the same wrong word shared a cache key, and one was answered
+    # with the other's reply. The cleaned query is the question; nothing else belongs in its key.
+    return cleaned, language, register, ""
 
 
 def _treasury_probe(request: Request, message: str) -> str | None:
