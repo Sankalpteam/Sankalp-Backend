@@ -737,12 +737,12 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
 
     # A research block or a pile of links is not an answer, on the app as much as on a channel.
     if is_source_dump(reply_with_sources):
-        reply_with_sources = await generate_reply(
-            body.message,
-            history=history,
-            document_context=document_context,
-            extra_system_instruction=extra_instruction,
-        )
+        # Search and have the model write the answer from the results; the raw block is never the reply.
+        from app.tools.web_research.fast_path import web_research_answer
+
+        reply_with_sources = await web_research_answer(
+            body.message, history=history, force=True
+        ) or reply_with_sources
 
     _treasury_store(request, body.message, reply_with_sources)
 

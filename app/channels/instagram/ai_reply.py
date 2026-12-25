@@ -69,8 +69,10 @@ async def process_instagram_messaging_event(
     try:
         reply = await _generate_with_history(owner_user_id, "instagram", sender_id, text)
         if is_source_dump(reply):
-            # A research block or a pile of links is not an answer. Ask once more rather than send it.
-            reply = await _generate_with_history(owner_user_id, "instagram", sender_id, text)
+            # A research block or a pile of links is not an answer. Search and have the model write one.
+            from app.tools.web_research.fast_path import web_research_answer
+
+            reply = await web_research_answer(text, force=True, user_id=owner_user_id) or reply
         await send_instagram_text_message(owner_user_id, sender_id, reply, approved=True)
     except Exception:
         complete_channel_inbound_event(event_key, success=False)
