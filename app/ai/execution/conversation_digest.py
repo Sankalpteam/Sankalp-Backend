@@ -13,7 +13,6 @@ from __future__ import annotations
 import re
 
 from app.ai.execution.text_match import is_pleasantry
-from app.ai.execution.intent_normalizer import normalize
 from app.ai.memory.conversation_store import ConversationStore
 
 # Asking about the conversation itself, rather than about the world.
@@ -104,7 +103,6 @@ async def conversation_history_answer(
 
     # "namma maatu helu", "conversation thorisu": the noun is here and the verb is a read,
     # which is the same request as "what did we discuss" in English.
-    _norm = normalize(text)
 
     # The normaliser's word check (is_history and is_read) was the second decider; a message about the
     # conversation is answered by the model from the thread itself.

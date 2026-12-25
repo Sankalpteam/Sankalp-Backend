@@ -6,7 +6,6 @@ and side-effect confirmation stays in the authenticated backend.
 from __future__ import annotations
 
 from app.ai.execution.text_match import is_pleasantry
-from app.ai.execution.intent_normalizer import normalize
 
 import logging
 
@@ -602,7 +601,6 @@ async def email_read_fast_path(
     # "inbox thorisu", "mail helu", "inbox nodu" - the mailbox named, a read verb attached
     # in Kannada or Kanglish. The pattern below lists the English shapes; the normaliser
     # covers the rest, so a new verb does not mean a new regex.
-    _norm = normalize(text)
     # The normaliser's word check was the second decider; the model reads the mail tool's declaration.
     wants_read = bool(_EMAIL_READ_INTENT.search(text))
 
