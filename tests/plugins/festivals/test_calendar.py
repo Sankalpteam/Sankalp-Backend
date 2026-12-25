@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.user.plugins.inbuilt.festivals.calendar import festival_answer
+from app.tools.calendar.calendar import festival_answer
 
 INDIA = ZoneInfo("Asia/Kolkata")
 

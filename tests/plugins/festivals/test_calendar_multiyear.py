@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.user.plugins.inbuilt.festivals.calendar import (
+from app.tools.calendar.calendar import (
     covered_years,
     festival_answer,
     resolve_year,

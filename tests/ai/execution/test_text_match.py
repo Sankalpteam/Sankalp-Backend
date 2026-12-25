@@ -74,7 +74,7 @@ def test_every_router_refuses_a_greeting() -> None:
 
     from app.ai.execution.conversation_digest import conversation_history_answer
     from app.user.plugins.inbuilt.emails.shared.email_tools import email_read_fast_path
-    from app.user.plugins.inbuilt.festivals.calendar import festival_answer
+    from app.tools.calendar.calendar import festival_answer
 
     at = datetime(2026, 10, 28, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))
     history = [("user", "list my repos"), ("assistant", "1. indoone")]

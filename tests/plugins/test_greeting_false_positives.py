@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.user.plugins.inbuilt.festivals.calendar import festival_answer
+from app.tools.calendar.calendar import festival_answer
 from app.user.plugins.inbuilt.github import chat_tools
 
 AT = datetime(2026, 10, 28, 10, 0, tzinfo=ZoneInfo("Asia/Kolkata"))

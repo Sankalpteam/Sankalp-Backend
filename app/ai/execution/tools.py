@@ -64,7 +64,7 @@ def _festival_lookup(payload: str) -> str:
     if not name:
         raise ValueError("Which festival? For example Deepavali, Ugadi or Kannada Rajyotsava.")
 
-    from app.user.plugins.inbuilt.festivals.calendar import covered_years, find_by_name
+    from app.tools.calendar.calendar import covered_years, find_by_name
 
     raw_year = data.get("year")
     year = None

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.user.plugins.inbuilt.festivals import calendar
+from app.tools.calendar import calendar
 
 
 def test_without_a_year_the_current_year_wins() -> None:
