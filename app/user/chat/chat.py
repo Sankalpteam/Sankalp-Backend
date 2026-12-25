@@ -34,6 +34,7 @@ from app.capabilities.media.document_extract import (
     extract_document,
 )
 from app.capabilities.media.vision import ALLOWED_IMAGE_MIMES, MAX_IMAGE_BYTES
+from app.channels.channel_common import is_source_dump
 from app.tools.web_research.fast_path import answer_instead_of_promise
 from app.tools.web_research.grounding import split_grounded_sources
 from app.server.security.dependencies import current_user_id
@@ -733,6 +734,15 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
     )
     if replacement:
         reply_with_sources = replacement
+
+    # A research block or a pile of links is not an answer, on the app as much as on a channel.
+    if is_source_dump(reply_with_sources):
+        reply_with_sources = await generate_reply(
+            body.message,
+            history=history,
+            document_context=document_context,
+            extra_system_instruction=extra_instruction,
+        )
 
     _treasury_store(request, body.message, reply_with_sources)
 
