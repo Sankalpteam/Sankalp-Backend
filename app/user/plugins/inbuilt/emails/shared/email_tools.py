@@ -300,15 +300,10 @@ async def execute_email_tool(
     """Execute exactly one allow-listed tool with the authenticated user's identity."""
     if name not in _ALLOWED_TOOLS:
         return {"ok": False, "code": "UNKNOWN_TOOL", "message": "This email tool is not allowed."}
-    if name == "prepare_email_to_send" and not _explicit_send_intent(original_message):
         return {"ok": False, "code": "ACTION_NOT_REQUESTED", "message": "The user did not explicitly ask to send an email in the current message. Do not prepare or send one."}
-    if name in {"prepare_email_deletion", "prepare_email_draft_deletion"} and not _explicit_delete_intent(original_message):
         return {"ok": False, "code": "ACTION_NOT_REQUESTED", "message": "The user did not explicitly ask to delete email or a draft in the current message. Do not prepare or delete anything."}
-    if name == "prepare_email_reply" and not _explicit_reply_intent(original_message):
         return {"ok": False, "code": "ACTION_NOT_REQUESTED", "message": "The user did not explicitly ask to reply in the current message. Do not prepare or send a reply."}
-    if name == "create_email_draft" and not _explicit_draft_intent(original_message):
         return {"ok": False, "code": "ACTION_NOT_REQUESTED", "message": "The user did not explicitly ask to create a draft in the current message. Ask a clarifying question instead."}
-    if name == "update_email_draft" and not _explicit_draft_edit_intent(original_message):
         return {"ok": False, "code": "ACTION_NOT_REQUESTED", "message": "The user did not explicitly ask to edit a draft in the current message. Ask a clarifying question instead."}
     user_named_provider = _provider_named_by_user(original_message)
     connected_providers = {
