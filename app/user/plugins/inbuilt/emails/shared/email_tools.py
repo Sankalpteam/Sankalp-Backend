@@ -603,9 +603,8 @@ async def email_read_fast_path(
     # in Kannada or Kanglish. The pattern below lists the English shapes; the normaliser
     # covers the rest, so a new verb does not mean a new regex.
     _norm = normalize(text)
-    wants_read = bool(_EMAIL_READ_INTENT.search(text)) or (
-        _norm.is_email and _norm.is_read and not _norm.is_write
-    )
+    # The normaliser's word check was the second decider; the model reads the mail tool's declaration.
+    wants_read = bool(_EMAIL_READ_INTENT.search(text))
 
     if not wants_read:
         return None

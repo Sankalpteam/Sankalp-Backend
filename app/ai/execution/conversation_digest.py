@@ -106,7 +106,9 @@ async def conversation_history_answer(
     # which is the same request as "what did we discuss" in English.
     _norm = normalize(text)
 
-    if not _TRIGGERS.search(text) and not (_norm.is_history and _norm.is_read):
+    # The normaliser's word check (is_history and is_read) was the second decider; a message about the
+    # conversation is answered by the model from the thread itself.
+    if not _TRIGGERS.search(text):
         return None
 
     if not user_id.strip() or not conversation_id.strip():
