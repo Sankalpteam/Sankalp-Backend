@@ -251,16 +251,6 @@ def _is_delete(message: str) -> bool:
     return any(word in lowered for word in ("delete", "remove", "trash", "ಡಿಲೀಟ್", "ತೆಗೆದು ಹಾಕು", "ಅಳಿಸು"))
 
 
-def _is_send(message: str) -> bool:
-    lowered = message.casefold()
-    # Match an actual send intent, not substrings such as "send" inside "sender".
-    english_words = set(re.findall("[a-z]+", lowered))
-    english_send_intent = bool({"send", "sending"} & english_words)
-    return english_send_intent or any(
-        phrase in lowered for phrase in ("ಕಳುಹಿಸು", "ಸೆಂಡ್ ಮಾಡು")
-    )
-
-
 def _is_draft(message: str) -> bool:
     lowered = message.casefold()
     return any(word in lowered for word in ("draft", "compose", "write an email", "write a mail", "ಡ್ರಾಫ್ಟ್", "ಬರೆಯು"))
