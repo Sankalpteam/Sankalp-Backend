@@ -41,7 +41,13 @@ async def process_whatsapp_message(message: dict[str, Any]) -> bool:
         reply = await _generate_with_history(owner_user_id, "whatsapp", sender_id, text)
         # A long answer is more than one message. Only the first piece used to be sent, so
         # everything past the channel's limit was lost without a trace.
-        for piece in split_reply(reply):
+        pieces = split_reply(reply)
+        if not pieces:
+            # The reply was a source dump and was not sent. Ask once more rather than leave the person
+            # with silence; the second answer is split the same way, so a second dump is not sent either.
+            reply = await _generate_with_history(owner_user_id, "whatsapp", sender_id, text)
+            pieces = split_reply(reply)
+        for piece in pieces:
             await send_whatsapp_text_message(sender_id, piece, approved=True)
     except Exception:
         complete_channel_inbound_event(event_key, success=False)
