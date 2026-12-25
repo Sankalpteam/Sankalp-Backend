@@ -45,7 +45,9 @@ async def process_whatsapp_message(message: dict[str, Any]) -> bool:
         if not pieces:
             # The reply was a source dump and was not sent. Ask once more rather than leave the person
             # with silence; the second answer is split the same way, so a second dump is not sent either.
-            reply = await _generate_with_history(owner_user_id, "whatsapp", sender_id, text)
+            from app.tools.web_research.fast_path import web_research_answer
+
+            reply = await web_research_answer(text, force=True, user_id=owner_user_id) or reply
             pieces = split_reply(reply)
         for piece in pieces:
             await send_whatsapp_text_message(sender_id, piece, approved=True)
