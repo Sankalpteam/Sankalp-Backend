@@ -15,6 +15,7 @@ from app.capabilities.connectors.store import (
     complete_channel_inbound_event,
     get_single_integration_token_user_id,
 )
+from app.channels.channel_common import is_source_dump
 from app.channels.instagram.capabilities.instagram_messaging import send_text_message as send_instagram_text_message
 
 logger = logging.getLogger("sankalpvibe.instagram.ai_reply")
@@ -67,6 +68,9 @@ async def process_instagram_messaging_event(
 
     try:
         reply = await _generate_with_history(owner_user_id, "instagram", sender_id, text)
+        if is_source_dump(reply):
+            # A research block or a pile of links is not an answer. Ask once more rather than send it.
+            reply = await _generate_with_history(owner_user_id, "instagram", sender_id, text)
         await send_instagram_text_message(owner_user_id, sender_id, reply, approved=True)
     except Exception:
         complete_channel_inbound_event(event_key, success=False)
