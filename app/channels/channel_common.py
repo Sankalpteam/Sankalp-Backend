@@ -56,12 +56,41 @@ def _owner_user_id(name: str) -> str:
     return os.getenv(name, "").strip()
 
 
+def is_source_dump(reply: str) -> bool:
+    """True when the reply is a research block or a pile of links, not an answer.
+
+    _RAW_BLOCK and _URL were written for this and never read, so a research block reached WhatsApp and
+    Telegram as the reply. Three or more links with no sentence around them is a source dump; one link
+    inside a sentence is an answer that cites its source.
+    """
+    text = (reply or "").strip()
+
+    if not text:
+        return False
+
+    if _RAW_BLOCK.search(text):
+        return True
+
+    links = _URL.findall(text)
+    if len(links) < 3:
+        return False
+
+    without = _URL.sub(" ", text)
+    words = [word for word in without.split() if word.strip(".,:;!?()[]-–—")]
+
+    return len(words) < 12
+
+
 def split_reply(reply: str, limit: int = 4096) -> list[str]:
     """The reply as the messages a channel will accept.
 
     A long answer used to be cut at the channel's limit with the rest dropped, because only
     the first piece the formatter produced was ever sent.
+
+    A source dump returns no pieces: the caller asks again, and the person gets an answer.
     """
+    if is_source_dump(reply):
+        return []
 
     try:
         pieces = __import__("app.ai.execution.answer", fromlist=["answer"]).split_message(reply, limit)
