@@ -782,90 +782,9 @@ async def handle_email_chat(user_id: str, conversation_id: str, message: str) ->
         # something it was not. The action stays held and the answer comes from the record.
         return waiting_prompt("the email action")
 
-    # Do not hijack ordinary questions containing words such as "latest"
-    # or "research". Require an explicit email/mailbox/provider reference.
-    if not EMAIL_CONTEXT_RE.search(text):
-        return None
+    # The word gate that followed (EMAIL_CONTEXT_RE, _provider_requested, _is_send and the rest)
+    # decided the mail action from the message's words. The model has the email tool and
+    # chooses it; a held action is the only thing this function still answers.
+    return None
 
-    connected = []
-    for provider in ("zoho_mail",):
-        if get_integration_token_metadata(user, provider) is not None:
-            connected.append(provider)
-    requested = _provider_requested(text)
-    if requested:
-        if requested not in connected:
-            label = "Zoho Mail"
-            return label + " is not connected to this Sankalp account yet. Connect it from Plugins first."
-        provider = requested
-    else:
-        if not connected:
-            return "No email account is connected to this Sankalp account. Connect Email or Zoho Mail from Plugins first."
-        provider = connected[0]
 
-    label = "Zoho Mail"
-    recipient_match = EMAIL_ADDRESS_RE.search(text)
-    recipient = recipient_match.group(0) if recipient_match else ""
-
-    if _is_delete(text) and "draft" in text.casefold():
-        return await _delete_drafts(user, conversation, provider, text)
-
-    if _is_edit_draft(text):
-        return await _edit_draft(user, provider, text)
-
-    if _is_send(text) or _is_draft(text):
-        sending = _is_send(text)
-        if not recipient:
-            _save_pending(user, conversation, provider, "await_recipient", {"request": text, "sending": sending})
-            return "What recipient email address should I use? I will not send anything without showing you the draft and getting confirmation."
-        return await _draft_or_confirm_send(user, conversation, provider, text, recipient, sending)
-
-    if _is_delete(text):
-        query = _search_query(text)
-        all_request = bool(re.search(r"\b(all|every|everything)\b|ಎಲ್ಲಾ|ಎಲ್ಲ", text, re.IGNORECASE))
-        if all_request and (not query or query.casefold() in {"email", "mail", "emails"}):
-            return "For safety, specify a filter such as a sender, subject, Finance, or date range. I will list matches and ask you to confirm before moving them to Trash."
-        if not query:
-            return "Which email should I delete? Tell me the sender, subject, or search term."
-        rows = await _list_mail(user, provider, query)
-        rows = [row for row in rows if row.get("id")]
-        if not rows:
-            return "No emails matched '" + query + "' in " + label + ". Nothing was deleted."
-        items = [
-            {"id": row["id"], "account_id": row.get("account_id", ""), "folder_id": row.get("folder_id", "")}
-            for row in rows
-        ]
-        _save_pending(user, conversation, provider, "delete_messages", {"items": items, "query": query})
-        return (
-            _format_results(rows, label)
-            + "\n\nI will move these " + str(len(items))
-            + " matching email(s) to Trash. Nothing has been deleted yet. Reply CONFIRM or CANCEL."
-        )
-
-    recent = _is_recent(text)
-    query = _search_query(text)
-    rows = await _list_mail(user, provider, text if recent else query, recent=recent)
-
-    # "unread" is a claim about the mailbox, and Zoho's list does not always carry the read
-    # state. Filtering on a flag we do not have would invent an answer, so: filter when the
-    # provider told us, and say plainly that we cannot tell when it did not.
-    if _wants_unread(text) and not _is_read(text):
-        known = [row for row in rows if row.get("unread")]
-
-        if known:
-            rows = [row for row in known if row.get("unread") == "yes"]
-        elif rows:
-            return (
-                _format_results(rows, label)
-                + "\n\nZoho does not tell me which of these are unread, so this is the newest "
-                "list rather than a count of unread."
-            )
-    if _is_read(text):
-        if not rows:
-            return "No matching emails were found in " + label + "."
-        if len(rows) > 1:
-            return "I found multiple matching emails. Add the sender or subject to narrow it down:\n" + _format_results(rows[:5], label)
-        body = await _read_body(user, provider, rows[0])
-        if not body:
-            return "I found '" + rows[0].get("subject", "(No subject)") + "', but the provider returned no readable body."
-        return "Email: " + rows[0].get("subject", "(No subject)") + "\nFrom: " + rows[0].get("from", "Unknown sender") + "\n\n" + body
-    return _format_results(rows, label)
