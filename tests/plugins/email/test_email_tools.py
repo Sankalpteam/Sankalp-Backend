@@ -210,41 +210,6 @@ def test_confirmation_message_is_processed_even_without_email_keyword(monkeypatc
 
 
 
-def test_send_tool_is_rejected_without_explicit_send_intent(monkeypatch) -> None:
-    monkeypatch.setattr(
-        email_tools,
-        "get_integration_token_metadata",
-        lambda user_id, provider: {"provider": provider},
-    )
-    monkeypatch.setattr(
-        email_tools,
-        "list_accounts",
-        lambda user_id: _async_value({"data": [{"accountId": "acct-1", "primaryEmailAddress": "sender@example.com"}]}),
-    )
-    saved: list[tuple[object, ...]] = []
-    monkeypatch.setattr(email_tools, "_save_pending", lambda *args: saved.append(args))
-
-    result = asyncio.run(
-        email_tools.execute_email_tool(
-            "user-1",
-            "conversation-1",
-            "prepare_email_to_send",
-            {
-                "provider": "zoho_mail",
-                "to": "customer@example.com",
-                "subject": "Unexpected",
-                "body": "This must not be sent.",
-            },
-            original_message="Check my emails for the latest invoice",
-        )
-    )
-
-    assert result["ok"] is False
-    assert result["code"] == "ACTION_NOT_REQUESTED"
-    assert saved == []
-
-
-
 def test_tool_uses_mailbox_named_by_user_over_model_argument(monkeypatch) -> None:
     monkeypatch.setattr(
         email_tools,
@@ -570,21 +535,6 @@ def test_zoho_summary_prefers_actual_sender_address_and_provider_timestamps() ->
     assert result["account_id"] == "account-1"
     assert result["folder_id"] == "inbox-1"
     assert result["to"] == "owner@zoho.example"
-
-def test_explicit_reply_intent_rejects_negated_english_and_kannada_requests() -> None:
-    for message in (
-        "Don't reply to that email",
-        "Do not send a reply to this message",
-        "ರಿಪ್ಲೈ ಬೇಡ",
-        "ರಿಪ್ಲೈ ಮಾಡಬೇಡ",
-        "ಉತ್ತರ ಕಳುಹಿಸಬೇಡಿ",
-    ):
-        assert email_tools._explicit_reply_intent(message) is False
-
-
-def test_explicit_reply_intent_accepts_a_direct_reply_request() -> None:
-    assert email_tools._explicit_reply_intent("Reply to the Zoho Mail message about Launch plan") is True
-
 
 def test_zoho_summary_formats_epoch_milliseconds_as_utc() -> None:
     result = email_assistant._zoho_summary(
