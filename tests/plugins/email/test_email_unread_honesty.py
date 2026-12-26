@@ -10,7 +10,7 @@ the provider says nothing - which must never be reported as unread.
 
 from __future__ import annotations
 
-from app.user.plugins.inbuilt.emails.shared.email_assistant import _format_results, _unread_state, _wants_unread
+from app.user.plugins.inbuilt.emails.shared.email_assistant import _format_results, _unread_state
 
 
 def test_the_provider_flag_is_read_in_both_directions() -> None:
@@ -36,7 +36,3 @@ def test_only_an_unread_list_is_called_unread() -> None:
     assert "unread" not in unknown
 
 
-def test_the_question_is_recognised_in_english_and_kannada() -> None:
-    assert _wants_unread("how many unread mails do I have") is True
-    assert _wants_unread("ಓದದ ಮೇಲ್ ಎಷ್ಟಿದೆ") is True
-    assert _wants_unread("nanna mail nodu") is False

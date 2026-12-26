@@ -233,11 +233,6 @@ def _unread_state(row: dict[str, Any]) -> str:
     return ""
 
 
-def _wants_unread(message: str) -> bool:
-    lowered = message.casefold()
-    return "unread" in lowered or "ಓದದ" in lowered or "ಓದಿಲ್ಲದ" in lowered
-
-
 def _is_delete(message: str) -> bool:
     lowered = message.casefold()
     return any(word in lowered for word in ("delete", "remove", "trash", "ಡಿಲೀಟ್", "ತೆಗೆದು ಹಾಕು", "ಅಳಿಸು"))
