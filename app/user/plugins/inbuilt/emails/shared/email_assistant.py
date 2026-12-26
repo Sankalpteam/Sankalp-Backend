@@ -238,11 +238,6 @@ def _is_delete(message: str) -> bool:
     return any(word in lowered for word in ("delete", "remove", "trash", "ಡಿಲೀಟ್", "ತೆಗೆದು ಹಾಕು", "ಅಳಿಸು"))
 
 
-def _is_draft(message: str) -> bool:
-    lowered = message.casefold()
-    return any(word in lowered for word in ("draft", "compose", "write an email", "write a mail", "ಡ್ರಾಫ್ಟ್", "ಬರೆಯು"))
-
-
 def _search_query(message: str) -> str:
     lowered = message.casefold()
     if "finance" in lowered or "financial" in lowered:
