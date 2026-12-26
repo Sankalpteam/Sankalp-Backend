@@ -256,11 +256,6 @@ def _is_draft(message: str) -> bool:
     return any(word in lowered for word in ("draft", "compose", "write an email", "write a mail", "ಡ್ರಾಫ್ಟ್", "ಬರೆಯು"))
 
 
-def _is_read(message: str) -> bool:
-    lowered = message.casefold()
-    return any(word in lowered for word in ("read this", "read the email", "open email", "email content", "ಓದಿ", "ಏನಂತಿದೆ"))
-
-
 def _search_query(message: str) -> str:
     lowered = message.casefold()
     if "finance" in lowered or "financial" in lowered:
