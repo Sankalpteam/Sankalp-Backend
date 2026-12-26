@@ -238,14 +238,6 @@ def _wants_unread(message: str) -> bool:
     return "unread" in lowered or "ಓದದ" in lowered or "ಓದಿಲ್ಲದ" in lowered
 
 
-def _is_recent(message: str) -> bool:
-    lowered = message.casefold()
-    return any(word in lowered for word in (
-        "recent", "latest", "new mail", "new email", "unread", "inbox",
-        "ಹೊಸ ಮೇಲ್", "ಹೊಸದಾಗಿ", "ಇತ್ತೀಚಿನ", "ಮೇಲ್ ಬಂದಿದೆಯಾ",
-    ))
-
-
 def _is_delete(message: str) -> bool:
     lowered = message.casefold()
     return any(word in lowered for word in ("delete", "remove", "trash", "ಡಿಲೀಟ್", "ತೆಗೆದು ಹಾಕು", "ಅಳಿಸು"))
