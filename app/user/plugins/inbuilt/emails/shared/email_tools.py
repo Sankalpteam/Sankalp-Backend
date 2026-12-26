@@ -569,18 +569,9 @@ async def handle_email_chat_with_tools(
         ),
         "",
     )
-    has_recent_email_context = bool(EMAIL_CONTEXT_RE.search(previous_user_message))
-    if not EMAIL_CONTEXT_RE.search(text) and not has_recent_email_context:
-        return None
-
-    # "what is email?" contains the word email and asks for an explanation, not an inbox.
-    # The gate can only refuse here; it never lets through something the check above would
-    # have rejected.
-    if EMAIL_CONTEXT_RE.search(text):
-        from app.ai.execution import capability_gate
-
-        if not capability_gate.wants(text, capability_gate.MAIL):
-            return None
+    # The word gate here (EMAIL_CONTEXT_RE and capability_gate.wants) decided whether a mail tool
+    # may run at all, so "ಅದನ್ನು ಕಳುಹಿಸು" without the English word was refused. The model has the
+    # email tool's declaration and chooses.
 
     from app.ai.gateway.gemini_service import generate_gemini_function_call_reply, run_with_provider_fallback
     from app.ai.gateway.groq_service import groq_available

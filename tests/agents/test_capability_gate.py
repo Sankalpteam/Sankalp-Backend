@@ -117,25 +117,6 @@ def test_the_gate_can_be_switched_off() -> None:
 # ---------------------------------------------------------------- 4. the wiring
 
 
-def test_the_email_router_no_longer_answers_a_definition_question() -> None:
-    """The end-to-end proof: the mailbox is not consulted for "what is email?"."""
-    import asyncio
-    import os
-
-    from app.user.plugins.inbuilt.emails.shared import email_tools
-
-    os.environ["INDOONE_CAPABILITY_GATE_ENABLED"] = "true"
-
-    try:
-        result = asyncio.run(
-            email_tools.handle_email_chat_with_tools("user-1", "conv-1", "what is email?")
-        )
-    finally:
-        os.environ.pop("INDOONE_CAPABILITY_GATE_ENABLED", None)
-
-    assert result is None
-
-
 def test_the_github_router_no_longer_answers_an_explanation_question() -> None:
     import asyncio
     import os
