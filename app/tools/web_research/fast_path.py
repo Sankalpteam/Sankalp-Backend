@@ -28,7 +28,6 @@ from app.tools.web_research.research import format_results
 from app.tools.web_research.tools import (
     SearchWebToolCall,
     execute_search_web_call,
-    wants_web_research,
 )
 
 logger = logging.getLogger(__name__)
@@ -189,9 +188,6 @@ async def web_research_answer(
     ``force`` skips the gate: used when the model has already promised a lookup, which is
     its own statement that the question needs one.
     """
-    if not force and not wants_web_research(message):
-        return None
-
     query = search_query_from(message)
 
     if not query:

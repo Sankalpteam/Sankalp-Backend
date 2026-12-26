@@ -114,14 +114,6 @@ def test_a_provider_failure_is_not_a_promise(monkeypatch) -> None:
 
 
 @pytest.mark.parametrize(
-    "message",
-    ["hi", "unread emails", "1 ralli", "what did we discuss", "check the text"],
-)
-def test_an_ordinary_message_is_left_alone(message: str) -> None:
-    assert asyncio.run(fast_path.web_research_answer(message)) is None
-
-
-@pytest.mark.parametrize(
     ("message", "expected"),
     [
         ("web research maadu jio ipo estakke listing agide", "jio ipo estakke listing agide"),
