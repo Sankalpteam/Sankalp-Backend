@@ -190,13 +190,6 @@ def _save_pending(
     )
 
 
-def _provider_requested(message: str) -> str:
-    lowered = message.casefold()
-    if "zoho" in lowered or "ಜೋಹೋ" in lowered or "ಜೂಹೋ" in lowered:
-        return "zoho_mail"
-    return ""
-
-
 def _unread_state(row: dict[str, Any]) -> str:
     """'yes', 'no', or '' when the provider did not say.
 
