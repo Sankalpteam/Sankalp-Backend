@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+import os
+
 import base64
 import binascii
-import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -88,6 +89,21 @@ async def transcribe_audio(
     language: str = "",
 ) -> TranscriptionResult:
     audio = _decode_audio(audio_base64)
+
+    # No speech service URL? The Gemini key the chat already holds transcribes the clip, so voice
+    # works without a second subscription. The URL path below still wins when it is configured.
+    if not os.getenv("INDOONE_STT_URL", "").strip():
+        from app.shared.voice.provider import GeminiSpeechProvider
+
+        gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+        if gemini_key:
+            result = await GeminiSpeechProvider(api_key=gemini_key).transcribe(
+                audio, language=language or "en-IN", mime_type=mime_type
+            )
+            return TranscriptionResult(
+                text=result.text, language=result.language, provider=result.provider
+            )
+
     url = _require_url("INDOONE_STT_URL")
     language = language.strip()[:MAX_LANGUAGE_LENGTH]
     payload = {
