@@ -162,15 +162,21 @@ def build_provider() -> SpeechProvider:
     Deliberately explicit: an operator who turns voice on without configuring a provider gets
     a sentence telling them what is missing, not a 500 from a half-built client.
     """
-    from app.shared.voice.provider import HttpSpeechProvider
+    from app.shared.voice.provider import GeminiSpeechProvider, HttpSpeechProvider
 
     base_url = os.getenv("INDOONE_SPEECH_BASE_URL", "").strip()
     api_key = os.getenv("INDOONE_SPEECH_API_KEY", "").strip()
 
-    if not base_url or not api_key:
-        raise SpeechUnavailable(
-            "No speech provider is configured. Set INDOONE_SPEECH_BASE_URL and "
-            "INDOONE_SPEECH_API_KEY."
-        )
+    if base_url and api_key:
+        return HttpSpeechProvider(base_url=base_url, api_key=api_key)
 
-    return HttpSpeechProvider(base_url=base_url, api_key=api_key)
+    # Gemini is the default: the key the chat already holds transcribes audio too, so voice needs
+    # no second subscription.
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        return GeminiSpeechProvider(api_key=gemini_key)
+
+    raise SpeechUnavailable(
+        "No speech provider is configured. Set INDOONE_SPEECH_BASE_URL and "
+        "INDOONE_SPEECH_API_KEY, or GEMINI_API_KEY."
+    )

@@ -94,3 +94,61 @@ class HttpSpeechProvider:
             language=language,
             provider=self.name,
         )
+
+
+class GeminiSpeechProvider:
+    """Speech-to-text through the Gemini API, the same key the chat already uses.
+
+    Gemini takes audio inline as base64 and answers with text. It has no speech synthesis here, so
+    synthesize says so plainly instead of pretending.
+    """
+
+    name = "gemini"
+
+    def __init__(self, *, api_key: str, model: str = "gemini-3.5-flash-lite", timeout_seconds: float = 60.0) -> None:
+        self._api_key = api_key
+        self.model = model
+        self.timeout_seconds = timeout_seconds
+
+    async def transcribe(self, audio: bytes, *, language: str, mime_type: str) -> Transcription:
+        import base64
+
+        import httpx
+
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": f"Transcribe this audio in {language}. Reply with the transcript only."},
+                        {
+                            "inline_data": {
+                                "mime_type": mime_type or "audio/webm",
+                                "data": base64.b64encode(audio).decode("ascii"),
+                            }
+                        },
+                    ]
+                }
+            ]
+        }
+
+        async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
+            response = await client.post(
+                url,
+                headers={"x-goog-api-key": self._api_key, "content-type": "application/json"},
+                json=payload,
+            )
+
+        if response.status_code >= 400:
+            raise RuntimeError(f"gemini transcribe failed with HTTP {response.status_code}")
+
+        body = response.json()
+        text = ""
+        for candidate in body.get("candidates") or []:
+            for part in (candidate.get("content") or {}).get("parts") or []:
+                text += str(part.get("text") or "")
+
+        return Transcription(text=text.strip(), language=language, provider=self.name)
+
+    async def synthesize(self, text: str, *, language: str) -> Synthesis:
+        raise RuntimeError("Gemini speech synthesis is not configured.")
