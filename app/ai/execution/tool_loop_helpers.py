@@ -259,7 +259,8 @@ async def _verify_against_tools(
     from app.ai.gateway.gemini_service import generate_gemini_function_call_reply
 
     evidence = "\n\n".join(
-        f"{name}: {output[:2000]}" for name, output in executed[-4:]
+        f"{name}: {output[:(8000 if name == 'web_fetch_page' else 2000)]}"
+        for name, output in executed[-4:]
     )
     try:
         verdict = await generate_gemini_function_call_reply(

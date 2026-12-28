@@ -108,6 +108,30 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
 }
 
 
+# Reading a public web page is not a registry ToolSpec either: it is a bounded fetch of a
+# user-supplied link, owned by the web research supervisor. Its declaration lives here for the
+# same reason as search_web: this module is the one place a tool is described.
+WEB_FETCH_DECLARATION: dict[str, Any] = {
+    "name": "web_fetch_page",
+    "description": (
+        "Read the readable text of a public web page from a link the user gives. Use when the "
+        "user provides a URL and asks to read, summarize, translate, extract information from, "
+        "verify, or answer a question from that page. Pass the full public http or https URL. "
+        "Never use it for private network addresses or local links."
+    ),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "url": {
+                "type": "STRING",
+                "description": "Full public http or https URL of the page to read.",
+            }
+        },
+        "required": ["url"],
+    },
+}
+
+
 from app.tools.coding import declaration as _code_tool
 from app.user.plugins.inbuilt.github import declaration as _github_tool
 from app.channels.instagram import declaration as _instagram_tool

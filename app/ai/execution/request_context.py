@@ -78,9 +78,10 @@ def language_rule_line() -> str:
     Without this line the model mixes them, which reads as a machine rather than an assistant.
     """
     return (
-        "Reply in the same language and script the user's message is written in. "
-        "Kannada question -> Kannada script. English question -> English. "
-        "Kanglish (Kannada words in English letters) -> English letters. "
+        "Reply in the same language and script the user's message is written in, whatever "
+        "that language is. Kannada question -> Kannada script. English question -> English. "
+        "Kanglish (Kannada words in English letters) -> English letters. Any other language -> "
+        "that same language and script. "
         "This rule overrides any stated default language. Never mix scripts in one answer."
     )
 

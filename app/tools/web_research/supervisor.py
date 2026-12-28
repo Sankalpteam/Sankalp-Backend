@@ -35,11 +35,16 @@ import time
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Any, Callable
-from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
+from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
+
+import httpx
 
 MAX_RESULTS = 8
 MAX_CONTENT_CHARS = 6_000
 MAX_QUERY_CHARS = 400
+MAX_URL_CHARS = 2_048
+MAX_FETCH_BYTES = 2_000_000
+FETCH_TIMEOUT_SECONDS = float(os.getenv("INDOONE_WEB_FETCH_TIMEOUT_SECONDS", "5"))
 ALLOWED_PORTS = {None, 80, 443}
 MAX_REDIRECTS = 3
 
@@ -84,6 +89,16 @@ _MESSAGES = {
         "hi": "वह साइट बहुत धीमी है।",
         "en": "That site is taking too long to answer.",
     },
+    "EMPTY_PAGE": {
+        "kn": "ಆ ಪುಟದಲ್ಲಿ ಓದಲು ಯಾವುದೇ ಪಠ್ಯ ಇರಲಿಲ್ಲ.",
+        "hi": "उस पेज में पढ़ने के लिए कोई टेक्स्ट नहीं था।",
+        "en": "That page has no readable text.",
+    },
+    "UNSUPPORTED_CONTENT": {
+        "kn": "ಆ ಲಿಂಕ್ ಪಠ್ಯ ಪುಟವಲ್ಲ, ಹಾಗಾಗಿ ಓದಲು ಆಗುತ್ತಿಲ್ಲ.",
+        "hi": "वह लिंक टेक्स्ट पेज नहीं है, इसलिए उसे पढ़ा नहीं जा सकता।",
+        "en": "That link is not a text page, so I cannot read it.",
+    },
 }
 
 _TOOL_DECLARATIONS: tuple[dict[str, Any], ...] = (
@@ -115,6 +130,38 @@ _TOOL_DECLARATIONS: tuple[dict[str, Any], ...] = (
 )
 
 _REQUIRED = {"web_search": ("query",), "web_fetch_page": ("url",)}
+
+_TEXTUAL_CONTENT_TYPES = frozenset(
+    {
+        "application/xhtml+xml",
+        "application/xml",
+        "application/json",
+        "application/ld+json",
+        "application/rss+xml",
+        "application/atom+xml",
+    }
+)
+
+
+def _is_textual(content_type: str) -> bool:
+    kind = (content_type or "").split(";", 1)[0].strip().casefold()
+    if not kind:
+        return True
+    return (
+        kind.startswith("text/")
+        or kind in _TEXTUAL_CONTENT_TYPES
+        or kind.endswith("+xml")
+        or kind.endswith("+json")
+    )
+
+
+class _FetchError(Exception):
+    """A fetch failure with a supervisor error code already chosen."""
+
+    def __init__(self, code: str, detail: str = "") -> None:
+        super().__init__(detail or code)
+        self.error_code = code
+        self.detail = detail
 
 
 @dataclass(slots=True)
@@ -188,10 +235,21 @@ def is_safe_url(url: str, *, resolver: Callable[[str], list[str]] | None = None)
     The hostname is not enough: a domain can resolve to 127.0.0.1, and that is the attack.
     So the name is resolved and every address it answers with must be public.
     """
-    parsed = urlparse((url or "").strip())
+    raw = (url or "").strip()
+    if not raw:
+        return False, "empty url"
+    if len(raw) > MAX_URL_CHARS:
+        return False, "url is too long"
+    if any(character.isspace() or ord(character) < 0x20 for character in raw):
+        return False, "url contains whitespace or control characters"
+
+    parsed = urlparse(raw)
 
     if parsed.scheme not in {"http", "https"}:
         return False, "only http and https are allowed"
+
+    if parsed.username is not None or parsed.password is not None:
+        return False, "credentials in url are not allowed"
 
     host = (parsed.hostname or "").strip()
 
@@ -367,6 +425,11 @@ def _status_of(exc: Exception) -> int:
         if isinstance(value, int):
             return value
 
+    response = getattr(exc, "response", None)
+    status_code = getattr(response, "status_code", None)
+    if isinstance(status_code, int):
+        return status_code
+
     text = str(exc).casefold()
 
     if "timeout" in text or "timed out" in text:
@@ -379,6 +442,17 @@ def _status_of(exc: Exception) -> int:
 
 
 def _error_for_exception(exc: Exception, language: str) -> WebSupervisorResult:
+    code = getattr(exc, "error_code", None)
+    if isinstance(code, str) and code in _MESSAGES:
+        result = _error(code, language)
+        detail = str(getattr(exc, "detail", "") or "")
+        if detail:
+            result.sanitized_output = f"{result.error_message} ({detail})"
+        return result
+
+    if isinstance(exc, httpx.TimeoutException) or isinstance(exc, (TimeoutError,)):
+        return _error("TIMEOUT", language)
+
     status = _status_of(exc)
 
     if status == -1:
@@ -413,6 +487,23 @@ def validate_arguments(call: WebToolCall) -> tuple[dict[str, Any] | None, str | 
 
         freshness = str(arguments.get("freshness") or "").casefold()
         arguments["freshness"] = freshness if freshness in {"day", "week", "month", "year"} else None
+
+    if call.tool_name == "web_fetch_page":
+        url = str(arguments["url"]).strip()
+        if "://" not in url:
+            # A bare domain is a public web address too. The scheme is added before the
+            # perimeter check, so private hosts and non-http schemes are still refused.
+            url = f"https://{url}"
+        if len(url) > MAX_URL_CHARS:
+            return None, "url is too long"
+        arguments["url"] = url
+        raw_extract = arguments.get("extract_main_text", True)
+        if isinstance(raw_extract, str):
+            arguments["extract_main_text"] = raw_extract.strip().casefold() not in {
+                "0", "false", "no", "off", "",
+            }
+        else:
+            arguments["extract_main_text"] = bool(raw_extract)
 
     return arguments, None
 
@@ -500,7 +591,13 @@ async def validate_and_execute(
         result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
         return result
 
-    fetch = fetcher or _default_fetcher()
+    if fetcher is not None:
+        fetch = fetcher
+    else:
+        try:
+            fetch = _default_fetcher(resolver=resolver)
+        except TypeError:  # a test double with no resolver parameter
+            fetch = _default_fetcher()
 
     try:
         raw = await fetch(url)
@@ -509,8 +606,17 @@ async def validate_and_execute(
         result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
         return result
 
-    body = raw if isinstance(raw, str) else str(raw or "")
+    if isinstance(raw, bytes):
+        body = raw.decode("utf-8", errors="replace")
+    elif isinstance(raw, str):
+        body = raw
+    else:
+        body = str(raw or "")
     text = purify_html(body) if arguments.get("extract_main_text", True) else body[:MAX_CONTENT_CHARS]
+    if not text.strip():
+        result = _error("EMPTY_PAGE", language)
+        result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
+        return result
     domain = (urlparse(url).hostname or "").removeprefix("www.")
 
     return WebSupervisorResult(
@@ -536,21 +642,75 @@ def _default_searcher() -> Callable[..., Any]:
     return run
 
 
-def _default_fetcher() -> Callable[..., Any]:
+def _charset_of(content_type: str) -> str:
+    for part in (content_type or "").split(";")[1:]:
+        key, _, value = part.strip().partition("=")
+        if key.casefold() == "charset" and value:
+            return value.strip().strip("\"'")
+    return "utf-8"
+
+
+def _default_fetcher(
+    *, resolver: Callable[[str], list[str]] | None = None
+) -> Callable[..., Any]:
+    """The production fetcher: bounded, textual pages only, and redirect-safe.
+
+    Redirects are followed by hand so every Location goes through is_safe_url before it is
+    requested. urllib's automatic redirects would have let a public URL bounce to
+    127.0.0.1 and bypass the perimeter.
+    """
+
     async def run(url: str) -> str:
-        import asyncio
-        import urllib.request
+        current = url
+        timeout = httpx.Timeout(FETCH_TIMEOUT_SECONDS, connect=min(3.0, FETCH_TIMEOUT_SECONDS))
+        headers = {
+            "User-Agent": "SankalpBot/1.0 (+https://sankalp.indoworkspace.in)",
+            "Accept": "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
+        }
 
-        def blocking() -> str:
-            request = urllib.request.Request(
-                url,
-                headers={"User-Agent": "SankalpBot/1.0 (+https://sankalp.indoworkspace.in)"},
-            )
-            with urllib.request.urlopen(request, timeout=10) as response:
-                charset = response.headers.get_content_charset() or "utf-8"
-                return response.read(2_000_000).decode(charset, errors="replace")
+        async with httpx.AsyncClient(
+            follow_redirects=False,
+            timeout=timeout,
+            trust_env=False,
+            headers=headers,
+        ) as client:
+            for _ in range(MAX_REDIRECTS + 1):
+                async with client.stream("GET", current) as response:
+                    status = response.status_code
+                    if status in {301, 302, 303, 307, 308}:
+                        location = (response.headers.get("location") or "").strip()
+                        if not location:
+                            raise _FetchError("UNAVAILABLE", "redirect without a location")
+                        target = _strip_tracking(urljoin(current, location))
+                        allowed, reason = is_safe_url(target, resolver=resolver)
+                        if not allowed:
+                            raise _FetchError("BLOCKED_URL", reason or "redirect blocked")
+                        current = target
+                        continue
 
-        return await asyncio.to_thread(blocking)
+                    if status >= 400:
+                        code = "NOT_FOUND" if status == 404 else "UNAVAILABLE"
+                        raise _FetchError(code, f"HTTP {status}")
+
+                    content_type = response.headers.get("content-type") or ""
+                    if not _is_textual(content_type):
+                        kind = content_type.split(";", 1)[0].strip()
+                        raise _FetchError("UNSUPPORTED_CONTENT", kind)
+
+                    chunks = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        chunks.extend(chunk)
+                        if len(chunks) >= MAX_FETCH_BYTES:
+                            del chunks[MAX_FETCH_BYTES:]
+                            break
+
+                    encoding = _charset_of(content_type)
+                    try:
+                        return bytes(chunks).decode(encoding, errors="replace")
+                    except LookupError:
+                        return bytes(chunks).decode("utf-8", errors="replace")
+
+        raise _FetchError("UNAVAILABLE", "too many redirects")
 
     return run
 
