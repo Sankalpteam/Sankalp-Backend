@@ -23,14 +23,38 @@ def is_primary_backend_enabled() -> bool:
     return configured_backend() == PRIMARY_BACKEND
 
 
-def model_tools_enabled() -> bool:
-    """Whether the model may be offered tool declarations at all.
+# The three tools that always work for the model: calculator, the checked festival
+# calendar and public web research. The connected apps (Gmail, Zoho, GitHub,
+# Instagram, coding, MCP) stay behind INDOONE_MODEL_TOOLS_ENABLED.
+CORE_MODEL_TOOL_NAMES = frozenset({"calculator", "festival_lookup", "search_web"})
+# Used internally by the answer check; never a user capability.
+_INTERNAL_MODEL_TOOL_NAMES = frozenset({"no_tool"})
 
-    PLAN.md (28 Dec 2026): tools are OFF for the model. No tool declaration goes to
-    Gemini. The plugin section still fetches Gmail, Zoho and GitHub directly from the
-    server, with no model call and no token cost. Turn this on only when a later plan
-    and a startup credit approve model tool calling again.
+
+def model_tools_enabled() -> bool:
+    """Whether the model may be offered the connected-app and plugin tools.
+
+    The calculator, festival calendar and web research tools are separate core
+    tools and stay on. The plugin section still fetches Gmail, Zoho and GitHub
+    directly from the server, with no model call and no token cost. Turn this on
+    only when a later plan and a startup credit approve the plugin tools again.
     """
     return os.getenv("INDOONE_MODEL_TOOLS_ENABLED", "false").strip().casefold() in {
         "1", "true", "yes", "on",
     }
+
+
+def model_declarations_allowed(declarations: object) -> bool:
+    """Whether these declarations may be sent when plugin tools are off."""
+    if model_tools_enabled():
+        return True
+    if not isinstance(declarations, list):
+        return False
+    names = {
+        str(item.get("name") or "")
+        for item in declarations
+        if isinstance(item, dict)
+    }
+    if not names or "" in names:
+        return False
+    return names <= (CORE_MODEL_TOOL_NAMES | _INTERNAL_MODEL_TOOL_NAMES)
