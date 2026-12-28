@@ -51,7 +51,7 @@ from app.ai.gateway.observability import (
     note_fallback,
     set_model,
 )
-from app.ai.gateway.provider_policy import model_tools_enabled
+from app.ai.gateway.provider_policy import model_declarations_allowed, model_tools_enabled
 from app.ai.gateway.ai_rules import (
     ANSWER_SYSTEM_INSTRUCTION as _SYSTEM_INSTRUCTION,
     EVIDENCE_SUFFIX,
@@ -372,10 +372,7 @@ async def generate_grounded_reply(
     if not cleaned:
         raise ValueError("message cannot be empty")
 
-    if not model_tools_enabled():
-        # The research path falls back to our own keyless search, which costs no model tokens.
-        raise RuntimeError("model tool use is disabled")
-
+    # Web research is a core tool and works even when plugin tools are off.
     api_key, model = _get_config()
     set_model(model)
     encoded_model = quote(model, safe="")
@@ -621,7 +618,9 @@ async def generate_gemini_function_call_reply(
     if not cleaned:
         raise ValueError("message cannot be empty")
     if not model_tools_enabled():
-        raise RuntimeError("model tool declarations are disabled")
+        offered_now = tool_declarations() if callable(tool_declarations) else tool_declarations
+        if not model_declarations_allowed(offered_now):
+            raise RuntimeError("model tool declarations are disabled")
     if not tool_declarations:
         raise ValueError(FUNCTION_DECLARATIONS_REQUIRED)
 
