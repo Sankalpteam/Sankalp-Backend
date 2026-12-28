@@ -12,7 +12,7 @@ from typing import Any, Awaitable, Callable
 import httpx
 
 from app.ai.gateway import groq_service
-from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
+from app.ai.gateway.ai_rules import tool_system_instruction
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 from app.ai.gateway.provider_policy import model_declarations_allowed, model_tools_enabled
 
@@ -87,7 +87,7 @@ async def generate_groq_function_call_reply(
             raise RuntimeError("model tool declarations are disabled")
 
     api_key, model = groq_service._get_config()
-    instructions = TOOL_SYSTEM_INSTRUCTION
+    instructions = tool_system_instruction()
     if extra_system_instruction.strip():
         instructions += "\n\n" + extra_system_instruction.strip()
     messages = groq_service._messages(message, history, "", instructions)

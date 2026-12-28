@@ -12,6 +12,11 @@ import pytest
 from app.ai.execution import account_context
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_enabled(monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 @pytest.fixture()
 def connect(monkeypatch):
     """Connect exactly the named connectors for the tests that need them."""

@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Iterable
 
 from app.ai.execution.tool_registry import TOOL_SPECS
+from app.ai.gateway.provider_policy import model_tools_enabled
 from app.capabilities.connectors.store import get_integration_token_metadata
 
 # The email tools live in the email plugin and are gated on the mailbox connector, so it
@@ -66,6 +67,8 @@ def connected_accounts(user_id: str) -> list[str]:
 def accounts_instruction(user_id: str) -> str:
     """The line to add to the instruction, or empty when nothing is connected."""
 
+    if not model_tools_enabled():
+        return ""
     connected = connected_accounts(user_id)
     if not connected:
         return ""

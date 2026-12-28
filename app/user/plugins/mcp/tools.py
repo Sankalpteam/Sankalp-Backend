@@ -13,6 +13,7 @@ from typing import Any
 
 import httpx
 
+from app.ai.gateway.provider_policy import model_tools_enabled
 from app.user.plugins.mcp import servers
 
 PREFIX = "mcp__"
@@ -39,6 +40,8 @@ def declarations_for(user_id: str) -> list[dict[str, Any]]:
     Servers that have never answered contribute nothing: a declaration whose tool cannot be called is
     worse than no declaration, because the model would choose it and then fail.
     """
+    if not model_tools_enabled():
+        return []
     owner = str(user_id or "").strip()
     if not owner:
         return []
@@ -83,6 +86,8 @@ async def call(user_id: str, name: str, arguments: dict[str, Any] | None = None)
     A JSON-RPC `tools/call` over HTTP, which is what MCP uses. The server's own answer is returned
     unchanged - summarising it here would be this layer deciding what matters.
     """
+    if not model_tools_enabled():
+        return {"ok": False, "code": "UNKNOWN_TOOL", "error": "tool is not available"}
     found = _resolve(str(user_id or "").strip(), name)
     if found is None:
         return {"ok": False, "error": "no such tool"}
