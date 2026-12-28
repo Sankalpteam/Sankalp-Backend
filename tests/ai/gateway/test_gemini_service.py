@@ -219,6 +219,7 @@ def test_generate_gemini_reply_sends_search_tool_when_model_tools_enabled(monkey
 
 def test_generate_gemini_function_call_reply_executes_tool_and_returns_final_answer(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+    monkeypatch.setattr(gemini_service, "_CACHE_ENABLED", False)
     captured_payloads: list[dict[str, object]] = []
     executed: list[tuple[str, dict[str, object]]] = []
 

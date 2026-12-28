@@ -30,6 +30,8 @@ from app.capabilities.connectors.store import (
 )
 from app.user.plugins.inbuilt.emails.shared.email_tools import handle_email_chat
 from app.tools.web_research.grounding import split_grounded_sources
+from app.tools.web_research.fast_path import answer_instead_of_promise
+from app.channels.channel_common import is_source_dump
 from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
 
 logger = logging.getLogger("sankalpvibe.chat.stream")
@@ -242,6 +244,16 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                 {"type": "done", "reply": REQUEST_FAILED_MESSAGE, "action_chips": []}
             )
             return
+
+        # A promise is not an answer on the web either. Run the search the model promised,
+        # and replace a raw research block with a written answer.
+        replacement = await answer_instead_of_promise(text, body.message, history=history)
+        if replacement:
+            text = replacement
+        if is_source_dump(text):
+            from app.tools.web_research.fast_path import web_research_answer
+
+            text = await web_research_answer(body.message, history=history, force=True) or text
 
         quality = assess_answer(body.message, text)
         reply = text
