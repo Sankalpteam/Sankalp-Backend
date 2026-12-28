@@ -12,6 +12,12 @@ import pytest
 from app.ai.gateway import groq_service, groq_tool_service
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_enabled(monkeypatch):
+    """These tests cover the tool plumbing, which is opt-in since PLAN.md."""
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 def _declarations():
     return [{
         "name": "search_web",

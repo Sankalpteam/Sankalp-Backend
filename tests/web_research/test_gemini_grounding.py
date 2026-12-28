@@ -14,6 +14,7 @@ def _response(parts: list[dict[str, object]]) -> dict[str, object]:
 
 
 def test_model_selected_search_is_executed_and_sources_are_returned(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     calls: list[dict[str, object]] = []
     first = _response([{
         "functionCall": {
@@ -74,6 +75,7 @@ def test_model_selected_search_is_executed_and_sources_are_returned(monkeypatch)
 
 
 def test_stable_question_does_not_trigger_search_when_model_skips_tool(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     calls: list[dict[str, object]] = []
 
     class FakeResponse:

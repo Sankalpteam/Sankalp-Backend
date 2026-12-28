@@ -16,11 +16,17 @@ def _call(query: str, content=None, call_id: str | None = None) -> tools.SearchW
     )
 
 
-def test_tool_is_available_for_both_gemma4_models() -> None:
+def test_tool_is_available_for_both_gemma4_models(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     for model in ("gemma-4-26b-a4b-it", "gemma-4-31b-it"):
         declaration = tools.build_search_web_tools(model)[0]["functionDeclarations"][0]
         assert declaration["name"] == "search_web"
         assert declaration["parameters"]["required"] == ["query"]
+
+
+def test_no_declaration_when_model_tools_are_off(monkeypatch) -> None:
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
+    assert tools.build_search_web_tools("gemma-4-26b-a4b-it") == []
 
 
 def test_tool_is_not_enabled_for_other_models() -> None:
