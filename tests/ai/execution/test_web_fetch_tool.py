@@ -31,6 +31,7 @@ def test_web_fetch_page_is_a_core_declaration_when_plugin_tools_are_off(monkeypa
     assert [item["name"] for item in declarations] == [
         "calculator",
         "festival_lookup",
+        "current_time",
         "search_web",
         "web_fetch_page",
     ]
@@ -43,7 +44,7 @@ def test_core_prompt_requests_web_fetch_page_and_supports_any_language(monkeypat
     _off(monkeypatch)
 
     prompt = tool_system_instruction()
-    assert "You have four tools" in prompt
+    assert "You have five tools" in prompt
     assert "web_fetch_page" in prompt
     # Core prompt stays free of disabled plugin wording.
     for word in (
@@ -163,6 +164,7 @@ async def test_tool_loop_offers_web_fetch_page_and_runs_it_when_plugins_are_off(
     assert seen["names"] == [
         "calculator",
         "festival_lookup",
+        "current_time",
         "search_web",
         "web_fetch_page",
     ]
@@ -177,7 +179,7 @@ def test_voice_offers_web_fetch_page_when_plugins_are_off(monkeypatch) -> None:
     from app.user.vibe import vibe as vibe_api
 
     names = [item["name"] for item in vibe_api._voice_tool_declarations("u1")]
-    assert names == ["search_web", "web_fetch_page"]
+    assert names == ["current_time", "search_web", "web_fetch_page"]
 
 
 @pytest.mark.asyncio

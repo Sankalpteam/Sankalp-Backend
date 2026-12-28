@@ -23,11 +23,12 @@ def is_primary_backend_enabled() -> bool:
     return configured_backend() == PRIMARY_BACKEND
 
 
-# The four tools that always work for the model: calculator, the checked festival
-# calendar, public web research and reading a public web link. The connected apps
-# (Gmail, Zoho, GitHub, Instagram, coding, MCP) stay behind INDOONE_MODEL_TOOLS_ENABLED.
+# The five tools that always work for the model: calculator, the checked festival
+# calendar, the clock, public web research and reading a public web link. The connected
+# apps (Gmail, Zoho, GitHub, Instagram, coding, MCP) stay behind
+# INDOONE_MODEL_TOOLS_ENABLED.
 CORE_MODEL_TOOL_NAMES = frozenset(
-    {"calculator", "festival_lookup", "search_web", "web_fetch_page"}
+    {"calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"}
 )
 # Used internally by the answer check; never a user capability.
 _INTERNAL_MODEL_TOOL_NAMES = frozenset({"no_tool"})

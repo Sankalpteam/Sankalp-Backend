@@ -28,7 +28,7 @@ def test_gemini_live_setup_uses_audio_and_transcription(monkeypatch) -> None:
     thinking = vibe_api._setup_message("models/gemini-3.8-live-extended-thinking", "Aoede")
     assert thinking["setup"]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "LOW"}
     names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
-    assert names == ["search_web", "web_fetch_page"]
+    assert names == ["current_time", "search_web", "web_fetch_page"]
     assert setup["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Aoede"
     assert setup["inputAudioTranscription"] == {}
     assert setup["outputAudioTranscription"] == {}
@@ -593,7 +593,7 @@ def test_vibe_live_setup_sends_only_core_search_by_default(
 
     setup = upstream.sent[0]["setup"]
     names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
-    assert names == ["search_web", "web_fetch_page"]
+    assert names == ["current_time", "search_web", "web_fetch_page"]
     assert "github_" not in json.dumps(setup)
     assert "Zoho Mail" not in setup["systemInstruction"]["parts"][0]["text"]
 

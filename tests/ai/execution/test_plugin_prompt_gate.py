@@ -22,7 +22,7 @@ def test_default_declarations_are_only_the_three_core_tools(monkeypatch) -> None
 
     assert model_tools_enabled() is False
     names = [item["name"] for item in tool_loop.model_tool_declarations("u1", full=True)]
-    assert names == ["calculator", "festival_lookup", "search_web", "web_fetch_page"]
+    assert names == ["calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"]
 
 
 def test_core_prompt_and_context_have_no_plugin_tool_text(monkeypatch) -> None:
@@ -47,7 +47,7 @@ def test_core_prompt_and_context_have_no_plugin_tool_text(monkeypatch) -> None:
     layered, _version = prompt_registry.instruction_with_version("Plugin instruction.", "")
     for word in forbidden:
         assert word not in layered.lower()
-    assert "You have four tools" in layered
+    assert "You have five tools" in layered
 
 
 def test_dispatch_blocks_plugin_tool_when_off(monkeypatch) -> None:
@@ -129,4 +129,4 @@ def test_groq_tool_path_sends_core_only_instruction_when_off(monkeypatch) -> Non
     for word in ("github", "gmail", "zoho", "instagram", "email", "repository", "branch", "plugin"):
         assert word not in system
     declared = [item["function"]["name"] for item in payload["tools"]]
-    assert declared == ["calculator", "festival_lookup", "search_web", "web_fetch_page"]
+    assert declared == ["calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"]

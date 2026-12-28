@@ -106,11 +106,12 @@ _TOOL_INSTRUCTION = (
 )
 
 
-# The core-only voice instruction. It names only the four tools that stay on and no
+# The core-only voice instruction. It names only the five tools that stay on and no
 # connected-app or plugin wording, so voice does not claim tools it was not given.
 _CORE_TOOL_INSTRUCTION = (
     "Use the tools you were given instead of guessing: calculator for arithmetic, "
-    "festival_lookup for Indian festival and public holiday dates, search_web for current "
+    "festival_lookup for Indian festival and public holiday dates, current_time for the "
+    "current date and time in any place, search_web for current "
     "public web facts, and web_fetch_page to read a public web page from a link the user "
     "gives. For a public web link, call web_fetch_page with the full URL and answer from "
     "the page text in the user's language, not from memory. Never call it for private or "
@@ -242,7 +243,7 @@ _VOICE_CONNECTOR_PREFIXES: tuple[str, ...] = ()
 # A live session carries its declarations in the setup message and the Live API validates
 # every schema there; adding the whole catalogue broke the setup and the session dropped
 # with "could not reach the voice service". These two are the small core set.
-_VOICE_TOOL_NAMES = frozenset({"search_web", "web_fetch_page"})
+_VOICE_TOOL_NAMES = frozenset({"search_web", "web_fetch_page", "current_time"})
 
 
 def _connector_is_connected(user_id: str, connector_id: str) -> bool:
