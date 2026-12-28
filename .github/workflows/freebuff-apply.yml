@@ -1,0 +1,27 @@
+name: Apply Freebuff patch
+on:
+  push:
+    branches:
+      - freebuff/web-fetch-tool
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: freebuff/web-fetch-tool
+      - name: Apply patch
+        run: |
+          set -euo pipefail
+          cat freebuff-parts/part*.b64 | tr -d '\n' | base64 -d | gunzip > /tmp/change.diff
+          echo "1108ffafea4dc252cee1b17b3da30b0775be787627ab38ca19f08409979a2c26  /tmp/change.diff" | sha256sum -c -
+          git apply --check /tmp/change.diff
+          git apply /tmp/change.diff
+          rm -rf .github/workflows/freebuff-apply.yml freebuff-parts
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Read public web links with web_fetch_page on every surface"
+          git push origin HEAD:freebuff/web-fetch-tool
