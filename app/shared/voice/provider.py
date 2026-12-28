@@ -120,7 +120,15 @@ class GeminiSpeechProvider:
             "contents": [
                 {
                     "parts": [
-                        {"text": f"Transcribe this audio in {language}. Reply with the transcript only."},
+                        {
+                            "text": (
+                                "Transcribe the audio exactly as it is spoken. Write it in the language "
+                                "and script the speaker used; never translate, never correct or replace "
+                                "names, places or numbers, never guess a word you did not hear. If a word "
+                                "is unclear, write it as it sounds. Reply with the transcript only, no "
+                                f"preamble. Hint for the language: {language}."
+                            )
+                        },
                         {
                             "inline_data": {
                                 "mime_type": mime_type or "audio/webm",
