@@ -101,7 +101,12 @@ async def transcribe_audio(
                 audio, language=language or "en-IN", mime_type=mime_type
             )
             return TranscriptionResult(
-                text=result.text, language=result.language, provider=result.provider
+                text=result.text,
+                language=result.language,
+                provider=result.provider,
+                model=getattr(result, "model", None),
+                confidence=getattr(result, "confidence", None),
+                metadata=getattr(result, "metadata", None) or {},
             )
 
     url = _require_url("INDOONE_STT_URL")
