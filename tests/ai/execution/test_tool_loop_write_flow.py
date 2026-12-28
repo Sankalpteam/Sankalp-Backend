@@ -25,6 +25,12 @@ from app.capabilities.connectors import store
 from app.user.plugins.inbuilt.github import chat_tools
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_enabled(monkeypatch):
+    """These tests cover the tool plumbing, which is opt-in since PLAN.md."""
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 def _branch_result(repository: str, branch: str) -> dict:
     """The shape the create-branch executor returns (the formatter reads it)."""
     return {"repository": repository, "result": {"branch": branch, "sha": "a" * 40, "from": "main"}}
