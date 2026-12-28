@@ -10,6 +10,9 @@ import logging
 import re
 from typing import Any
 
+from app.ai.gateway.ai_rules import UNKNOWN_TOOL
+from app.ai.gateway.provider_policy import model_tool_allowed, model_tools_enabled
+
 logger = logging.getLogger("sankalp.tools")
 
 
@@ -118,6 +121,12 @@ def resolve_collapsed(
     ``failure`` is a result to return as-is when the action is unknown or short of an argument;
     the caller hands it back rather than guessing.
     """
+    if not model_tool_allowed(name):
+        return name, arguments, "", {
+            "ok": False,
+            "code": "UNKNOWN_TOOL",
+            "message": UNKNOWN_TOOL,
+        }
     module = _collapsed().get(name)
     if module is None:
         return name, arguments, "", None
@@ -167,6 +176,8 @@ def _asserts_specifics(answer: str) -> bool:
     Numbers, lists and sentences of the form "there are three branches" are the shapes that go
     wrong when a model answers from memory. Everything else does not pay for a retry.
     """
+    if not model_tools_enabled():
+        return False
     text = str(answer or "").strip()
     if len(text) < 12:
         return False

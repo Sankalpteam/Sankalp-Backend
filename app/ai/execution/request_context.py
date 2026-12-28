@@ -93,6 +93,13 @@ def format_rule_line() -> str:
     read. And "delete all branches except main" deleted exactly one branch and reported success,
     because the tool takes one branch per call and nothing told it to repeat.
     """
+    from app.ai.gateway.provider_policy import model_tools_enabled
+
+    if not model_tools_enabled():
+        return (
+            "When the answer contains a list of things, write it as a numbered list with one item "
+            "per line. Never run the numbers together in a paragraph."
+        )
     return (
         "When the answer contains a list of things - branches, repositories, files, messages - write "
         "it as a numbered list with one item per line. Never run the numbers together in a paragraph. "
