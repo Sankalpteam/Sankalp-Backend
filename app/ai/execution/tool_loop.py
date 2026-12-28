@@ -27,7 +27,7 @@ from app.user.plugins.inbuilt.github import declaration as github_tool
 from app.ai.execution.turn_trace import TurnTrace
 
 logger = logging.getLogger("sankalp.tools")
-from app.ai.gateway.provider_policy import is_primary_backend_enabled
+from app.ai.gateway.provider_policy import is_primary_backend_enabled, model_tools_enabled
 from app.ai.gateway.ai_rules import (
     APPROVAL_REQUIRED,
     SEARCH_FAILED,
@@ -274,7 +274,13 @@ def model_tool_declarations(
 
     The catalogue is held in a server-side cache, so the tokens are paid once rather than on
     every round.
+
+    PLAN.md: tools are off for the model by default, so this returns nothing unless
+    INDOONE_MODEL_TOOLS_ENABLED is explicitly set. No declaration goes to Gemini.
     """
+    if not model_tools_enabled():
+        return []
+
     wanted_names = None if full else set(ALWAYS_ON_TOOL_NAMES) | {str(name) for name in discovered}
 
     # A message that asks for web research gets search_web without a discovery step. The
@@ -937,7 +943,7 @@ async def run_tool_loop(
     Returns the model's grounded answer when it used a tool, or ``None`` when it
     chose no tool (so the caller can fall back to the plain answer path).
     """
-    if not _gemini_backend_enabled() or not message.strip():
+    if not model_tools_enabled() or not _gemini_backend_enabled() or not message.strip():
         return None
 
     from app.ai.gateway.gemini_service import (
