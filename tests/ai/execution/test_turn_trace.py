@@ -14,6 +14,7 @@ from app.ai.execution.turn_trace import TurnTrace
 @pytest.fixture(autouse=True)
 def _db(tmp_path, monkeypatch):
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
 
 
 def test_a_turn_is_recorded_with_what_it_chose() -> None:
