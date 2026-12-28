@@ -44,6 +44,11 @@ def model_tools_enabled() -> bool:
     }
 
 
+def model_tool_allowed(name: str) -> bool:
+    """Whether a tool name may run in the model loop under the current switch."""
+    return model_tools_enabled() or str(name or "").strip() in CORE_MODEL_TOOL_NAMES
+
+
 def model_declarations_allowed(declarations: object) -> bool:
     """Whether these declarations may be sent when plugin tools are off."""
     if model_tools_enabled():

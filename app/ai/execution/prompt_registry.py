@@ -50,9 +50,9 @@ def _code_version() -> str:
     different prompts recorded the same version - and the trace exists to tell them apart. A
     digest cannot be forgotten.
     """
-    from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
+    from app.ai.gateway.ai_rules import tool_system_instruction
 
-    return f"{CURRENT_PROMPT_VERSION}-{_digest(TOOL_SYSTEM_INSTRUCTION)}"
+    return f"{CURRENT_PROMPT_VERSION}-{_digest(tool_system_instruction())}"
 
 
 def active_version() -> str:
@@ -79,6 +79,12 @@ def instruction_with_version(base: str, extra: str = "") -> tuple[str, str]:
     The version id is appended as a short line rather than woven into the wording: the model
     treats it as a label, and a test can assert it is present without matching prose.
     """
+    from app.ai.gateway.ai_rules import tool_system_instruction
+    from app.ai.gateway.provider_policy import model_tools_enabled
+
+    if not model_tools_enabled():
+        base = tool_system_instruction()
+
     version = active_version()
     parts = [base.strip(), f"Prompt version: {version}."]
     if extra.strip():
