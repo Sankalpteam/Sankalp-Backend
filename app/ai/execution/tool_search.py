@@ -33,7 +33,12 @@ import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
-from app.ai.execution.tool_registry import EMAIL_TOOL_DECLARATIONS, SEARCH_WEB_DECLARATION, TOOL_SPECS
+from app.ai.execution.tool_registry import (
+    EMAIL_TOOL_DECLARATIONS,
+    SEARCH_WEB_DECLARATION,
+    TOOL_SPECS,
+    WEB_FETCH_DECLARATION,
+)
 
 DEFAULT_LIMIT = 5
 
@@ -301,7 +306,11 @@ def _catalogue(extra_declarations: Iterable[dict[str, Any]] = ()) -> list[_Entry
         email_parameters.update((item.get("parameters") or {}).get("properties") or {})
 
     declarations = (
-        [SEARCH_WEB_DECLARATION, email_tool.declaration(email_parameters)]
+        [
+            SEARCH_WEB_DECLARATION,
+            WEB_FETCH_DECLARATION,
+            email_tool.declaration(email_parameters),
+        ]
         + list(extra_declarations)
     )
     for declaration in declarations:

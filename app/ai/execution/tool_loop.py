@@ -44,6 +44,7 @@ from app.user.plugins.mcp.tools import PREFIX as MCP_PREFIX
 from app.ai.execution.tool_registry import (
     EMAIL_TOOL_DECLARATIONS,
     SEARCH_WEB_DECLARATION,
+    WEB_FETCH_DECLARATION,
     GITHUB_TOOL_DECLARATIONS,
     TOOL_SPECS,
     get_tool_spec,
@@ -289,8 +290,8 @@ def model_tool_declarations(
     The catalogue is held in a server-side cache, so the tokens are paid once rather than on
     every round.
 
-    The calculator, festival calendar and web research tools are core and always
-    offered. The connected-app and plugin tools are offered only when
+    The calculator, festival calendar, web research and web page reading tools are core
+    and always offered. The connected-app and plugin tools are offered only when
     INDOONE_MODEL_TOOLS_ENABLED is explicitly set.
     """
     if not model_tools_enabled():
@@ -298,7 +299,7 @@ def model_tool_declarations(
             tool_declaration(spec)
             for spec in TOOL_SPECS
             if spec.name in CORE_MODEL_TOOL_NAMES
-        ] + [dict(SEARCH_WEB_DECLARATION)]
+        ] + [dict(SEARCH_WEB_DECLARATION), dict(WEB_FETCH_DECLARATION)]
 
     wanted_names = None if full else set(ALWAYS_ON_TOOL_NAMES) | {str(name) for name in discovered}
 
@@ -350,6 +351,9 @@ def model_tool_declarations(
 
     if wanted_names is None or "search_web" in wanted_names:
         declarations.append(dict(SEARCH_WEB_DECLARATION))
+
+    if wanted_names is None or WEB_FETCH_DECLARATION["name"] in wanted_names:
+        declarations.append(dict(WEB_FETCH_DECLARATION))
 
     # The sandbox is offered to the model only when an operator has turned it on. Running
     # code is a capability a deployment has to opt into, not a default: the runner is
@@ -602,6 +606,45 @@ async def dispatch_tool(
         message = SEARCH_RESULT_MESSAGES.get(status, SEARCH_FAILED)
         return {"ok": False, "code": f"SEARCH_{code.upper()}", "message": message}
 
+    if name == "web_fetch_page":
+        url = str(arguments.get("url") or "").strip()
+        if not url:
+            return {
+                "ok": False,
+                "code": "FETCH_INVALID_ARGUMENT",
+                "message": "There is no web link to read. Give a full public http or https URL.",
+            }
+        # Through the web supervisor: it checks the URL and every redirect against the
+        # private-network perimeter, purifies the HTML, bounds the text and never raises.
+        from app.tools.web_research import supervisor as web_supervisor
+
+        outcome = await web_supervisor.validate_and_execute(
+            web_supervisor.WebToolCall(
+                "web_fetch_page",
+                {"url": url, "extract_main_text": True},
+            )
+        )
+        if outcome.success:
+            data = outcome.data if isinstance(outcome.data, dict) else {}
+            text = str(outcome.sanitized_output or "")
+            return {
+                "ok": True,
+                "result": {
+                    "status": "ok",
+                    "url": str(data.get("url") or url),
+                    "domain": str(data.get("domain") or ""),
+                    "characters": int(data.get("characters") or len(text)),
+                    "text": text,
+                },
+            }
+        error_code = str(getattr(outcome, "error_code", "") or "FAILED")
+        message = str(getattr(outcome, "error_message", "") or "The web page could not be read.")
+        return {
+            "ok": False,
+            "code": f"FETCH_{error_code.upper()}",
+            "message": message,
+        }
+
     spec = get_tool_spec(name)
     if spec is None:
         return {
@@ -845,10 +888,14 @@ async def run_tool_loop(
         # on, not to reshape it: a list that arrives as a paragraph is a list somebody has to count, and
         # the tool knows its own shape better than a model reading raw fields does.
         shown = result.get("text") if isinstance(result, dict) else None
+        # A fetched page can use the supervisor's full 6,000-character budget. Keep all of it
+        # for the answer check and the fallback, or an answer about the bottom of the page
+        # would look unsupported to a check that only saw the first 2,000 characters.
+        limit = 8_000 if name == "web_fetch_page" else 4_000
         try:
-            executed.append((name, (shown or json.dumps(result, ensure_ascii=False))[:4_000]))
+            executed.append((name, (shown or json.dumps(result, ensure_ascii=False))[:limit]))
         except (TypeError, ValueError):
-            executed.append((name, str(result)[:4_000]))
+            executed.append((name, str(result)[:limit]))
         return result
 
     # The instruction and the version that produced it, read fresh each turn so a rollback

@@ -28,7 +28,7 @@ def test_gemini_live_setup_uses_audio_and_transcription(monkeypatch) -> None:
     thinking = vibe_api._setup_message("models/gemini-3.8-live-extended-thinking", "Aoede")
     assert thinking["setup"]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "LOW"}
     names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
-    assert names == ["search_web"]
+    assert names == ["search_web", "web_fetch_page"]
     assert setup["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Aoede"
     assert setup["inputAudioTranscription"] == {}
     assert setup["outputAudioTranscription"] == {}
@@ -295,7 +295,10 @@ def test_vibe_setup_omits_the_context_lines_when_there_is_no_context() -> None:
 
     assert "The user's name is" not in instruction
     assert "Today is " not in instruction
-    assert instruction == vibe_api._SYSTEM_INSTRUCTION
+    assert instruction == f"{vibe_api._SYSTEM_INSTRUCTION} {vibe_api._CORE_TOOL_INSTRUCTION}"
+    assert "web_fetch_page" in instruction
+    for word in ("github", "gmail", "zoho", "instagram", "email", "plugin", "connector"):
+        assert word not in instruction.lower()
 
 
 def test_vibe_setup_appends_the_session_context_lines() -> None:
@@ -590,7 +593,7 @@ def test_vibe_live_setup_sends_only_core_search_by_default(
 
     setup = upstream.sent[0]["setup"]
     names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
-    assert names == ["search_web"]
+    assert names == ["search_web", "web_fetch_page"]
     assert "github_" not in json.dumps(setup)
     assert "Zoho Mail" not in setup["systemInstruction"]["parts"][0]["text"]
 

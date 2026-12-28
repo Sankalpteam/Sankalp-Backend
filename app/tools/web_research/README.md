@@ -3,6 +3,7 @@
 This directory is the canonical home for live web research, source attribution, and evidence-grounding code and tests.
 
 - `tools.py` exposes a Gemma 4 `search_web` function and executes bounded searches using keyless public providers. The model decides whether to call the tool.
+- `supervisor.py` owns the public-web perimeter for both `search_web` and `web_fetch_page`: it refuses private and local addresses (including redirects), strips tracking parameters, purifies HTML, bounds fetched text and reports errors as typed results. `web_fetch_page` reads a public link the user gives, in any language, and is available to the app, the web stream, Vibe voice and the Telegram, WhatsApp and Instagram channels.
 - `research.py` contains public-source providers, query planning, relevance filtering, result merging, and evidence formatting. The free provider uses Wikipedia, Wikidata, Google News RSS, OpenAlex, and Crossref.
 - `grounding.py` checks concrete facts and URLs against supplied evidence and provides deterministic source attribution.
 - `api.py` exposes `/api/research` and `/api/deep-research`.

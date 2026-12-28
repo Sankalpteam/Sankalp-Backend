@@ -102,7 +102,7 @@ def test_the_chat_endpoint_sends_only_core_tool_declarations(monkeypatch) -> Non
     from app.ai.execution.tool_loop import model_tool_declarations
 
     names = {item["name"] for item in model_tool_declarations("user-one", full=True)}
-    assert names == {"calculator", "festival_lookup", "search_web"}
+    assert names == {"calculator", "festival_lookup", "search_web", "web_fetch_page"}
 
     monkeypatch.setattr("app.user.chat.chat._admit", lambda *_a, **_k: None)
 
