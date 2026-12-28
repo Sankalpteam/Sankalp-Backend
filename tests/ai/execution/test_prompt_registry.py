@@ -11,6 +11,7 @@ from app.ai.execution import prompt_registry
 
 @pytest.fixture(autouse=True)
 def _override(tmp_path, monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     path = tmp_path / "prompts" / "active.json"
     monkeypatch.setattr(prompt_registry, "_OVERRIDE_PATH", path)
     return path

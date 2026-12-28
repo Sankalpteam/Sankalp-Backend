@@ -74,13 +74,12 @@ def test_an_ordinary_message_is_left_to_the_model() -> None:
     assert festival_answer("", now=at(2026, 3, 19)) is None
 
 
-def test_the_chat_endpoint_offers_the_calendar_as_a_tool(monkeypatch) -> None:
-    """The calendar used to answer from the chat endpoint before the model ran.
+def test_the_chat_endpoint_does_not_send_tool_declarations(monkeypatch) -> None:
+    """PLAN.md: tools are OFF for the model, so the calendar is not offered as a tool.
 
-    That was a keyword router: it read the message and decided the question was about a
-    festival. It is a tool now, so the model decides - and the dates still come only from the
-    checked file, never from memory.
+    The festival lookup itself still answers from the checked calendar file.
     """
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     import base64
     import hashlib
     import hmac
@@ -105,8 +104,7 @@ def test_the_chat_endpoint_offers_the_calendar_as_a_tool(monkeypatch) -> None:
 
     from app.ai.execution.tool_loop import model_tool_declarations
 
-    names = {item.get("name") for item in model_tool_declarations("user-one", full=True)}
-    assert "festival_lookup" in names, "the model can look the date up itself"
+    assert model_tool_declarations("user-one", full=True) == []
 
     monkeypatch.setattr("app.user.chat.chat._admit", lambda *_a, **_k: None)
 

@@ -19,6 +19,7 @@ def test_the_sandbox_is_off_by_default(monkeypatch) -> None:
 
 def test_turning_it_on_offers_the_tool(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_CHAT_SANDBOX_ENABLED", "true")
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
 
     names = {item["name"] for item in tool_loop.model_tool_declarations()}
 

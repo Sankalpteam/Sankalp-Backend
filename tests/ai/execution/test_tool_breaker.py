@@ -8,7 +8,8 @@ from app.ai.execution import tool_breaker
 
 
 @pytest.fixture(autouse=True)
-def _clean():
+def _clean(monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     tool_breaker.reset()
     yield
     tool_breaker.reset()

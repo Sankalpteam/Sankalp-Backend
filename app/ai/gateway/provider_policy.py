@@ -21,3 +21,16 @@ def configured_backend() -> str:
 def is_primary_backend_enabled() -> bool:
     """The same fail-closed check for API, agent tool loop, and app channels."""
     return configured_backend() == PRIMARY_BACKEND
+
+
+def model_tools_enabled() -> bool:
+    """Whether the model may be offered tool declarations at all.
+
+    PLAN.md (28 Dec 2026): tools are OFF for the model. No tool declaration goes to
+    Gemini. The plugin section still fetches Gmail, Zoho and GitHub directly from the
+    server, with no model call and no token cost. Turn this on only when a later plan
+    and a startup credit approve model tool calling again.
+    """
+    return os.getenv("INDOONE_MODEL_TOOLS_ENABLED", "false").strip().casefold() in {
+        "1", "true", "yes", "on",
+    }
