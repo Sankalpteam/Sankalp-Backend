@@ -14,9 +14,9 @@ jobs:
           fetch-depth: 1
       - name: Apply and push
         run: |
+          set -x
           base64 -d .freebuff/patch.b64 | gunzip > /tmp/change.patch
           git apply --index /tmp/change.patch
-          git rm .github/workflows/freebuff-apply.yml .freebuff/patch.b64
           git config user.name "Sankalp Agent"
           git config user.email "agent@sankalp"
           git commit -m "Keep model tool declarations off per PLAN.md"
