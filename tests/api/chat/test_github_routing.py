@@ -71,7 +71,7 @@ def test_a_github_request_reaches_the_model_without_tool_declarations(monkeypatc
     from app.ai.execution.tool_loop import model_tool_declarations
 
     names = {item["name"] for item in model_tool_declarations("u1", full=True)}
-    assert names == {"calculator", "festival_lookup", "search_web", "web_fetch_page"}
+    assert names == {"calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"}
 
 
 def test_an_ordinary_message_still_reaches_the_model(monkeypatch) -> None:

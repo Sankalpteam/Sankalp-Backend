@@ -26,7 +26,7 @@ def test_plugin_tools_are_off_and_core_tools_are_on_by_default(monkeypatch) -> N
 
     assert model_tools_enabled() is False
     names = {item["name"] for item in tool_loop.model_tool_declarations("u1", full=True)}
-    assert names == {"calculator", "festival_lookup", "search_web", "web_fetch_page"}
+    assert names == {"calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"}
     assert not any(
         name.startswith(("github_", "instagram_", "gmail_", "zoho_"))
         for name in names
@@ -40,11 +40,11 @@ def test_voice_offers_only_core_search_by_default(monkeypatch) -> None:
     monkeypatch.setenv("GEMINI_API_KEY", "test")
 
     declarations = vibe_api._voice_tool_declarations("u1")
-    assert [item["name"] for item in declarations] == ["search_web", "web_fetch_page"]
+    assert [item["name"] for item in declarations] == ["current_time", "search_web", "web_fetch_page"]
 
     setup = vibe_api._setup_message("models/gemini-live-test", "Aoede", user_id="u1")["setup"]
     names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
-    assert names == ["search_web", "web_fetch_page"]
+    assert names == ["current_time", "search_web", "web_fetch_page"]
     assert "Zoho Mail" not in setup["systemInstruction"]["parts"][0]["text"]
 
 
@@ -68,7 +68,7 @@ def test_run_tool_loop_executes_calculator_when_plugins_are_off(monkeypatch) -> 
 
     assert answer == "The answer is 42."
     assert seen["names"] == {
-        "calculator", "festival_lookup", "search_web", "web_fetch_page"
+        "calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"
     }
     assert seen["result"] == {"ok": True, "result": 42}
 

@@ -230,6 +230,20 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         categories=("calendar",),
     ),
     ToolSpec(
+        "current_time",
+        "The current date and time in a city or timezone. Use when the user asks what "
+        "time or date it is now, or the time in another place. Empty place means India time.",
+        parameters=_object(
+            {
+                "place": {
+                    "type": "STRING",
+                    "description": "City or timezone, e.g. Bengaluru, London or Asia/Tokyo; omit for India time.",
+                },
+            },
+        ),
+        categories=("calendar",),
+    ),
+    ToolSpec(
         "json_summary",
         "Summarize the top-level JSON structure.",
         parameters=_object({"json": {"type": "STRING", "description": "JSON document to summarize."}}, ("json",)),

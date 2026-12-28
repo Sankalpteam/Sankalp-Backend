@@ -101,6 +101,17 @@ def _festival_lookup(payload: str) -> str:
     )
 
 
+def _current_time(payload: str) -> str:
+    """Current date and time for a place, from the system timezone database."""
+    from app.tools.clock import current_time
+
+    data = json.loads(payload) if str(payload or "").strip() else {}
+    if not isinstance(data, dict):
+        data = {}
+    place = str(data.get("place") or data.get("city") or data.get("timezone") or "").strip()
+    return current_time(place)
+
+
 def _json_summary(payload: str) -> str:
     if not str(payload or "").strip():
         raise ValueError("Send the JSON to summarise - the object or array itself.")
@@ -869,6 +880,7 @@ TOOLS: dict[str, ToolCallable] = {
     "text_stats": _text_stats,
     "json_summary": _json_summary,
     "festival_lookup": _festival_lookup,
+    "current_time": _current_time,
     "code_analysis": code_analysis_tool,
     "code_fix_suggestions": code_fix_suggestions_tool,
     "code_transform": code_transform_tool,
