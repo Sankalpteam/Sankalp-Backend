@@ -13,6 +13,7 @@ logger = logging.getLogger("sankalpvibe.research")
 
 from app.tools.web_research.research import ResearchResult, build_free_research_provider
 from app.ai.gateway.ai_rules import SEARCH_INVALID_QUERY, SEARCH_NO_RESULTS, SEARCH_UNAVAILABLE
+from app.ai.gateway.provider_policy import model_tools_enabled
 
 MAX_SEARCH_QUERY_LENGTH = 500
 MAX_SEARCH_RESULTS = 8
@@ -52,6 +53,8 @@ _FUNCTION_CALLING_FAMILIES = ("gemma-4-", "gemini-2.5-", "gemini-2.0-", "gemini-
 
 def build_search_web_tools(model: str) -> list[dict[str, Any]]:
     """Expose a search tool to the models configured for Sankalp."""
+    if not model_tools_enabled():
+        return []
     name = model.strip().casefold()
 
     if not name.startswith(_FUNCTION_CALLING_FAMILIES):

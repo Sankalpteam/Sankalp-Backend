@@ -42,13 +42,13 @@ def _env(monkeypatch):
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
 
 
-def test_a_github_request_reaches_the_model_with_the_github_tools(monkeypatch) -> None:
-    """The model answers, and it is handed the tools it needs to look.
+def test_a_github_request_reaches_the_model_without_tool_declarations(monkeypatch) -> None:
+    """The chat endpoint reaches the model, and offers it no tool declaration.
 
-    A router used to answer this before the model was asked, because the model invented branch
-    names from memory. It invented them because it was given three tools and could not see the
-    GitHub ones; it gets all forty-two now, so calling the tool is its job.
+    PLAN.md: tools are OFF for the model. No tool declaration goes to Gemini; the
+    plugin screens fetch data directly from the server with no model call.
     """
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
 
     seen = {}
 
@@ -70,8 +70,7 @@ def test_a_github_request_reaches_the_model_with_the_github_tools(monkeypatch) -
 
     from app.ai.execution.tool_loop import model_tool_declarations
 
-    names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
-    assert "github" in names, "the model must be able to look"
+    assert model_tool_declarations("u1", full=True) == []
 
 
 def test_an_ordinary_message_still_reaches_the_model(monkeypatch) -> None:

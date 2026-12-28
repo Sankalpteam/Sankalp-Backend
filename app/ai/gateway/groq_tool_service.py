@@ -14,6 +14,7 @@ import httpx
 from app.ai.gateway import groq_service
 from app.ai.gateway.ai_rules import TOOL_SYSTEM_INSTRUCTION
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
+from app.ai.gateway.provider_policy import model_tools_enabled
 
 logger = logging.getLogger("sankalpvibe.groq.tools")
 ToolExecutor = Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]]
@@ -80,6 +81,8 @@ async def generate_groq_function_call_reply(
     """Bounded Groq tool calls with backend-owned authorization and approvals."""
     if not message.strip():
         raise ValueError("message cannot be empty")
+    if not model_tools_enabled():
+        raise RuntimeError("model tool declarations are disabled")
 
     api_key, model = groq_service._get_config()
     instructions = TOOL_SYSTEM_INSTRUCTION

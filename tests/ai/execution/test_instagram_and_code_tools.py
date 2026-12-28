@@ -11,6 +11,12 @@ from app.ai.execution.tool_loop import model_tool_declarations
 from app.ai.execution.tool_registry import TOOL_SPECS
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_enabled(monkeypatch):
+    """These tests cover the tool plumbing, which is opt-in since PLAN.md."""
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 def test_each_app_is_one_tool() -> None:
     names = {d["name"] for d in model_tool_declarations("", full=True)}
 

@@ -51,6 +51,7 @@ from app.ai.gateway.observability import (
     note_fallback,
     set_model,
 )
+from app.ai.gateway.provider_policy import model_tools_enabled
 from app.ai.gateway.ai_rules import (
     ANSWER_SYSTEM_INSTRUCTION as _SYSTEM_INSTRUCTION,
     EVIDENCE_SUFFIX,
@@ -371,6 +372,10 @@ async def generate_grounded_reply(
     if not cleaned:
         raise ValueError("message cannot be empty")
 
+    if not model_tools_enabled():
+        # The research path falls back to our own keyless search, which costs no model tokens.
+        raise RuntimeError("model tool use is disabled")
+
     api_key, model = _get_config()
     set_model(model)
     encoded_model = quote(model, safe="")
@@ -525,7 +530,7 @@ async def generate_gemini_reply(
         "contents": _build_contents(cleaned, history, document_context, media_attachment, media_attachments),
         "generationConfig": _generation_config(model),
     }
-    tools = build_search_web_tools(model)
+    tools = build_search_web_tools(model) if model_tools_enabled() else []
     if tools:
         payload["tools"] = tools
 
@@ -537,7 +542,7 @@ async def generate_gemini_reply(
 
     async with httpx.AsyncClient(timeout=timeout) as client:
         response_data = await _post_generate_content(client, url, headers, payload)
-        search_call = extract_search_web_call(response_data)
+        search_call = extract_search_web_call(response_data) if tools else None
         evidence: list[GroundedEvidence] = []
         if search_call is not None:
             tool_result = await execute_search_web_call(search_call)
@@ -615,6 +620,8 @@ async def generate_gemini_function_call_reply(
     cleaned = message.strip()
     if not cleaned:
         raise ValueError("message cannot be empty")
+    if not model_tools_enabled():
+        raise RuntimeError("model tool declarations are disabled")
     if not tool_declarations:
         raise ValueError(FUNCTION_DECLARATIONS_REQUIRED)
 

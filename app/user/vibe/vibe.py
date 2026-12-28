@@ -14,6 +14,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from app.server.security.auth import extract_principal
 from app.ai.execution.request_context import now_line as _now_line, user_name_line as _user_name_line
+from app.ai.gateway.provider_policy import model_tools_enabled
 from app.ai.execution.tool_loop import (
     _GITHUB_TOOL_NAMES,
     dispatch_tool,
@@ -109,7 +110,10 @@ def _system_instruction(extra_instruction: str = "") -> str:
     The context lines name the signed-in user and give today's date, so Vibe
     answers "what is my name" and "what is the date" the same way chat does.
     """
-    text = f"{_SYSTEM_INSTRUCTION} {_TOOL_INSTRUCTION}"
+    # PLAN.md: tools are off for the model, so the tool instruction is not sent either.
+    # Telling a model which read-only tools it has when no declaration was sent only
+    # makes it claim it will check something it cannot call.
+    text = f"{_SYSTEM_INSTRUCTION} {_TOOL_INSTRUCTION}" if model_tools_enabled() else _SYSTEM_INSTRUCTION
     extra = " ".join(extra_instruction.split())
     if not extra:
         return text
@@ -165,33 +169,34 @@ def _setup_message(
     extra_instruction: str = "",
     user_id: str = "",
 ) -> dict[str, object]:
-    return {
-        "setup": {
-            "model": model,
-            "generationConfig": _generation_config(model, voice, thinking_level),
-            "systemInstruction": {
-                "parts": [{"text": _system_instruction(extra_instruction)}],
-            },
-            "tools": [{"functionDeclarations": _voice_tool_declarations(user_id)}],
-            # Stop talking the moment the person starts.
+    setup: dict[str, object] = {
+        "model": model,
+        "generationConfig": _generation_config(model, voice, thinking_level),
+        "systemInstruction": {
+            "parts": [{"text": _system_instruction(extra_instruction)}],
+        },
+        # Stop talking the moment the person starts.
             #
             # This was missing entirely, so the session had no activity detection and no rule about
             # what to do when input arrives mid-sentence. The model talked to the end of its answer
             # over the top of the person speaking - the loudest possible way to feel like a machine.
-            "realtimeInputConfig": {
-                "automaticActivityDetection": {
-                    "disabled": False,
-                    "startOfSpeechSensitivity": "START_SENSITIVITY_HIGH",
-                    "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
-                    "prefixPaddingMs": 40,
-                    "silenceDurationMs": 500,
-                },
-                "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
+        "realtimeInputConfig": {
+            "automaticActivityDetection": {
+                "disabled": False,
+                "startOfSpeechSensitivity": "START_SENSITIVITY_HIGH",
+                "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
+                "prefixPaddingMs": 40,
+                "silenceDurationMs": 500,
             },
-            "inputAudioTranscription": {},
-            "outputAudioTranscription": {},
+            "activityHandling": "START_OF_ACTIVITY_INTERRUPTS",
         },
+        "inputAudioTranscription": {},
+        "outputAudioTranscription": {},
     }
+    declarations = _voice_tool_declarations(user_id)
+    if declarations:
+        setup["tools"] = [{"functionDeclarations": declarations}]
+    return {"setup": setup}
 
 
 def _header_value(message: dict[str, Any], header_name: str) -> str:
@@ -267,6 +272,9 @@ def _voice_tool_declarations(user_id: str = "") -> list[dict[str, object]]:
     unsure of what it had, so instead of calling a tool it answered "let me check
     the connection". Only read-only tools are kept: voice has no approval flow.
     """
+    if not model_tools_enabled():
+        return []
+
     read_only_names = {
         str(item.get("name") or "") for item in function_declarations(read_only=True)
     }

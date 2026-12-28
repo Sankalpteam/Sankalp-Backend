@@ -242,6 +242,7 @@ def test_tool_uses_mailbox_named_by_user_over_model_argument(monkeypatch) -> Non
 
 def test_only_one_write_operation_is_allowed_in_a_single_chat_turn(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     monkeypatch.setattr(email_tools, "get_pending_email_action", lambda user_id, conversation_id: None)
     monkeypatch.setattr(
         email_tools,
@@ -293,6 +294,7 @@ def test_only_one_write_operation_is_allowed_in_a_single_chat_turn(monkeypatch) 
 
 def test_send_preparation_cannot_be_reported_as_sent_by_model(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     monkeypatch.setattr(email_tools, "get_pending_email_action", lambda user_id, conversation_id: None)
     monkeypatch.setattr(
         email_tools,

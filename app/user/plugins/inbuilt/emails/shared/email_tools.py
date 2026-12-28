@@ -561,6 +561,13 @@ async def handle_email_chat_with_tools(
             return await handle_email_chat(user, conversation, text)
         return EMAIL_PENDING_ACTION
 
+    from app.ai.gateway.provider_policy import model_tools_enabled
+
+    if not model_tools_enabled():
+        # PLAN.md: no model tool declarations. Pending confirmations above still run
+        # through the server-side plugin, and mail is fetched directly by the API.
+        return None
+
     previous_user_message = next(
         (
             str(item or "")

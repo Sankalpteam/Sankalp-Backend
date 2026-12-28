@@ -19,7 +19,8 @@ from app.channels import channel_common
 
 @pytest.mark.asyncio
 async def test_a_github_question_goes_to_the_model_on_a_channel(monkeypatch) -> None:
-    """The model is asked, and it is asked with the GitHub tools in hand."""
+    """The model is asked, and it is asked with no tool declarations (PLAN.md)."""
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
 
     def fake_frontline(*_args, **_kwargs):
         return None
@@ -57,5 +58,4 @@ async def test_a_github_question_goes_to_the_model_on_a_channel(monkeypatch) -> 
 
     from app.ai.execution.tool_loop import model_tool_declarations
 
-    names = {d.get("name") for d in model_tool_declarations("u1", full=True)}
-    assert "github" in names, "the model must be able to look"
+    assert model_tool_declarations("u1", full=True) == []
