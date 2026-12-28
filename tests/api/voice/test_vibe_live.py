@@ -11,7 +11,8 @@ from app.user.vibe import vibe as vibe_api
 from app.main import app
 
 
-def test_gemini_live_setup_uses_audio_and_transcription() -> None:
+def test_gemini_live_setup_uses_audio_and_transcription(monkeypatch) -> None:
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     setup = vibe_api._setup_message("models/gemini-live-test", "Aoede")["setup"]
 
     assert setup["model"] == "models/gemini-live-test"
@@ -26,7 +27,7 @@ def test_gemini_live_setup_uses_audio_and_transcription() -> None:
 
     thinking = vibe_api._setup_message("models/gemini-3.8-live-extended-thinking", "Aoede")
     assert thinking["setup"]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "LOW"}
-    assert "functionDeclarations" in setup["tools"][0]
+    assert "tools" not in setup
     assert setup["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Aoede"
     assert setup["inputAudioTranscription"] == {}
     assert setup["outputAudioTranscription"] == {}
@@ -273,7 +274,8 @@ def _instruction(setup: dict[str, object]) -> str:
     return setup["systemInstruction"]["parts"][0]["text"]
 
 
-def test_vibe_setup_tells_the_model_which_read_only_tools_it_has() -> None:
+def test_vibe_setup_tells_the_model_which_read_only_tools_it_has(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     setup = vibe_api._setup_message("models/gemini-live-test", "Aoede")["setup"]
     instruction = _instruction(setup)
 
@@ -292,7 +294,7 @@ def test_vibe_setup_omits_the_context_lines_when_there_is_no_context() -> None:
 
     assert "The user's name is" not in instruction
     assert "Today is " not in instruction
-    assert instruction == f"{vibe_api._SYSTEM_INSTRUCTION} {vibe_api._TOOL_INSTRUCTION}"
+    assert instruction == vibe_api._SYSTEM_INSTRUCTION
 
 
 def test_vibe_setup_appends_the_session_context_lines() -> None:
@@ -513,6 +515,7 @@ def _pretend_connected(monkeypatch: pytest.MonkeyPatch, connected: set[str]) -> 
 
 
 def _voice_tool_names(monkeypatch: pytest.MonkeyPatch, connected: set[str], user: str = "firebase-user-1") -> list[str]:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     _pretend_connected(monkeypatch, connected)
     return [str(item.get("name")) for item in vibe_api._voice_tool_declarations(user)]
 
@@ -564,9 +567,10 @@ def test_vibe_keeps_the_small_set_without_a_signed_in_user(
     assert not [name for name in names if name.startswith(("github_", "instagram_"))]
 
 
-def test_vibe_live_setup_uses_the_signed_in_users_tools(
+def test_vibe_live_setup_sends_no_tool_declarations_by_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     monkeypatch.setenv("GEMINI_API_KEY", "test-api-key")
     monkeypatch.setenv("GEMINI_LIVE_MODEL", "gemini-3.8-live-extended-thinking")
     monkeypatch.setattr(vibe_api, "extract_principal", lambda authorization: "firebase-user-1")
@@ -583,13 +587,18 @@ def test_vibe_live_setup_uses_the_signed_in_users_tools(
             websocket.send_json({"type": "stop"})
             assert websocket.receive_json()["type"] == "stopped"
 
-    declarations = upstream.sent[0]["setup"]["tools"][0]["functionDeclarations"]
-    names = [str(item.get("name")) for item in declarations]
+    setup = upstream.sent[0]["setup"]
+    assert "tools" not in setup
+    assert "functionDeclarations" not in json.dumps(setup)
+    assert "Zoho Mail" not in setup["systemInstruction"]["parts"][0]["text"]
 
-    # The setup message carries the tools, and its size is what made the first reply
-    # stutter. Voice is email and search; a connected GitHub account does not add twelve
-    # repository readers to a spoken session.
-    assert "search_web" in names
-    assert "github_list_repositories" not in names
-    assert "google_calendar_list_events" not in names
-    assert "canva_list_designs" not in names
+
+def test_vibe_setup_sends_tools_only_when_model_tools_are_enabled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+    setup = vibe_api._setup_message("models/gemini-live-test", "Aoede")["setup"]
+    declarations = setup["tools"][0]["functionDeclarations"]
+
+    assert any(item["name"] == "search_web" for item in declarations)
