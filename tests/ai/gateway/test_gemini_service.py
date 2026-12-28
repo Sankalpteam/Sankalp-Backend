@@ -121,6 +121,7 @@ def test_build_contents_attaches_multiple_media_as_inline_data() -> None:
 
 
 def test_generate_gemini_reply_sends_thinking_config_and_returns_only_final(monkeypatch) -> None:
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     captured: dict[str, object] = {}
 
     class FakeResponse:
@@ -173,15 +174,51 @@ def test_generate_gemini_reply_sends_thinking_config_and_returns_only_final(monk
         + "\n\n"
         + gemini_service.build_grounded_prompt_instruction()
     )
-    assert payload["tools"][0]["functionDeclarations"][0]["name"] == "search_web"
+    assert "tools" not in payload
     generation_config = payload["generationConfig"]
     assert isinstance(generation_config, dict)
     assert generation_config["thinkingConfig"] == {"thinkingLevel": "minimal"}
 
 
+def test_generate_gemini_reply_sends_search_tool_when_model_tools_enabled(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+    captured: dict[str, object] = {}
+
+    class FakeResponse:
+        status_code = 200
+        text = ""
+
+        @staticmethod
+        def json() -> dict[str, object]:
+            return _response([{"text": "Hello!"}])
+
+    class FakeAsyncClient:
+        def __init__(self, *, timeout: object) -> None:
+            pass
+
+        async def __aenter__(self) -> "FakeAsyncClient":
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback) -> None:
+            return None
+
+        async def post(self, url: str, *, headers: dict[str, str], json: dict[str, object]) -> FakeResponse:
+            captured["payload"] = json
+            return FakeResponse()
+
+    monkeypatch.setattr(gemini_service, "_get_config", lambda: ("test-key", "gemma-4-26b-a4b-it"))
+    monkeypatch.setattr(gemini_service.httpx, "AsyncClient", FakeAsyncClient)
+
+    assert asyncio.run(gemini_service.generate_gemini_reply("Hi")) == "Hello!"
+    payload = captured["payload"]
+    assert isinstance(payload, dict)
+    assert payload["tools"][0]["functionDeclarations"][0]["name"] == "search_web"
+
+
 
 
 def test_generate_gemini_function_call_reply_executes_tool_and_returns_final_answer(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     captured_payloads: list[dict[str, object]] = []
     executed: list[tuple[str, dict[str, object]]] = []
 
@@ -264,6 +301,8 @@ def test_generate_gemini_function_call_reply_executes_tool_and_returns_final_ans
 
 
 def test_function_call_flow_does_not_trust_unverified_first_answer(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
     class FakeResponse:
         status_code = 200
         text = ""
