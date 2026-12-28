@@ -138,17 +138,15 @@ def test_an_identifier_never_reaches_the_model(wired) -> None:
 # ---------------------------------------------------------------- 4. free calendar
 
 
-def test_a_kannada_holiday_question_has_no_tool_declaration_and_calendar_still_answers(wired, monkeypatch) -> None:
-    """PLAN.md: tools are OFF for the model, so no declaration goes to it.
-
-    The festival lookup still reads the same checked calendar file on the server.
-    """
+def test_a_kannada_holiday_question_offers_only_core_tools_and_calendar_still_answers(wired, monkeypatch) -> None:
+    """The calendar is a core tool; the connected-app tools stay off."""
     monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     from app.ai.execution.tool_loop import model_tool_declarations
     from app.ai.execution.tools import _festival_lookup
     import json
 
-    assert model_tool_declarations("kn-user", full=True) == []
+    names = {item["name"] for item in model_tool_declarations("kn-user", full=True)}
+    assert names == {"calculator", "festival_lookup", "search_web"}
 
     answer = json.loads(_festival_lookup(json.dumps({"festival": "ರಾಜ್ಯೋತ್ಸವ"})))
     assert answer["matches"], "the calendar answers from its own file"

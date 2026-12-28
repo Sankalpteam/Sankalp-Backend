@@ -272,16 +272,13 @@ def _voice_tool_declarations(user_id: str = "") -> list[dict[str, object]]:
     unsure of what it had, so instead of calling a tool it answered "let me check
     the connection". Only read-only tools are kept: voice has no approval flow.
     """
-    if not model_tools_enabled():
-        return []
-
     read_only_names = {
         str(item.get("name") or "") for item in function_declarations(read_only=True)
     }
     declarations: list[dict[str, object]] = []
     # The email tools resolve the provider through the same store, so they are
     # only offered when Zoho Mail is actually connected.
-    if _connector_is_connected(user_id, "zoho_mail"):
+    if model_tools_enabled() and _connector_is_connected(user_id, "zoho_mail"):
         declarations.extend(email_read_tool_declarations())
     # Voice filters to the read-only tools and has no discovery step, so it takes
     # the whole catalogue rather than the always-on set.

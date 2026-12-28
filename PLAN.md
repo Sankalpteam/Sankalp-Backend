@@ -5,7 +5,8 @@ nobody asked for.
 
 ## Where we are (28 Dec 2026)
 
-- Tools are OFF for the model. No tool declaration goes to Gemini — not one letter.
+- The core tools are ON for the model: calculator, festival calendar and web research.
+- Plugin tools are OFF for the model. No plugin declaration goes to Gemini — not one letter.
 - The app keeps the plugin section: a person connects Gmail / Zoho / GitHub with their own key and
   our server fetches the data directly. No model call, no tokens, no cost.
 - Web chat UI is done (black & white, answer card, waveform voice input, camera, + popover).

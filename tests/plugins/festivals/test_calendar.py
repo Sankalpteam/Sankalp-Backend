@@ -74,11 +74,8 @@ def test_an_ordinary_message_is_left_to_the_model() -> None:
     assert festival_answer("", now=at(2026, 3, 19)) is None
 
 
-def test_the_chat_endpoint_does_not_send_tool_declarations(monkeypatch) -> None:
-    """PLAN.md: tools are OFF for the model, so the calendar is not offered as a tool.
-
-    The festival lookup itself still answers from the checked calendar file.
-    """
+def test_the_chat_endpoint_sends_only_core_tool_declarations(monkeypatch) -> None:
+    """The calendar is a core tool; the connected-app tools stay off."""
     monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
     import base64
     import hashlib
@@ -104,7 +101,8 @@ def test_the_chat_endpoint_does_not_send_tool_declarations(monkeypatch) -> None:
 
     from app.ai.execution.tool_loop import model_tool_declarations
 
-    assert model_tool_declarations("user-one", full=True) == []
+    names = {item["name"] for item in model_tool_declarations("user-one", full=True)}
+    assert names == {"calculator", "festival_lookup", "search_web"}
 
     monkeypatch.setattr("app.user.chat.chat._admit", lambda *_a, **_k: None)
 

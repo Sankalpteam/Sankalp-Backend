@@ -58,4 +58,5 @@ async def test_a_github_question_goes_to_the_model_on_a_channel(monkeypatch) -> 
 
     from app.ai.execution.tool_loop import model_tool_declarations
 
-    assert model_tool_declarations("u1", full=True) == []
+    names = {item["name"] for item in model_tool_declarations("u1", full=True)}
+    assert names == {"calculator", "festival_lookup", "search_web"}

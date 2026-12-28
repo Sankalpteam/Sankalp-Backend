@@ -27,7 +27,8 @@ def test_gemini_live_setup_uses_audio_and_transcription(monkeypatch) -> None:
 
     thinking = vibe_api._setup_message("models/gemini-3.8-live-extended-thinking", "Aoede")
     assert thinking["setup"]["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "LOW"}
-    assert "tools" not in setup
+    names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
+    assert names == ["search_web"]
     assert setup["generationConfig"]["speechConfig"]["voiceConfig"]["prebuiltVoiceConfig"]["voiceName"] == "Aoede"
     assert setup["inputAudioTranscription"] == {}
     assert setup["outputAudioTranscription"] == {}
@@ -567,7 +568,7 @@ def test_vibe_keeps_the_small_set_without_a_signed_in_user(
     assert not [name for name in names if name.startswith(("github_", "instagram_"))]
 
 
-def test_vibe_live_setup_sends_no_tool_declarations_by_default(
+def test_vibe_live_setup_sends_only_core_search_by_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
@@ -588,8 +589,9 @@ def test_vibe_live_setup_sends_no_tool_declarations_by_default(
             assert websocket.receive_json()["type"] == "stopped"
 
     setup = upstream.sent[0]["setup"]
-    assert "tools" not in setup
-    assert "functionDeclarations" not in json.dumps(setup)
+    names = [item["name"] for item in setup["tools"][0]["functionDeclarations"]]
+    assert names == ["search_web"]
+    assert "github_" not in json.dumps(setup)
     assert "Zoho Mail" not in setup["systemInstruction"]["parts"][0]["text"]
 
 

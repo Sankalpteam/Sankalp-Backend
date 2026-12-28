@@ -129,3 +129,31 @@ def test_a_plain_answer_carries_no_chips(monkeypatch) -> None:
 
     events = _events(response.text)
     assert events[-1]["action_chips"] == []
+
+
+def test_a_promised_lookup_on_the_stream_is_replaced(monkeypatch) -> None:
+    """The web stream must run the search a promise stood in for."""
+
+    async def fake_loop(*_args, **_kwargs):
+        return None
+
+    async def fake_stream(*_args, **_kwargs):
+        yield "One moment, I will look that up."
+
+    async def fake_research(reply, message, history=None):
+        return "The listing date has not been announced. Sources:\n1. Source - https://example.com/news"
+
+    monkeypatch.setattr("app.user.chat.platform.run_tool_loop", fake_loop)
+    monkeypatch.setattr("app.user.chat.platform.stream_generate", fake_stream)
+    monkeypatch.setattr("app.user.chat.platform.answer_instead_of_promise", fake_research)
+
+    response = client.post(
+        "/api/chat/stream",
+        json={"message": "jio ipo listing date"},
+        headers=_auth_headers(),
+    )
+
+    events = _events(response.text)
+    assert events[-1]["reply"] == (
+        "The listing date has not been announced. Sources:\n1. Source - https://example.com/news"
+    )

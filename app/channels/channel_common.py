@@ -20,6 +20,9 @@ logger = logging.getLogger("sankalpvibe.channel")
 
 # Sent when the model could not answer at all. The channel user gets an honest
 # reply instead of silence, and nothing about the provider is revealed.
+_FALLBACK_REPLY = (
+    "Sankalp could not complete this request. Please try again in a moment."
+)
 # A reply that is a research block rather than a sentence. This is the shape the model is fed
 # as document context, and it reached WhatsApp, Telegram and Instagram as the answer when the
 # model call failed: "<research> title: HI url: https://en.wikipedia.org/wiki/HI snippet: ..."
@@ -370,6 +373,19 @@ async def _generate_with_history(owner_user_id: str, channel: str, sender_id: st
     # on every channel and does not depend on why the block was produced, which is the point -
     # the cause can change, and the guard still holds.
     reply, replaced_because = guard_reply(reply)
+
+    if replaced_because == "raw_research_block":
+        # A research block is not an answer. Search and have the model write one instead
+        # of sending the generic replacement.
+        try:
+            from app.tools.web_research.fast_path import web_research_answer
+
+            replacement = await web_research_answer(text, history=history, force=True)
+            if replacement:
+                reply = replacement
+                replaced_because = None
+        except Exception:
+            logger.warning("channel research fallback failed", exc_info=True)
 
     if replaced_because:
         logger.warning(
