@@ -7,6 +7,12 @@ from app.ai.execution.approval import issue_approval_token
 from app.ai.execution.tools import ToolResult
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_enabled(monkeypatch):
+    """These tests cover the tool plumbing, which is opt-in since PLAN.md."""
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 @pytest.mark.asyncio
 async def test_dispatch_routes_github_tools(monkeypatch) -> None:
     seen = {}
