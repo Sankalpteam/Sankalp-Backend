@@ -242,6 +242,7 @@ def test_tool_uses_mailbox_named_by_user_over_model_argument(monkeypatch) -> Non
 
 def test_only_one_write_operation_is_allowed_in_a_single_chat_turn(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     monkeypatch.setattr(email_tools, "get_pending_email_action", lambda user_id, conversation_id: None)
     monkeypatch.setattr(
         email_tools,
@@ -293,6 +294,7 @@ def test_only_one_write_operation_is_allowed_in_a_single_chat_turn(monkeypatch) 
 
 def test_send_preparation_cannot_be_reported_as_sent_by_model(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
     monkeypatch.setattr(email_tools, "get_pending_email_action", lambda user_id, conversation_id: None)
     monkeypatch.setattr(
         email_tools,
@@ -397,7 +399,6 @@ def test_verified_zoho_send_can_be_reported_successful(monkeypatch) -> None:
     )
 
     assert result == "Email sent successfully through Zoho Mail."
-
 def test_prepare_zoho_reply_requires_confirmation_and_resolves_recipient(monkeypatch) -> None:
     monkeypatch.setattr(
         email_tools,
@@ -515,7 +516,6 @@ def test_zoho_reply_confirmation_requires_verifiable_message_id(monkeypatch) -> 
         )
 
     assert calls[0]["kwargs"]["approved"] is True
-
 def test_zoho_summary_prefers_actual_sender_address_and_provider_timestamps() -> None:
     result = email_assistant._zoho_summary(
         {
@@ -535,7 +535,6 @@ def test_zoho_summary_prefers_actual_sender_address_and_provider_timestamps() ->
     assert result["account_id"] == "account-1"
     assert result["folder_id"] == "inbox-1"
     assert result["to"] == "owner@zoho.example"
-
 def test_zoho_summary_formats_epoch_milliseconds_as_utc() -> None:
     result = email_assistant._zoho_summary(
         {
@@ -549,7 +548,6 @@ def test_zoho_summary_formats_epoch_milliseconds_as_utc() -> None:
     )
 
     assert result["date"] == "2024-03-08T08:37:33.409Z"
-
 def test_verified_zoho_reply_can_be_reported_successful(monkeypatch) -> None:
     calls: list[dict[str, object]] = []
 
