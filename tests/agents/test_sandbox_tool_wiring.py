@@ -11,6 +11,11 @@ import pytest
 from app.ai.execution import tool_loop
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_on(monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 def test_the_sandbox_is_off_by_default(monkeypatch) -> None:
     monkeypatch.delenv("INDOONE_CHAT_SANDBOX_ENABLED", raising=False)
 
