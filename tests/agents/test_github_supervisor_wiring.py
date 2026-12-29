@@ -12,6 +12,11 @@ import pytest
 from app.user.plugins.inbuilt.github import supervisor as github
 
 
+@pytest.fixture(autouse=True)
+def _model_tools_on(monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_TOOLS_ENABLED", "true")
+
+
 class FakeResult:
     def __init__(self, data):
         self.data = data
