@@ -152,3 +152,5 @@
 {"id": "sel-0204", "language": "en", "message": "when is deepavali this year", "query": "deepavali festival date", "expected": "festival_lookup"}
 {"id": "sel-0205", "language": "kn", "message": "ಈ ವರ್ಷ ದೀಪಾವಳಿ ಯಾವಾಗ", "query": "deepavali festival date", "expected": "festival_lookup"}
 {"id": "sel-0206", "language": "en", "message": "is ugadi a holiday in karnataka", "query": "ugadi holiday date", "expected": "festival_lookup"}
+{"id": "sel-0207", "language": "en", "message": "what time is it now in bengaluru", "query": "current time", "expected": "current_time"}
+{"id": "sel-0208", "language": "kn", "message": "ಈಗ ಬೆಂಗಳೂರಿನಲ್ಲಿ ಸಮಯ ಎಷ್ಟು", "query": "current time", "expected": "current_time"}
