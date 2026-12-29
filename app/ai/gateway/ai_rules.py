@@ -125,6 +125,19 @@ def tool_system_instruction() -> str:
     """The tool-path instruction for the current model-tools switch."""
     return TOOL_SYSTEM_INSTRUCTION if model_tools_enabled() else CORE_TOOL_SYSTEM_INSTRUCTION
 
+
+def tool_rules_instruction() -> str:
+    """The tool-only rules, without the answer rules they build on.
+
+    The Gemini request already prepends ANSWER_SYSTEM_INSTRUCTION. Sending the
+    full tool instruction as the extra part put the answer rules in the payload
+    twice - about 580 tokens on every model call. Callers that prepend the
+    answer rules themselves take this part instead.
+    """
+    if model_tools_enabled():
+        return _TOOL_ONLY_RULES + "\n\n" + A_WRITE_THAT_RAN_IS_DONE
+    return _CORE_TOOL_ONLY_RULES
+
 # ---- Messages the tool loop sends the model ---------------------------------
 
 FUNCTION_DECLARATIONS_REQUIRED = "at least one function declaration is required"

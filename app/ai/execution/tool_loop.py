@@ -900,8 +900,8 @@ async def run_tool_loop(
 
     # The instruction and the version that produced it, read fresh each turn so a rollback
     # written to the override file takes effect on the next message rather than a redeploy.
-    _prompt_text, _prompt_version = prompt_registry.instruction_with_version(
-        _UNIFIED_SYSTEM_INSTRUCTION, extra_system_instruction
+    _prompt_text, _prompt_version = prompt_registry.tool_instruction_with_version(
+        extra_system_instruction
     )
     trace.prompt_version = _prompt_version
 

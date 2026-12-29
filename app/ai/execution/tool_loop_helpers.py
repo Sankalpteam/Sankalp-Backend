@@ -265,15 +265,19 @@ async def _verify_against_tools(
     try:
         verdict = await generate_gemini_function_call_reply(
             f"Tool results:\n{evidence}\n\nAnswer to check:\n{answer}",
-            **{
-                **shared,
-                # An empty list raises "at least one function declaration is required", so this check
-                # never ran: every turn logged the error and kept the unchecked answer. It needs a
-                # declaration to make the call, and max_tool_rounds 0 means it can never use one.
-                "tool_declarations": [_NO_TOOL_DECLARATION],
-                "extra_system_instruction": _VERIFY_PROMPT,
-                "max_tool_rounds": 0,
-            },
+            # A check needs only the evidence and the answer. It used to receive
+            # the whole conversation history and the full answer prompt, which
+            # added thousands of tokens to every turn that used a tool.
+            history=None,
+            # An empty list raises "at least one function declaration is required", so this check
+            # never ran: every turn logged the error and kept the unchecked answer. It needs a
+            # declaration to make the call, and max_tool_rounds 0 means it can never use one.
+            tool_declarations=[_NO_TOOL_DECLARATION],
+            execute_tool=shared.get("execute_tool"),
+            extra_system_instruction=_VERIFY_PROMPT,
+            max_tool_rounds=0,
+            tool_mode="AUTO",
+            system_instruction_only=True,
         )
     except Exception:
         logger.warning("the answer check could not run; the answer stands", exc_info=True)
