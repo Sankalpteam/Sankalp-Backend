@@ -608,6 +608,7 @@ async def generate_gemini_function_call_reply(
     tool_mode: str = "ANY",
     return_none_when_no_tool: bool = False,
     reuse_first_text_when_no_tool: bool = False,
+    system_instruction_only: bool = False,
 ) -> str | None:
     """Run a bounded Gemini function-calling loop and return its grounded final text.
 
@@ -628,13 +629,18 @@ async def generate_gemini_function_call_reply(
     set_model(model)
     encoded_model = quote(model, safe="")
     url = f"{_API_BASE_URL}/models/{encoded_model}:generateContent"
-    system_instruction = (
-        _SYSTEM_INSTRUCTION
-        + "\n\n"
-        + build_grounded_prompt_instruction()
-        + "\n\n"
-        + extra_system_instruction.strip()
-    )
+    if system_instruction_only:
+        # The answer check needs only its own short instruction, not the full
+        # answer rules and grounding text.
+        system_instruction = extra_system_instruction.strip()
+    else:
+        system_instruction = (
+            _SYSTEM_INSTRUCTION
+            + "\n\n"
+            + build_grounded_prompt_instruction()
+            + "\n\n"
+            + extra_system_instruction.strip()
+        )
     contents = _build_contents(cleaned, history, "")
     def declarations() -> list[dict[str, Any]]:
         """The declarations to offer, asked for once per round.
@@ -655,7 +661,8 @@ async def generate_gemini_function_call_reply(
         "Content-Type": "application/json",
     }
     timeout = httpx.Timeout(_TIMEOUT_SECONDS, connect=15.0)
-    max_rounds = max(1, min(int(max_tool_rounds), 6))
+    # Zero is allowed: the answer check asks for a single text call with no tools.
+    max_rounds = max(0, min(int(max_tool_rounds), 6))
     max_total_calls = 8
     executed_calls = 0
     tool_names: set[str] = set()

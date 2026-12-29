@@ -92,6 +92,22 @@ def instruction_with_version(base: str, extra: str = "") -> tuple[str, str]:
     return "\n\n".join(part for part in parts if part), version
 
 
+def tool_instruction_with_version(extra: str = "") -> tuple[str, str]:
+    """The tool-loop instruction, without repeating the answer rules.
+
+    The Gemini request prepends ANSWER_SYSTEM_INSTRUCTION itself. The tool loop
+    takes only the tool rules, its version and the per-turn context here, so the
+    answer rules are sent once instead of twice.
+    """
+    from app.ai.gateway.ai_rules import tool_rules_instruction
+
+    version = active_version()
+    parts = [tool_rules_instruction().strip(), f"Prompt version: {version}."]
+    if extra.strip():
+        parts.append(extra.strip())
+    return "\n\n".join(part for part in parts if part), version
+
+
 def rollback_to(version: str) -> None:
     """Write the override. The next turn uses it; nothing is restarted."""
     clean = str(version or "").strip()
