@@ -1,12 +1,1 @@
-{"query": "branch", "tool": "github_list_branches"}
-{"query": "commit", "tool": "github_list_branches"}
-{"query": "pull request", "tool": "github_list_branches"}
-{"query": "repository", "tool": "github_list_repositories"}
-{"query": "file", "tool": "github_list_repositories"}
-{"query": "search", "tool": "search_web"}
-{"query": "news", "tool": "search_web"}
-{"query": "calculate", "tool": "calculator"}
-{"query": "date", "tool": "date_calc"}
-{"query": "time", "tool": "current_time"}
-{"query": "convert", "tool": "unit_convert"}
-{"query": "interest", "tool": "finance_calc"}
+µë-
