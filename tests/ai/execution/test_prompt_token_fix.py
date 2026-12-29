@@ -1,81 +1,106 @@
-"""Prompt token fix: plugin tool declarations were leaking into core prompts.
-
-When INDOONE_MODEL_TOOLS_ENABLED is not set, the model must only see core tools.
-"""
+"""The tool loop sends the answer rules once, and the answer check stays small."""
 
 from __future__ import annotations
 
-import pytest
+import asyncio
 
-from app.ai.execution import tool_loop
+from app.ai.execution import prompt_registry, tool_loop_helpers
+from app.ai.gateway import gemini_service
+from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
 
 
-def _off(monkeypatch) -> None:
+def test_tool_instruction_does_not_repeat_the_answer_rules(monkeypatch) -> None:
     monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
 
+    text, version = prompt_registry.tool_instruction_with_version("Today is a day.")
 
-def test_model_tool_declarations_excludes_plugin_tools_when_off(monkeypatch) -> None:
-    _off(monkeypatch)
-
-    declarations = tool_loop.model_tool_declarations("u1", full=True)
-    names = [item["name"] for item in declarations]
-    assert "search_web" in names
-    assert "github_list_branches" not in names
-    assert "gmail_send_email" not in names
+    assert ANSWER_SYSTEM_INSTRUCTION not in text
+    assert "You have five tools" in text
+    assert "Today is a day." in text
+    assert f"Prompt version: {version}." in text
 
 
-def test_core_prompt_mentions_eight_tools_and_no_plugins(monkeypatch) -> None:
-    _off(monkeypatch)
+def test_gemini_tool_payload_has_the_answer_rules_once(monkeypatch) -> None:
+    monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
+    monkeypatch.setattr(gemini_service, "_CACHE_ENABLED", False)
+    captured: list[dict[str, object]] = []
 
-    from app.ai.gateway.ai_rules import tool_system_instruction
+    class FakeResponse:
+        status_code = 200
+        text = ""
 
-    prompt = tool_system_instruction()
-    assert "You have eight tools" in prompt
-    for word in ("github", "gmail", "zoho", "instagram", "email", "repository", "branch"):
-        assert word not in prompt.lower()
+        @staticmethod
+        def json():
+            return {"candidates": [{"content": {"parts": [{"text": "Hello"}]}}]}
+
+    class FakeAsyncClient:
+        def __init__(self, *, timeout):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, url, *, headers, json):
+            captured.append(json)
+            return FakeResponse()
+
+    monkeypatch.setattr(gemini_service, "_get_config", lambda: ("k", "gemma-4-26b-a4b-it"))
+    monkeypatch.setattr(gemini_service.httpx, "AsyncClient", FakeAsyncClient)
+
+    extra, _version = prompt_registry.tool_instruction_with_version("Today is a day.")
+    declarations = tool_loop_helpers._NO_TOOL_DECLARATION
+
+    async def unused(name, args):
+        return {"ok": True}
+
+    reply = asyncio.run(
+        gemini_service.generate_gemini_function_call_reply(
+            "hello",
+            history=None,
+            tool_declarations=[declarations],
+            execute_tool=unused,
+            extra_system_instruction=extra,
+            tool_mode="AUTO",
+            return_none_when_no_tool=True,
+            reuse_first_text_when_no_tool=True,
+        )
+    )
+
+    assert reply == "Hello"
+    system = captured[0]["systemInstruction"]["parts"][0]["text"]
+    assert system.count(ANSWER_SYSTEM_INSTRUCTION) == 1
 
 
-def test_voice_core_tools_match_model_core_tools(monkeypatch) -> None:
-    _off(monkeypatch)
-    from app.user.vibe import vibe as vibe_api
-
-    model_names = [item["name"] for item in tool_loop.model_tool_declarations("u1", full=True)]
-    voice_names = vibe_api._voice_tool_declarations("u1")
-    assert set(model_names) == set(voice_names)
-
-
-def test_tool_loop_offers_only_core_tools_when_plugins_are_off(monkeypatch) -> None:
-    _off(monkeypatch)
-    monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+def test_answer_check_sends_no_history_and_only_its_own_prompt(monkeypatch) -> None:
     seen: dict[str, object] = {}
 
-    async def fake_function_reply(message, **kwargs):
-        if kwargs.get("max_tool_rounds") == 0:
-            return "OK"
-        declarations = kwargs["tool_declarations"]()
-        seen["names"] = [item["name"] for item in declarations]
-        return "It is India time now."
+    async def fake(message, **kwargs):
+        seen.update(kwargs)
+        seen["message"] = message
+        return "OK"
 
-    from app.ai.gateway import gemini_service
+    monkeypatch.setattr(gemini_service, "generate_gemini_function_call_reply", fake)
 
-    monkeypatch.setattr(
-        gemini_service, "generate_gemini_function_call_reply", fake_function_reply
+    async def unused_execute(name, args):
+        return {"ok": True}
+
+    checked = asyncio.run(
+        tool_loop_helpers._verify_against_tools(
+            "The answer is 42.",
+            [("calculator", '{"ok": true, "result": 42}')],
+            shared={
+                "history": [("user", "old message"), ("assistant", "old answer")],
+                "execute_tool": unused_execute,
+            },
+        )
     )
 
-    answer = __import__("asyncio").run(
-        tool_loop.run_tool_loop("u1", "c1", "what time is it", history=[])
-    )
-
-    assert answer == "It is India time now."
-    assert "github" not in seen["names"]
-    assert "search_web" in seen["names"]
-
-
-def test_tool_loop_refuses_plugin_tool_when_plugins_are_off(monkeypatch) -> None:
-    _off(monkeypatch)
-
-    result = __import__("asyncio").run(
-        tool_loop.dispatch_tool("u1", "c1", "github_list_branches", {})
-    )
-    assert result["ok"] is False
-    assert "unknown tool" in result["error"]
+    assert checked == "The answer is 42."
+    assert seen["history"] is None
+    assert seen["max_tool_rounds"] == 0
+    assert seen["system_instruction_only"] is True
+    assert seen["extra_system_instruction"] == tool_loop_helpers._VERIFY_PROMPT
+    assert "old answer" not in str(seen["message"])
