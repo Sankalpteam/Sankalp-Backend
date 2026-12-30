@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays). Madhya Pradesh: General Administration Department notification F-3-1-2025-Ek-4 dated 29 December 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays). Madhya Pradesh: General Administration Department notification F-3-1-2025-Ek-4 dated 29 December 2025. Haryana: Human Resources Department notification No. 28/67/2008-1HR-I dated 16 December 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [
@@ -3772,6 +3772,302 @@
         "name_kn": "",
         "is_public_holiday": false,
         "description": "For treasuries and sub-treasuries in Madhya Pradesh only."
+      }
+    ],
+    "haryana": [
+      {
+        "date": "2026-01-23",
+        "name_en": "Sir Chottu Ram Jayanti / Basant Panchmi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-03-04",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-03-23",
+        "name_en": "Shaheedi Diwas (Bhagat Singh, Rajguru & Sukhdev)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-03-26",
+        "name_en": "Ram Navmi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahavir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. B.R. Ambedkar Jayanti / Vaisakhi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Id-ul-Zuha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-06-17",
+        "name_en": "Maharana Pratap Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-06-29",
+        "name_en": "Sant Kabir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-07-31",
+        "name_en": "Shaheed Udham Singh Martyrdom day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-08-28",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-09-23",
+        "name_en": "Shaheed Divas (Haryana War Heroes' Martyrdom day)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dussehra",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-10-26",
+        "name_en": "Maharishi Valmiki Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-11-09",
+        "name_en": "Vishvakarma day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak Dev Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Haryana gazetted holiday."
+      },
+      {
+        "date": "2026-02-01",
+        "name_en": "Guru Ravidas Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Id-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-04-19",
+        "name_en": "Parshuram Jayanti / Akshay Tirtiya",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-10-11",
+        "name_en": "Maharaja Agrasen Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-11-01",
+        "name_en": "Haryana Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a closed day in 2026, so it is not a separate public holiday."
+      },
+      {
+        "date": "2026-02-12",
+        "name_en": "Maharishi Dayanand Saraswati Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-05-24",
+        "name_en": "Maharishi Kayshap Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-06-18",
+        "name_en": "Guru Arjan Dev's Martyrdom Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Hariyali Teej",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Milad-un-Nabi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-10-29",
+        "name_en": "Karva Chauth",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-11-09",
+        "name_en": "Goverdhan Puja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-11-15",
+        "name_en": "Chhath Puja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-12-14",
+        "name_en": "Guru Teg Bahadur's Martyrdom Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-12-24",
+        "name_en": "Guru Brahmanand Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
+      },
+      {
+        "date": "2026-12-26",
+        "name_en": "Shaheed Udham Singh's Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Haryana restricted holiday; an employee may take any three."
       }
     ]
   }
