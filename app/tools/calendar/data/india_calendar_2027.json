@@ -1,0 +1,185 @@
+{
+  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately.",
+  "_year": 2027,
+  "_note": "Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
+  "national": [],
+  "states": {
+    "karnataka": [
+      {
+        "date": "2027-01-15",
+        "name_en": "Makara Sankranti Festival / Uttarayana Punyakala",
+        "name_kn": "ಮಕರ ಸಂಕ್ರಾಂತಿ",
+        "is_public_holiday": true,
+        "description": "Uttarayana Punyakala. A Karnataka public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "ಗಣರಾಜ್ಯೋತ್ಸವ",
+        "is_public_holiday": true,
+        "description": "National holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivaratri",
+        "name_kn": "ಮಹಾ ಶಿವರಾತ್ರಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Khutub-E-Ramzan",
+        "name_kn": "ಈದ್-ಉಲ್-ಫಿತರ್",
+        "is_public_holiday": true,
+        "description": "The state list date. May shift by a day with the moon sighting."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "ಗುಡ್ ಫ್ರೈಡೇ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Ugadi Festival",
+        "name_kn": "ಯುಗಾದಿ",
+        "is_public_holiday": true,
+        "description": "Kannada New Year. A Karnataka public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B.R. Ambedkar Jayanthi",
+        "name_kn": "ಡಾ. ಬಿ. ಆರ್. ಅಂಬೇಡ್ಕರ್ ಜಯಂತಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-05-01",
+        "name_en": "May Day (Labour Day)",
+        "name_kn": "ಮೇ ದಿನ",
+        "is_public_holiday": true,
+        "description": "Labour Day. A Karnataka public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Bakrid",
+        "name_kn": "ಬಕ್ರೀದ್",
+        "is_public_holiday": true,
+        "description": "May shift by a day with the moon sighting."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Last Day of Moharam",
+        "name_kn": "ಮುಹರ್ರಮ್",
+        "is_public_holiday": true,
+        "description": "Last day of Muharram in the state list."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Varasiddhi Vinayaka Vrata",
+        "name_kn": "ಗಣೇಶ ಚತುರ್ಥಿ",
+        "is_public_holiday": true,
+        "description": "Ganesh Chaturthi. A Karnataka public holiday."
+      },
+      {
+        "date": "2027-09-29",
+        "name_en": "Mahalaya Amavasye",
+        "name_kn": "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Gandhi Jayanthi",
+        "name_kn": "ಗಾಂಧಿ ಜಯಂತಿ",
+        "is_public_holiday": true,
+        "description": "National holiday."
+      },
+      {
+        "date": "2027-10-15",
+        "name_en": "Valmiki Jayanthi",
+        "name_kn": "ವಾಲ್ಮೀಕಿ ಜಯಂತಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-10-28",
+        "name_en": "Naraka Chaturdashi",
+        "name_kn": "ನರಕ ಚತುರ್ದಶಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Deepavali",
+        "name_kn": "ದೀಪಾವಳಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-11-01",
+        "name_en": "Kannada Rajyotsava",
+        "name_kn": "ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವ",
+        "is_public_holiday": true,
+        "description": "Karnataka Formation Day. A Karnataka public holiday."
+      },
+      {
+        "date": "2027-11-16",
+        "name_en": "Kanakadasa Jayanthi",
+        "name_kn": "ಕನಕದಾಸ ಜಯಂತಿ",
+        "is_public_holiday": true,
+        "description": "A Karnataka public holiday."
+      },
+      {
+        "date": "2027-04-18",
+        "name_en": "Mahaveera Jayanthi",
+        "name_kn": "ಮಹಾವೀರ ಜಯಂತಿ",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-05-09",
+        "name_en": "Basava Jayanthi",
+        "name_kn": "ಬಸವ ಜಯಂತಿ",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "ಸ್ವಾತಂತ್ರ್ಯ ದಿನ",
+        "is_public_holiday": false,
+        "description": "National holiday. Falls on a Sunday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Mahanavami / Ayudha Pooja",
+        "name_kn": "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-10-10",
+        "name_en": "Vijayadasami",
+        "name_kn": "ವಿಜಯದಶಮಿ",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "ಕ್ರಿಸ್ಮಸ್",
+        "is_public_holiday": false,
+        "description": "Falls on a fourth Saturday in 2027, so it is not a separate general holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "New Year's Day",
+        "name_kn": "ಹೊಸ ವರ್ಷದ ದಿನ",
+        "is_public_holiday": false,
+        "description": "Restricted holiday."
+      }
+    ]
+  }
+}
