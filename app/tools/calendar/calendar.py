@@ -48,7 +48,6 @@ _FIXED_NATIONAL = (
     {"month": 1, "day": 26, "name_en": "Republic Day", "name_kn": "ಗಣರಾಜ್ಯೋತ್ಸವ"},
     {"month": 8, "day": 15, "name_en": "Independence Day", "name_kn": "ಸ್ವಾತಂತ್ರ್ಯ ದಿನ"},
     {"month": 10, "day": 2, "name_en": "Gandhi Jayanti", "name_kn": "ಗಾಂಧಿ ಜಯಂತಿ"},
-    {"month": 11, "day": 1, "name_en": "Kannada Rajyotsava", "name_kn": "ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವ"},
 )
 
 # How people actually ask, in English, Kannada and Kanglish.
@@ -314,14 +313,14 @@ def _uncovered_answer(year: int, *, kannada: bool) -> str:
     """
     if kannada:
         return (
-            f"{year} ರ ಕರ್ನಾಟಕ ರಜಾ ಪಟ್ಟಿ ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ.\n\n"
+            f"{year} ರ ರಜಾ ಪಟ್ಟಿ ಇನ್ನೂ ಪ್ರಕಟವಾಗಿಲ್ಲ.\n\n"
             "ಸ್ಥಿರ ದಿನಾಂಕದ ರಜೆಗಳು:\n\n" + _fixed_dates(year, kannada=True) + "\n\n"
             "ಉಳಿದ ಹಬ್ಬಗಳ ದಿನಾಂಕಗಳು ಸರ್ಕಾರದ ಗೆಜೆಟ್ ಪ್ರಕಟವಾದ ನಂತರ ಸೇರಿಸಲಾಗುತ್ತದೆ."
         )
 
     return (
-        f"The Karnataka holiday list for {year} is not published yet, so it is not in this "
-        "calendar.\n\nHolidays that cannot move:\n\n"
+        f"The holiday list for {year} is not published yet, so it is not in this calendar.\n\n"
+        "Holidays that cannot move:\n\n"
         + _fixed_dates(year, kannada=False)
         + "\n\nThe festival dates are added once the gazette is out."
     )
