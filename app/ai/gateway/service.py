@@ -47,6 +47,17 @@ class AIService:
         if not message.strip():
             raise ValueError("message cannot be empty")
         if not _gemini_backend_enabled():
+            # INDOONE_CHAT_PROVIDER=sarvam: the chat answer comes from Sarvam. The Gemini key
+            # is still set for speech, so this is a choice, not a missing provider.
+            from app.ai.gateway.sarvam_service import generate_sarvam_reply, sarvam_available
+
+            if sarvam_available() and not (media_attachment or media_attachments):
+                return await generate_sarvam_reply(
+                    message,
+                    history=history,
+                    document_context=document_context,
+                    extra_system_instruction=extra_system_instruction,
+                )
             raise RuntimeError("Unsupported provider: set INDOONE_MODEL_BACKEND=gemini")
 
         from app.ai.gateway.gemini_service import generate_gemini_reply, run_with_provider_fallback
