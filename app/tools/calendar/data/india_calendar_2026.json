@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [],
@@ -1597,6 +1597,458 @@
         "description": "A Telangana optional holiday.",
         "names": {
           "te": "క్రిస్మస్ ఈవ్"
+        }
+      }
+    ],
+    "andhra_pradesh": [
+      {
+        "date": "2026-01-14",
+        "name_en": "Bhogi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "భోగి"
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "name_en": "Makara Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "మకర సంక్రాంతి"
+        }
+      },
+      {
+        "date": "2026-01-16",
+        "name_en": "Kanuma",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "కనుమ"
+        }
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "గణతంత్ర దినోత్సవం"
+        }
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Maha Sivaratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "మహాశివరాత్రి"
+        }
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "హోళీ"
+        }
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Ugadi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "ఉగాది"
+        }
+      },
+      {
+        "date": "2026-03-20",
+        "name_en": "Eid-ul-Fitr (Ramzan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "ఈదుల్ ఫితర్"
+        }
+      },
+      {
+        "date": "2026-03-27",
+        "name_en": "Srirama Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "శ్రీరామ నవమి"
+        }
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "గుడ్ ఫ్రైడే"
+        }
+      },
+      {
+        "date": "2026-04-05",
+        "name_en": "Babu Jagjivan Ram's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "బాబు జగ్జీవన్ రామ్ జయంతి"
+        }
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. B.R. Ambedkar's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "డా. బి.ఆర్. అంబేద్కర్ జయంతి"
+        }
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Eid-ul-Adha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "బక్రీద్"
+        }
+      },
+      {
+        "date": "2026-06-25",
+        "name_en": "Moharrum (Shahadat Imam Hussain)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "మొహర్రం"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "స్వాతంత్ర్య దినోత్సవం"
+        }
+      },
+      {
+        "date": "2026-08-21",
+        "name_en": "Vara Lakshmi Vratham",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "వరలక్ష్మీ వ్రతం"
+        }
+      },
+      {
+        "date": "2026-08-25",
+        "name_en": "Milad-un-Nabi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "మిలాదున్ నబీ"
+        }
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Sri Krishnaashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "శ్రీకృష్ణాష్టమి"
+        }
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Vinayaka Chavithi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "వినాయక చవితి"
+        }
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Mahatma Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "గాంధీ జయంతి"
+        }
+      },
+      {
+        "date": "2026-10-18",
+        "name_en": "Durgashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "దుర్గాష్టమి"
+        }
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Vijaya Dasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "విజయదశమి"
+        }
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "దీపావళి"
+        }
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Andhra Pradesh general holiday.",
+        "names": {
+          "te": "క్రిస్మస్"
+        }
+      },
+      {
+        "date": "2026-01-01",
+        "name_en": "New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "నూతన సంవత్సరం"
+        }
+      },
+      {
+        "date": "2026-01-03",
+        "name_en": "Birthday of Hazrath Ali (R.A.)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "హజ్రత్ అలీ జయంతి"
+        }
+      },
+      {
+        "date": "2026-01-16",
+        "name_en": "Shab-e-Meraj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "షబ్-ఎ-మెరాజ్"
+        }
+      },
+      {
+        "date": "2026-02-03",
+        "name_en": "Shab-e-Barath",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "షబ్-ఎ-బరాత్"
+        }
+      },
+      {
+        "date": "2026-03-11",
+        "name_en": "Shahadat of Hazrath Ali (R.A.)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "షహాదత్ హజ్రత్ అలీ"
+        }
+      },
+      {
+        "date": "2026-03-13",
+        "name_en": "Jamatul Veda",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "జమాతుల్ విదా"
+        }
+      },
+      {
+        "date": "2026-03-15",
+        "name_en": "Shab-e-Qadar",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "షబ్-ఎ-ఖదర్"
+        }
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahaveer Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "మహావీర జయంతి"
+        }
+      },
+      {
+        "date": "2026-04-20",
+        "name_en": "Basava Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "బసవ జయంతి"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "బుద్ధ పౌర్ణమి"
+        }
+      },
+      {
+        "date": "2026-06-03",
+        "name_en": "Eid-e-Gadeer",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "ఈద్-ఎ-గదీర్"
+        }
+      },
+      {
+        "date": "2026-06-16",
+        "name_en": "Moharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "మొహర్రం"
+        }
+      },
+      {
+        "date": "2026-07-16",
+        "name_en": "Ratha Yatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "రథయాత్ర"
+        }
+      },
+      {
+        "date": "2026-08-04",
+        "name_en": "Arbayeem",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "అర్బయీన్"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Parsi New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "పార్సీ నూతన సంవత్సరం"
+        }
+      },
+      {
+        "date": "2026-09-22",
+        "name_en": "Yaz Dahum Shareef",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "యజ్ దహుమ్ షరీఫ్"
+        }
+      },
+      {
+        "date": "2026-10-10",
+        "name_en": "Mahalaya Amavasya",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "మహాలయ అమావాస్య"
+        }
+      },
+      {
+        "date": "2026-10-27",
+        "name_en": "Hazrath Syed Mohammed Juvanpuri Mehdi's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "హజ్రత్ సయ్యద్ మొహమ్మద్ జువాన్‌పురి జయంతి"
+        }
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "గురునానక్ జయంతి"
+        }
+      },
+      {
+        "date": "2026-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "క్రిస్మస్ ఈవ్"
+        }
+      },
+      {
+        "date": "2026-12-26",
+        "name_en": "Boxing Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Andhra Pradesh optional holiday.",
+        "names": {
+          "te": "బాక్సింగ్ డే"
         }
       }
     ]
