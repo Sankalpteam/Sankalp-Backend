@@ -91,6 +91,10 @@ def _festival_lookup(payload: str) -> str:
                 {
                     "name": item.get("name_en"),
                     "name_kn": item.get("name_kn"),
+                    # The festival's name in the languages the list carries, so an answer in
+                    # Telugu, Tamil, Hindi or any other one uses that language's name and not
+                    # only the English one.
+                    "names": item.get("names") or {},
                     "date": item.get("date"),
                     # The calendar stores is_public_holiday; "kind" read a key that was never
                     # there, so every match came back with kind: null and the model could not
