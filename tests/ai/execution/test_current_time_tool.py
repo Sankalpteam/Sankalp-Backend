@@ -92,7 +92,10 @@ def test_voice_offers_current_time_when_plugins_are_off(monkeypatch) -> None:
     from app.user.vibe import vibe as vibe_api
 
     names = [item["name"] for item in vibe_api._voice_tool_declarations("u1")]
-    assert names == ["current_time", "unit_convert", "date_calc", "finance_calc", "search_web", "web_fetch_page"]
+    assert names == [
+        "calculator", "festival_lookup", "current_time", "unit_convert",
+        "date_calc", "finance_calc", "search_web", "web_fetch_page",
+    ]
     assert "current_time" in vibe_api._CORE_TOOL_INSTRUCTION
 
 

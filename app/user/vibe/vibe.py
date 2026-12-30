@@ -244,7 +244,16 @@ _VOICE_CONNECTOR_PREFIXES: tuple[str, ...] = ()
 # every schema there; adding the whole catalogue broke the setup and the session dropped
 # with "could not reach the voice service". These two are the small core set.
 _VOICE_TOOL_NAMES = frozenset(
-    {"search_web", "web_fetch_page", "current_time", "unit_convert", "date_calc", "finance_calc"}
+    {
+        "calculator",
+        "festival_lookup",
+        "current_time",
+        "unit_convert",
+        "date_calc",
+        "finance_calc",
+        "search_web",
+        "web_fetch_page",
+    }
 )
 
 
