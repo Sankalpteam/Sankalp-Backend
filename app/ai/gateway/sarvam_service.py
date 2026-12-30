@@ -25,14 +25,50 @@ logger = logging.getLogger("sankalpvibe.sarvam")
 _ENDPOINT = os.getenv("SARVAM_ENDPOINT", "https://api.sarvam.ai/v2/chat/completions")
 _DEFAULT_MODEL = "sarvam-105b"
 _TIMEOUT_SECONDS = float(os.getenv("SARVAM_TIMEOUT_SECONDS", "45"))
-_MAX_TOKENS = int(os.getenv("SARVAM_MAX_TOKENS", "1024"))
+_MAX_TOKENS = int(os.getenv("SARVAM_MAX_TOKENS", "4096"))
 _MAX_TOOL_ROUNDS = 3
 
 # How much the model thinks before answering. Low by default: it is the cheap setting
 # and a plain question does not need more. The tool path asks for high, because that is
 # the turn where choosing and reading a tool needs the extra thought.
-REASONING_LOW = os.getenv("SARVAM_REASONING_EFFORT", "low").strip() or "low"
-REASONING_HIGH = "high"
+# Every level the API offers, with the switch that decides whether it is used. Four are on and
+# max is off: sarvam-105b does not accept max, and the flag is what turns one on later without
+# touching anything else.
+REASONING_LEVELS: list[dict[str, object]] = [
+    {"name": "none", "enabled": True},
+    {"name": "low", "enabled": True},
+    {"name": "medium", "enabled": True},
+    {"name": "high", "enabled": True},
+    {"name": "max", "enabled": False},
+]
+
+
+def reasoning_level(name: str) -> str:
+    """The level to send: the asked one when it is enabled, else the enabled default."""
+
+    wanted = str(name or "").strip().casefold()
+
+    for level in REASONING_LEVELS:
+        if level["name"] == wanted:
+            return wanted if level["enabled"] else reasoning_default()
+
+    return reasoning_default()
+
+
+def reasoning_default() -> str:
+    default = os.getenv("SARVAM_REASONING_EFFORT", "medium").strip().casefold()
+    return reasoning_level_name(default)
+
+
+def reasoning_level_name(name: str) -> str:
+    for level in REASONING_LEVELS:
+        if level["name"] == name and level["enabled"]:
+            return name
+    return "medium"
+
+
+REASONING_LOW = reasoning_level("low")
+REASONING_HIGH = reasoning_level("high")
 
 
 def sarvam_available() -> bool:
