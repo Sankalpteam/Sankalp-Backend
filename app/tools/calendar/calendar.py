@@ -306,7 +306,17 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
                 matches.append(item)
 
     matches = [item for item in matches if _in_state(item, state)]
-    return sorted(matches, key=lambda item: str(item.get("date")))
+    # The same national day sits in the national block and in each state's list, so a question
+    # with no state would show it once per state. One row per date and name.
+    seen: set[tuple[str, str]] = set()
+    unique = []
+    for item in matches:
+        key = (str(item.get("date")), str(item.get("name_en", "")).casefold())
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(item)
+    return sorted(unique, key=lambda item: str(item.get("date")))
 
 
 def _describe(item: dict, *, kannada: bool) -> str:
