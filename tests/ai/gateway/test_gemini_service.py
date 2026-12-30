@@ -174,7 +174,13 @@ def test_generate_gemini_reply_sends_thinking_config_and_returns_only_final(monk
         + "\n\n"
         + gemini_service.build_grounded_prompt_instruction()
     )
-    assert "tools" not in payload
+    # Web research is a core tool: it is declared even with the plugin switch off.
+    names = [
+        item["name"]
+        for group in payload.get("tools", [])
+        for item in group.get("functionDeclarations", [])
+    ]
+    assert "search_web" in names
     generation_config = payload["generationConfig"]
     assert isinstance(generation_config, dict)
     assert generation_config["thinkingConfig"] == {"thinkingLevel": "minimal"}
