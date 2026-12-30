@@ -608,6 +608,15 @@ async def dispatch_tool(
         status = str(searched["status"] or "")
         code = status if status and status != "ok" else str(getattr(outcome, "error_code", "") or "FAILED")
         message = SEARCH_RESULT_MESSAGES.get(status, SEARCH_FAILED)
+        # The app has no logging setup, so only warnings reach journald. Without this line a
+        # failed search was silent and the only trace was a sentence in the chat.
+        logger.warning(
+            "search_web failed: status=%s code=%s site=%r query=%r",
+            status,
+            code,
+            site,
+            query[:80],
+        )
         return {"ok": False, "code": f"SEARCH_{code.upper()}", "message": message}
 
     if name == "web_fetch_page":
