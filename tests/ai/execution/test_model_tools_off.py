@@ -43,7 +43,7 @@ def test_voice_core_tools_match_model_core_tools(monkeypatch) -> None:
     from app.user.vibe import vibe as vibe_api
 
     model_names = [item["name"] for item in tool_loop.model_tool_declarations("u1", full=True)]
-    voice_names = vibe_api._voice_tool_declarations("u1")
+    voice_names = [item["name"] for item in vibe_api._voice_tool_declarations("u1")]
     assert set(model_names) == set(voice_names)
 
 
@@ -81,4 +81,4 @@ def test_tool_loop_refuses_plugin_tool_when_plugins_are_off(monkeypatch) -> None
         tool_loop.dispatch_tool("u1", "c1", "github_list_branches", {})
     )
     assert result["ok"] is False
-    assert "unknown tool" in result["error"]
+    assert "not available" in result["message"]

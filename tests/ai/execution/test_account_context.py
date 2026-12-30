@@ -21,7 +21,15 @@ def test_accounts_instruction_is_empty_when_nothing_connected() -> None:
     assert account_context.accounts_instruction("u1") == ""
 
 
-def test_without_stale_refusals_drops_assistant_refusals() -> None:
+def test_without_stale_refusals_drops_assistant_refusals(monkeypatch) -> None:
+    # Only when something is connected: with nothing connected the refusal was accurate.
+    monkeypatch.setattr(account_context, "connected_accounts", lambda user_id: ["github"])
     history = [("user", "check github"), ("assistant", "I don't have access")]
     result = account_context.without_stale_refusals(history, "u1")
     assert result == [("user", "check github")]
+
+
+def test_without_stale_refusals_keeps_the_refusal_when_nothing_is_connected() -> None:
+    history = [("user", "check github"), ("assistant", "I don't have access")]
+    result = account_context.without_stale_refusals(history, "u1")
+    assert result == history

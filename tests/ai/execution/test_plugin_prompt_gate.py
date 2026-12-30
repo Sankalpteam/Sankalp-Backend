@@ -43,5 +43,5 @@ def test_model_tool_declarations_excludes_plugin_tools_when_off(monkeypatch) -> 
 def test_voice_core_tools_match_model_core_tools(monkeypatch) -> None:
     _off(monkeypatch)
     model_names = [item["name"] for item in tool_loop.model_tool_declarations("u1", full=True)]
-    voice_names = vibe_api._voice_tool_declarations("u1")
+    voice_names = [item["name"] for item in vibe_api._voice_tool_declarations("u1")]
     assert set(model_names) == set(voice_names)
