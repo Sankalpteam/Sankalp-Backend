@@ -1,14 +1,11 @@
 {"id": "sel-0001", "language": "en", "message": "list my github repositories", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-0002", "language": "en", "message": "which repos do I have on github", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
-{"id": "sel-0003", "language": "kn", "message": "ನನ್ನ ಗಿಟ್‌ಹಬ್ ರೆಪೊಗಳನ್ನು ತೋರಿಸು", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-0004", "language": "hi", "message": "मेरे github repositories दिखाओ", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-0005", "language": "ta", "message": "என் github repositories காட்டு", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-0006", "language": "mixed", "message": "github repo list maadu", "query": "list github repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-0007", "language": "en", "message": "show the branches in that repo", "query": "list github branches", "expected": "github", "action": "list_branches"}
-{"id": "sel-0008", "language": "kn", "message": "ಆ ರೆಪೊದ ಬ್ರಾಂಚ್‌ಗಳು ಯಾವುವು", "query": "list github branches", "expected": "github", "action": "list_branches"}
 {"id": "sel-0009", "language": "hi", "message": "repo की branches दिखाओ", "query": "list github branches", "expected": "github", "action": "list_branches"}
 {"id": "sel-0010", "language": "en", "message": "list the open pull requests", "query": "list github pull requests", "expected": "github", "action": "list_pull_requests"}
-{"id": "sel-0011", "language": "kn", "message": "ಓಪನ್ ಪುಲ್ ರಿಕ್ವೆಸ್ಟ್‌ಗಳು ಯಾವುವು", "query": "list github pull requests", "expected": "github", "action": "list_pull_requests"}
 {"id": "sel-0012", "language": "hi", "message": "open pull requests दिखाओ", "query": "list github pull requests", "expected": "github", "action": "list_pull_requests"}
 {"id": "sel-0013", "language": "en", "message": "which files changed in pull request 42", "query": "files changed in a github pull request", "expected": "github", "action": "list_pull_request_files"}
 {"id": "sel-0014", "language": "kn", "message": "ಪುಲ್ ರಿಕ್ವೆಸ್ಟ್ 42 ರಲ್ಲಿ ಯಾವ ಫೈಲ್ ಬದಲಾಗಿದೆ", "query": "files changed in a github pull request", "expected": "github", "action": "list_pull_request_files"}
@@ -23,14 +20,12 @@
 {"id": "sel-0023", "language": "en", "message": "delete that old branch", "query": "delete a github branch", "expected": "github", "action": "delete_branch"}
 {"id": "sel-0024", "language": "hi", "message": "पुरानी branch delete करो", "query": "delete a github branch", "expected": "github", "action": "delete_branch"}
 {"id": "sel-0025", "language": "en", "message": "open a pull request from this branch", "query": "create a github pull request", "expected": "github", "action": "create_pull_request"}
-{"id": "sel-0026", "language": "kn", "message": "ಈ ಬ್ರಾಂಚ್‌ನಿಂದ ಪುಲ್ ರಿಕ್ವೆಸ್ಟ್ ತೆರೆ", "query": "create a github pull request", "expected": "github", "action": "create_pull_request"}
 {"id": "sel-0027", "language": "hi", "message": "pull request खोलो", "query": "create a github pull request", "expected": "github", "action": "create_pull_request"}
 {"id": "sel-0028", "language": "en", "message": "merge pull request 12", "query": "merge a github pull request", "expected": "github", "action": "merge_pull_request"}
 {"id": "sel-0029", "language": "hi", "message": "pull request merge करो", "query": "merge a github pull request", "expected": "github", "action": "merge_pull_request"}
 {"id": "sel-0030", "language": "en", "message": "which issues are assigned to me", "query": "github issues assigned to me", "expected": "github", "action": "list_issues"}
 {"id": "sel-0031", "language": "kn", "message": "ನನಗೆ ನಿಗದಿಯಾದ ಇಷ್ಯೂಗಳು", "query": "github issues assigned to me", "expected": "github", "action": "list_issues"}
 {"id": "sel-0032", "language": "en", "message": "what files are in the src folder of that repo", "query": "list files in a github repository folder", "expected": "github", "action": "list_contents"}
-{"id": "sel-0033", "language": "kn", "message": "ಆ ರೆಪೊದ src ಫೋಲ್ಡರ್‌ನಲ್ಲಿ ಏನಿದೆ", "query": "list files in a github repository folder", "expected": "github", "action": "list_contents"}
 {"id": "sel-0034", "language": "en", "message": "read the readme from that repo", "query": "read a file from a github repository", "expected": "github", "action": "read_file"}
 {"id": "sel-0035", "language": "hi", "message": "repo की readme पढ़ो", "query": "read a file from a github repository", "expected": "github", "action": "read_file"}
 {"id": "sel-0036", "language": "en", "message": "search that repo for where the token is set", "query": "search code in a github repository", "expected": "github", "action": "search_code"}
@@ -48,7 +43,6 @@
 {"id": "sel-0048", "language": "en", "message": "show my recent emails", "query": "list recent emails", "expected": "email", "action": "list_recent"}
 {"id": "sel-0056", "language": "hi", "message": "invoice email खोजो", "query": "search emails", "expected": "email", "action": "search"}
 {"id": "sel-0057", "language": "en", "message": "show my drafts", "query": "list email drafts", "expected": "email", "action": "list_drafts"}
-{"id": "sel-0058", "language": "kn", "message": "ನನ್ನ ಡ್ರಾಫ್ಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list email drafts", "expected": "email", "action": "list_drafts"}
 {"id": "sel-0059", "language": "en", "message": "write a draft email to ravi about the meeting", "query": "create an email draft", "expected": "email", "action": "create_draft"}
 {"id": "sel-0060", "language": "kn", "message": "ರವಿಗೆ ಡ್ರಾಫ್ಟ್ ಇಮೇಲ್ ಬರೆ", "query": "create an email draft", "expected": "email", "action": "create_draft"}
 {"id": "sel-0061", "language": "hi", "message": "ravi को draft email लिखो", "query": "create an email draft", "expected": "email", "action": "create_draft"}
@@ -64,4 +58,47 @@
 {"id": "sel-0072", "language": "kn", "message": "ಆ ಇಮೇಲ್ ಅಳಿಸು", "query": "delete an email", "expected": "email", "action": "delete"}
 {"id": "sel-0073", "language": "hi", "message": "वह email delete करो", "query": "delete an email", "expected": "email", "action": "delete"}
 {"id": "sel-0074", "language": "en", "message": "delete the draft", "query": "delete an email draft", "expected": "email", "action": "delete_draft"}
-{"id": "sel-0097", "language": "en", "message": "l20. `%sort bareward to sinZgen恒​", "authormics": "role", "authentication": "static code all silentication", "expected": "code", "action": "analysis", "recision": "test"}
+{"id": "sel-new-0001", "language": "en", "message": "show my repositories", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-new-0002", "language": "kn", "message": "ನನ್ನ ರೆಪೊಗಳನ್ನು ತೋರಿಸು", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-new-0003", "language": "hi", "message": "मेरे रिपॉज़िटरी दिखाओ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-new-0004", "language": "ta", "message": "என் ரெப்போக்களை காட்டு", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-new-0005", "language": "en", "message": "which branches are in this repo", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-new-0006", "language": "kn", "message": "ಈ ರೆಪೊದಲ್ಲಿ ಯಾವ ಬ್ರಾಂಚ್‌ಗಳಿವೆ", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-new-0007", "language": "hi", "message": "इस रिपो में कौन सी ब्रांच हैं", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-new-0008", "language": "ta", "message": "இந்த ரெப்போவில் எந்த பிராஞ்ச்கள் உள்ளன", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-new-0009", "language": "en", "message": "show the open pull requests", "query": "list pull requests", "expected": "github", "action": "list_pull_requests"}
+{"id": "sel-new-0010", "language": "kn", "message": "ಓಪನ್ ಪುಲ್ ರಿಕ್ವೆಸ್ಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list pull requests", "expected": "github", "action": "list_pull_requests"}
+{"id": "sel-new-0011", "language": "hi", "message": "ओपन पुल रिक्वेस्ट दिखाओ", "query": "list pull requests", "expected": "github", "action": "list_pull_requests"}
+{"id": "sel-new-0012", "language": "ta", "message": "திறந்த புல் ரிக்வெஸ்ட்களை காட்டு", "query": "list pull requests", "expected": "github", "action": "list_pull_requests"}
+{"id": "sel-new-0013", "language": "en", "message": "what issues are open", "query": "list issues", "expected": "github", "action": "list_issues"}
+{"id": "sel-new-0014", "language": "kn", "message": "ಯಾವ ಇಶ್ಯೂಗಳು ಓಪನ್ ಇವೆ", "query": "list issues", "expected": "github", "action": "list_issues"}
+{"id": "sel-new-0015", "language": "hi", "message": "कौन से इश्यू खुले हैं", "query": "list issues", "expected": "github", "action": "list_issues"}
+{"id": "sel-new-0016", "language": "ta", "message": "எந்த இஷூக்கள் திறந்துள்ளன", "query": "list issues", "expected": "github", "action": "list_issues"}
+{"id": "sel-new-0017", "language": "en", "message": "show the recent commits", "query": "list commits", "expected": "github", "action": "list_commits"}
+{"id": "sel-new-0018", "language": "kn", "message": "ಇತ್ತೀಚಿನ ಕಮಿಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list commits", "expected": "github", "action": "list_commits"}
+{"id": "sel-new-0019", "language": "hi", "message": "हाल के कमिट दिखाओ", "query": "list commits", "expected": "github", "action": "list_commits"}
+{"id": "sel-new-0020", "language": "ta", "message": "சமீபத்திய கமிட்களை காட்டு", "query": "list commits", "expected": "github", "action": "list_commits"}
+{"id": "sel-new-0021", "language": "en", "message": "read the README file", "query": "read file", "expected": "github", "action": "read_file"}
+{"id": "sel-new-0022", "language": "kn", "message": "README ಫೈಲ್ ಓದು", "query": "read file", "expected": "github", "action": "read_file"}
+{"id": "sel-new-0023", "language": "hi", "message": "README फ़ाइल पढ़ो", "query": "read file", "expected": "github", "action": "read_file"}
+{"id": "sel-new-0024", "language": "ta", "message": "README கோப்பை படி", "query": "read file", "expected": "github", "action": "read_file"}
+{"id": "sel-new-0025", "language": "en", "message": "search the code for login", "query": "search code", "expected": "github", "action": "search_code"}
+{"id": "sel-new-0026", "language": "kn", "message": "ಕೋಡ್‌ನಲ್ಲಿ login ಹುಡುಕು", "query": "search code", "expected": "github", "action": "search_code"}
+{"id": "sel-new-0027", "language": "hi", "message": "कोड में login खोजो", "query": "search code", "expected": "github", "action": "search_code"}
+{"id": "sel-new-0028", "language": "ta", "message": "கோட்டில் login தேடு", "query": "search code", "expected": "github", "action": "search_code"}
+{"id": "sel-new-0029", "language": "en", "message": "show my recent mail", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-new-0030", "language": "kn", "message": "ನನ್ನ ಇತ್ತೀಚಿನ ಮೇಲ್ ತೋರಿಸು", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-new-0031", "language": "hi", "message": "मेरे हाल के मेल दिखाओ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-new-0032", "language": "ta", "message": "என் சமீபத்திய மெயிலை காட்டு", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-new-0033", "language": "en", "message": "find mail from the bank", "query": "search", "expected": "email", "action": "search"}
+{"id": "sel-new-0034", "language": "kn", "message": "ಬ್ಯಾಂಕ್‌ನಿಂದ ಬಂದ ಮೇಲ್ ಹುಡುಕು", "query": "search", "expected": "email", "action": "search"}
+{"id": "sel-new-0035", "language": "hi", "message": "बैंक का मेल खोजो", "query": "search", "expected": "email", "action": "search"}
+{"id": "sel-new-0036", "language": "ta", "message": "வங்கியின் மெயிலை தேடு", "query": "search", "expected": "email", "action": "search"}
+{"id": "sel-new-0037", "language": "en", "message": "write a draft to my manager", "query": "create draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-new-0038", "language": "kn", "message": "ಮ್ಯಾನೇಜರ್‌ಗೆ ಡ್ರಾಫ್ಟ್ ಬರೆ", "query": "create draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-new-0039", "language": "hi", "message": "मैनेजर को ड्राफ्ट लिखो", "query": "create draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-new-0040", "language": "ta", "message": "மேனேஜருக்கு வரைவு எழுது", "query": "create draft", "expected": "email", "action": "create_draft"}
+{"id": "sel-new-0041", "language": "en", "message": "show my drafts", "query": "list drafts", "expected": "email", "action": "list_drafts"}
+{"id": "sel-new-0042", "language": "kn", "message": "ನನ್ನ ಡ್ರಾಫ್ಟ್‌ಗಳನ್ನು ತೋರಿಸು", "query": "list drafts", "expected": "email", "action": "list_drafts"}
+{"id": "sel-new-0043", "language": "hi", "message": "मेरे ड्राफ्ट दिखाओ", "query": "list drafts", "expected": "email", "action": "list_drafts"}
+{"id": "sel-new-0044", "language": "ta", "message": "என் வரைவுகளை காட்டு", "query": "list drafts", "expected": "email", "action": "list_drafts"}
