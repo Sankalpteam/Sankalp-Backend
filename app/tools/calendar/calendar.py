@@ -259,6 +259,47 @@ def events_between(start: date, end: date) -> list[dict]:
     return sorted(found, key=lambda item: str(item.get("date")))
 
 
+def _one_row_per_day(items: list[dict]) -> list[dict]:
+    """The same day from thirty states is one day, not thirty rows.
+
+    ``events_between`` returns every state's own row for a date, which is right for a lookup
+    that names a state and wrong for "holidays this week": that answer took the first eight
+    rows, so one Karwa Chauth from eight states filled it and the rest of the week was cut
+    off. The national block wins a date it covers (it is the list that holds everywhere); a
+    date it does not cover keeps one row, a public holiday preferred over a restricted one.
+    """
+
+    by_day: dict[str, list[dict]] = {}
+
+    for item in items:
+        by_day.setdefault(str(item.get("date")), []).append(item)
+
+    rows: list[dict] = []
+
+    for day in sorted(by_day):
+        group = by_day[day]
+        national = [item for item in group if str(item.get("state") or "") == "national"]
+
+        if national:
+            seen: set[str] = set()
+
+            for item in national:
+                key = str(item.get("name_en", "")).casefold()
+
+                if key in seen:
+                    continue
+
+                seen.add(key)
+                rows.append(item)
+
+            continue
+
+        public = [item for item in group if item.get("is_public_holiday")]
+        rows.append((public or group)[0])
+
+    return rows
+
+
 def _state_key(value: object) -> str:
     """A state name as one key: "Tamil Nadu", "tamil_nadu" and "tamilnadu" are the same state."""
 

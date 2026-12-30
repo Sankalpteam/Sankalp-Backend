@@ -7,6 +7,7 @@ file, and an uncovered year says so and gives only the dates that cannot move.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -100,3 +101,26 @@ def test_the_header_follows_the_resolved_date_not_the_wall_clock() -> None:
     assert month_answer is not None
     assert not month_answer.startswith("Today:")
     assert month_answer.startswith("2026-10-01")
+
+
+def test_a_week_answer_shows_a_day_once_not_once_per_state() -> None:
+    """Thirty states keeping Karwa Chauth is one holiday, not thirty rows.
+
+    The range answer took the first eight rows events_between returned, and those were one
+    date repeated for eight states, so the rest of the week never appeared.
+    """
+    answer = festival_answer("this week holidays", now=at(2026, 10, 27))
+
+    assert answer is not None
+    assert answer.count("Date: 2026-10-29") == 1
+    assert len({line for line in answer.splitlines() if line.startswith("Date: ")}) >= 2
+
+
+def test_the_festival_tool_says_whether_a_day_is_a_public_holiday() -> None:
+    """kind used to be null on every match: the calendar stores is_public_holiday."""
+    from app.ai.execution.tools import _festival_lookup
+
+    result = json.loads(_festival_lookup('{"festival": "deepavali", "year": 2026}'))
+
+    assert result["matches"]
+    assert result["matches"][0]["kind"] in {"public holiday", "restricted holiday"}
