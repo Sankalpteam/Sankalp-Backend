@@ -717,6 +717,46 @@ async def dispatch_tool(
 
 
 
+
+def _append_sources(answer: str, executed: list[tuple[str, str]]) -> str:
+    """Put the links a search returned under the answer when the model left them out.
+
+    The freshness check refuses a live answer with no source section, and the model does not
+    always write one - more often on Sarvam. The links are already in the tool result, so the
+    answer carries them either way.
+    """
+
+    text = str(answer or "")
+    lowered = text.casefold()
+
+    if "sources:" in lowered or "ಮೂಲಗಳು" in text or "स्रोत" in text:
+        return text
+
+    links: list[str] = []
+
+    for name, output in executed:
+        if name != "search_web":
+            continue
+
+        try:
+            data = json.loads(output) if isinstance(output, str) else output
+        except (TypeError, ValueError):
+            continue
+
+        rows = ((data or {}).get("result") or {}).get("results") or []
+
+        for row in rows:
+            url = str(row.get("url") or "").strip()
+
+            if url and url not in links:
+                links.append(url)
+
+    if not links:
+        return text
+
+    return text.rstrip() + "\n\nSources:\n" + "\n".join(links[:5])
+
+
 async def run_tool_loop(
     user_id: str,
     conversation_id: str,
@@ -1052,6 +1092,7 @@ async def run_tool_loop(
         if executed and not all(_successful_tool_result(output) for _, output in executed):
             trace.close("tool_failed")
             return answer
+        answer = _append_sources(answer, executed)
         trace.close("ok" if executed else "no_tool")
         return answer
     except ModelBusyError:
