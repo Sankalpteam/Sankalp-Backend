@@ -67,7 +67,9 @@ def reasoning_level_name(name: str) -> str:
     return "medium"
 
 
-REASONING_LOW = reasoning_level("low")
+# A plain reply uses the default level the operator chose (medium unless the env says
+# otherwise); the tool path asks for high.
+REASONING_DEFAULT = reasoning_default()
 REASONING_HIGH = reasoning_level("high")
 
 
@@ -165,7 +167,7 @@ async def generate_sarvam_reply(
             "messages": _messages(cleaned, history, document_context, extra_system_instruction),
             "temperature": 0.3,
             "max_tokens": _MAX_TOKENS,
-            "reasoning_effort": REASONING_LOW,
+            "reasoning_effort": REASONING_DEFAULT,
         },
     )
 
