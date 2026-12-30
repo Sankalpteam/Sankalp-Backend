@@ -32,6 +32,22 @@ _LEAK_MARKERS = (
     "</response>",
 )
 
+# The sources heading in the languages the answer may be written in. An answer in Kannada
+# writes "ಮೂಲಗಳು", so asking only for the English word rejected a correctly sourced answer.
+_SOURCE_MARKERS = (
+    "sources:",
+    "source:",
+    "ಮೂಲಗಳು",
+    "ಮೂಲ:",
+    "स्रोत",
+    "மூலங்கள்",
+    "మూలాలు",
+    "മൂലം",
+    "উৎস",
+    "સ્રોત",
+    "ਸਰੋਤ",
+)
+
 _CURRENT_MARKERS = (
     "latest",
     "today",
@@ -100,7 +116,10 @@ def assess_answer(question: str, answer: str) -> AnswerQuality:
         # request when the response includes the service's explicit source section
         # plus at least one real URL. Meta questions about how research should work
         # are guidance requests, not claims about current facts.
-        if "sources:" not in answer_text:
+        lowered_answer = answer.casefold()
+        if not any(
+            marker in lowered_answer or marker in answer for marker in _SOURCE_MARKERS
+        ):
             return AnswerQuality(False, "freshness_not_supported")
         if not _SOURCE_URL_RE.search(answer):
             return AnswerQuality(False, "freshness_source_url_missing")
