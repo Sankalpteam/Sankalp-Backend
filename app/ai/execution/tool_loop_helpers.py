@@ -278,6 +278,10 @@ async def _verify_against_tools(
             max_tool_rounds=0,
             tool_mode="AUTO",
             system_instruction_only=True,
+            # No tool round is allowed here, so "the model chose no tool" is the normal answer.
+            # Without this the service answered with its canned mailbox sentence and that
+            # sentence replaced a correct answer.
+            return_none_when_no_tool=True,
         )
     except Exception:
         logger.warning("the answer check could not run; the answer stands", exc_info=True)
