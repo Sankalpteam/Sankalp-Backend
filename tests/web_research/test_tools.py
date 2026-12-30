@@ -24,9 +24,10 @@ def test_tool_is_available_for_both_gemma4_models(monkeypatch) -> None:
         assert declaration["parameters"]["required"] == ["query"]
 
 
-def test_no_declaration_when_model_tools_are_off(monkeypatch) -> None:
+def test_declaration_stays_when_model_tools_are_off(monkeypatch) -> None:
+    """Web research is a core tool: the plugin switch must not turn it off."""
     monkeypatch.delenv("INDOONE_MODEL_TOOLS_ENABLED", raising=False)
-    assert tools.build_search_web_tools("gemma-4-26b-a4b-it") == []
+    assert tools.build_search_web_tools("gemma-4-26b-a4b-it") != []
 
 
 def test_tool_is_not_enabled_for_other_models() -> None:

@@ -53,9 +53,12 @@ _FUNCTION_CALLING_FAMILIES = ("gemma-4-", "gemini-2.5-", "gemini-2.0-", "gemini-
 
 
 def build_search_web_tools(model: str) -> list[dict[str, Any]]:
-    """Expose a search tool to the models configured for Sankalp."""
-    if not model_tools_enabled():
-        return []
+    """Expose a search tool to the models configured for Sankalp.
+
+    Web research is a core tool: it stays on when the plugin tools are off, the same as the
+    calculator and the calendar. Gating it on that switch is what left a live question with no
+    search behind it.
+    """
     name = model.strip().casefold()
 
     if not name.startswith(_FUNCTION_CALLING_FAMILIES):

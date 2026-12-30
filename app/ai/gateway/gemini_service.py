@@ -527,7 +527,7 @@ async def generate_gemini_reply(
         "contents": _build_contents(cleaned, history, document_context, media_attachment, media_attachments),
         "generationConfig": _generation_config(model),
     }
-    tools = build_search_web_tools(model) if model_tools_enabled() else []
+    tools = build_search_web_tools(model)
     if tools:
         payload["tools"] = tools
 
