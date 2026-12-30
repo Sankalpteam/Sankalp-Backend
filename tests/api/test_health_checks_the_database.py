@@ -17,15 +17,13 @@ def test_health_is_ok_when_the_database_opens(monkeypatch, tmp_path) -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_health_fails_when_the_database_cannot_open(monkeypatch, tmp_path) -> None:
+def test_health_fails_when_the_database_cannot_open(monkeypatch) -> None:
     """It returned a literal {"status": "ok"}.
 
     An unwritable path answered 200, so a deploy check, a load balancer and an uptime monitor all
     saw green while every request that touched storage failed.
     """
-    blocker = tmp_path / "not-a-directory"
-    blocker.write_text("x", encoding="utf-8")
-    monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(blocker / "x.sqlite3"))
+    monkeypatch.setenv("INDOONE_CAPABILITY_DB", "/nonexistent-dir/x.sqlite3")
 
     from app.main import app
 
