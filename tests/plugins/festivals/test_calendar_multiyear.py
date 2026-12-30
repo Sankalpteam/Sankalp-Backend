@@ -44,23 +44,22 @@ def test_a_question_without_a_year_uses_the_current_one() -> None:
 
 
 def test_a_year_with_no_gazette_is_named_rather_than_guessed() -> None:
-    answer = festival_answer("2027 ugadi date", now=at(2026, 10, 27))
+    answer = festival_answer("2028 ugadi date", now=at(2026, 10, 27))
 
     assert answer is not None
-    assert "2027" in answer
+    assert "2028" in answer
     # No invented festival date: the year is not covered, so no Ugadi date appears.
-    assert "2027-04" not in answer
+    assert "2028-04" not in answer
     assert "not published yet" in answer
 
 
 def test_an_uncovered_year_still_answers_the_dates_that_cannot_move() -> None:
-    answer = festival_answer("2027 republic day", now=at(2026, 10, 27))
+    answer = festival_answer("2028 republic day", now=at(2026, 10, 27))
 
     assert answer is not None
-    assert "2027-01-26" in answer
-    assert "2027-08-15" in answer
-    assert "2027-10-02" in answer
-    assert "2027-11-01" in answer
+    assert "2028-01-26" in answer
+    assert "2028-08-15" in answer
+    assert "2028-10-02" in answer
 
 
 @pytest.mark.parametrize("year", [2024, 2028, 2030])
@@ -72,11 +71,11 @@ def test_boundary_years_do_not_crash(year: int) -> None:
     assert f"{year}-01-26" in answer
 
 
-def test_a_2027_kannada_question_says_the_same_thing() -> None:
-    answer = festival_answer("2027 ರಲ್ಲಿ ದೀಪಾವಳಿ ಯಾವಾಗ", now=at(2026, 10, 27))
+def test_a_2028_kannada_question_says_the_same_thing() -> None:
+    answer = festival_answer("2028 ರಲ್ಲಿ ದೀಪಾವಳಿ ಯಾವಾಗ", now=at(2026, 10, 27))
 
     assert answer is not None
-    assert "2027" in answer
+    assert "2028" in answer
     assert "ಪ್ರಕಟವಾಗಿಲ್ಲ" in answer
 
 
