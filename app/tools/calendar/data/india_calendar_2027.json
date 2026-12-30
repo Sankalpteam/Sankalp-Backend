@@ -1,5 +1,5 @@
 {
-  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 16 July 2026 (Annexure-I, 17 holidays). Kerala: G.O.(P) No. 22/2026/GAD dated 1 October 2026.",
+  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 16 July 2026 (Annexure-I, 17 holidays). Kerala: G.O.(P) No. 22/2026/GAD dated 1 October 2026. Andhra Pradesh: G.O.Rt.No.2231 General Administration (Political.B) Department dated 30 November 2026. Telangana: G.O.Rt.No.1743 General Administration (SPL.E) Department dated 28 November 2026 (Eid Milad-un-Nabi carried no date in the order and is left out). Gujarat: GAD notification No. GS/34/2026/GAD/PBH/e-file/1/2026/4611/Protocol dated 4 November 2026 - the days it says were not notified because they fall on a weekend are recorded as public holidays here. Maharashtra: GAD notification No. Sarvasu-1126/C.R.146/Japuk (29) dated 21 December 2026, with the same-date notification that adds Bhaubeej on 31 October; the two Mumbai suburban local holidays are recorded as restricted. Bihar: General Administration Department notification 3/H-01/2026-SA.PRA-19063 dated 15 October 2026 (Schedules 1 and 3 as public, Schedule 2 as restricted). Odisha: Revenue and Disaster Management Department letter 44027 dated 30 October 2026. Punjab: Department of Personnel notification No. 06/03/2026-2PP3/551 dated 15 October 2026. Rajasthan: General Administration (Group-6) Department notification No. P.6(1)SA.PRA.V/6/2026-5646 dated 4 December 2026.",
   "_year": 2027,
   "_note": "Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [
@@ -1465,6 +1465,2843 @@
         "name_kn": "",
         "is_public_holiday": false,
         "description": "A Kerala restricted holiday."
+      }
+    ],
+    "andhra_pradesh": [
+      {
+        "date": "2027-01-14",
+        "name_en": "Bhogi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-01-15",
+        "name_en": "Makara Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-01-16",
+        "name_en": "Kanuma",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Mahasivaratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Eid-ul-Fitr (Ramzan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-04-05",
+        "name_en": "Babu Jagajjevan Ram's Birth Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Ugadi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B.R. Ambedkar's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Srirama Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Eid-ul-Adha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "10th Moharrum (Shahadat Imam Hussain)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-08-13",
+        "name_en": "Vara Lakshmi Vratham",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day / Miladi-un-Nabi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-08-24",
+        "name_en": "Sri Krishnaashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Vinayaka Chavithi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-10-07",
+        "name_en": "Durgashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Vijaya Dasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Andhra Pradesh public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-06",
+        "name_en": "Shab-e-Meraj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-24",
+        "name_en": "Shab-e-Barath",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-11",
+        "name_en": "Sree Panchami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-13",
+        "name_en": "Radha Sapthami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-17",
+        "name_en": "Bheeshma Ekadasi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-01",
+        "name_en": "Shahadat Hazrath Ali (R.A.)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-05",
+        "name_en": "Jamatul Veda",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-07",
+        "name_en": "Shab-e-Qadr",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahaveer Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-09",
+        "name_en": "Basava Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-11",
+        "name_en": "Sri Sankara Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-18",
+        "name_en": "Narasimha Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-25",
+        "name_en": "Eid-e-Gadeer",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-30",
+        "name_en": "Sri Hanuman Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-15",
+        "name_en": "9th Moharram (Shahadat Imam Hussain)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-05",
+        "name_en": "Ratha Yathra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-14",
+        "name_en": "Tholi Ekadasi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-25",
+        "name_en": "Arbayeon (Chahallum)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Rakhi Pournami / Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-13",
+        "name_en": "Yaz Dahum Shareef",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-29",
+        "name_en": "Mahalaya Amavasya",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-08",
+        "name_en": "Maharnavami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-15",
+        "name_en": "Hazrath Syed Mohammed Juvanpuri Mahdi-e-Ma'ood (AS)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-02",
+        "name_en": "Nagula Chavithi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-13",
+        "name_en": "Karthika Pournami / Gurunanak Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-04",
+        "name_en": "Subramanya Shasti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-09",
+        "name_en": "Vaikunta Ekadasi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-12",
+        "name_en": "Birthday of Hazrat Ali (RA)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-26",
+        "name_en": "Boxing Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Andhra Pradesh restricted holiday; an employee may take two."
+      }
+    ],
+    "telangana": [
+      {
+        "date": "2027-01-14",
+        "name_en": "Bhogi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-01-15",
+        "name_en": "Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivaratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Eidul Fitr (Ramzan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-03-11",
+        "name_en": "Following day of Ramzan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-04-05",
+        "name_en": "Babu Jagjivan Ram's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Ugadi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B.R. Ambedkar's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Sri Rama Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Eidul Azha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Shahadat Imam Hussain (10th Moharam)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-08-02",
+        "name_en": "Bonalu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-08-26",
+        "name_en": "Sri Krishna Astami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Vinayaka Chavithi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-10-07",
+        "name_en": "Saddula Bathukamma (Durgasthami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Vijaya Dasami / Dushera",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-10-10",
+        "name_en": "Following day of Vijaya Dasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Kartika Purnima / Guru Nanak's Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-12-26",
+        "name_en": "Following day of Christmas (Boxing Day)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Telangana public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-06",
+        "name_en": "Shab-e-Meraj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-16",
+        "name_en": "Kanumu",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-24",
+        "name_en": "Shab-e-Barat",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-11",
+        "name_en": "Sri Panchami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-28",
+        "name_en": "Shahadat Hzt Ali (R.A.)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-05",
+        "name_en": "Jumuatu Wada",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-07",
+        "name_en": "Shab-e-Qader",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Tamil New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahaveer Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-09",
+        "name_en": "Basava Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-25",
+        "name_en": "Eid-e-Ghadeer",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-14",
+        "name_en": "9th Moharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-05",
+        "name_en": "Ratha Yathra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-25",
+        "name_en": "Arbayeon",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-13",
+        "name_en": "Varalakshmi Vratham",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Parsi New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Sravana Purnima / Rakhi Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-13",
+        "name_en": "Yaz Dahum Shareef",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-08",
+        "name_en": "Maharnavami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-15",
+        "name_en": "Birthday of Hzt. Syed Mohammed Juvanpuri Mahdi Ma'ud",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-28",
+        "name_en": "Naraka Chaturdhi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-12",
+        "name_en": "Birthday of Hazrath Ali (R.A.)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Telangana restricted holiday; an employee may take two."
+      }
+    ],
+    "gujarat": [
+      {
+        "date": "2027-01-14",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Ramjan-Eid (Eid-Ul-Fitr)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Holi 2nd Day – Dhuleti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Chetichand",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. Baba Saheb Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Shree Ram Navmi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahavir Janma Kalyanak",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Bakri-Eid (Eid-Ul-Adha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Muharram (Ashoora)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-08-25",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Samvatsari (Chaturthi Paksha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Vikram Samvat New Year Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-05-08",
+        "name_en": "Bhagvan Shree Parshuram Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Parsi New Year Day-Pateti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Eid-e-Meeladunnabi (Prophet Mohammad's Birthday)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Dusshera (Vijaya Dashmi)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Sardar Vallabhbhai Patel's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Bhai Bij",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Guru Nanak Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "Christian New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-15",
+        "name_en": "Vassi Uttarayan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-19",
+        "name_en": "Vishwakarma Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-20",
+        "name_en": "Saint Shiromani Ravidasji Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-23",
+        "name_en": "Dhani Matang Dev Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-01",
+        "name_en": "Shahadat-e-Hazrat Ali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-11",
+        "name_en": "Ramzan-Id (2nd Shawwal)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Gudi Padvo",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Hatkeshwar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-20",
+        "name_en": "Hanuman Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-22",
+        "name_en": "Zarthost-no-Diso",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-10",
+        "name_en": "Shree Adhya Jagadguru Shankaracharya Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-08",
+        "name_en": "Guru Arjundev's Martyrdom Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-15",
+        "name_en": "9th Muharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-05",
+        "name_en": "Rathayatra (Ashadhi Bij)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-16",
+        "name_en": "Parsi New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-09",
+        "name_en": "International Day of the World's Indigenous Peoples",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-26",
+        "name_en": "Nand Utsav",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-01",
+        "name_en": "Mahavir Swami Janma Vachan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Rosh Hashanah",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-11",
+        "name_en": "Yom Kippur",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-16",
+        "name_en": "Succoth",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-27",
+        "name_en": "Dhan Terash",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-28",
+        "name_en": "Kali Chaudash",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-09",
+        "name_en": "Shrimad Bhagwad Gita Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat restricted holiday; an employee may take two."
+      }
+    ],
+    "maharashtra": [
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-02-19",
+        "name_en": "Chhatrapati Shivaji Maharaj Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Ramzan Id (Id-ul-Fitr)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Holi (Second Day / Dhulivandan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Gudi Padwa",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. Babasaheb Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahavir Janma Kalyanak",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-05-01",
+        "name_en": "Maharashtra Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Bakri Id (Id-ul-Zuha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Pournima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Moharrum",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Parsi New Year (Shahenshahi)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Id-e-Milad",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Dussehra (Vijayadashami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Diwali Amavasya (Lakshmi Pujan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Diwali (Balipratipada)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Guru Nanak Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Bhaubeej (Bhai Dooj)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday."
+      },
+      {
+        "date": "2027-08-25",
+        "name_en": "Gopalkala (Dahi Handi) - Mumbai City and Mumbai Suburban districts only",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Maharashtra restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-14",
+        "name_en": "Anant Chaturdashi - Mumbai City and Mumbai Suburban districts only",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Maharashtra restricted holiday; an employee may take two."
+      }
+    ],
+    "bihar": [
+      {
+        "date": "2027-01-15",
+        "name_en": "Guru Gobind Singh Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-01-24",
+        "name_en": "Shab-e-Barat",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-02-11",
+        "name_en": "Vasant Panchami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-02-20",
+        "name_en": "Sant Ravidas Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Mahashivratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Samrat Ashok Ashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-04-23",
+        "name_en": "Veer Kunwar Singh Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-05-14",
+        "name_en": "Janaki Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-06-18",
+        "name_en": "Kabir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-07-25",
+        "name_en": "Chehallum",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-06",
+        "name_en": "Durga Puja (Saptami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Chitragupta Puja / Bhai Dooj",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Eid-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Bihar Diwas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-24",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B.R. Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahavir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-05-01",
+        "name_en": "May Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Eid-ul-Azha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Muharram (Yaum-e-Ashura)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Birthday of Prophet Mohammad",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-08-25",
+        "name_en": "Shree Krishna Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-07",
+        "name_en": "Durga Puja (Ashtami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-08",
+        "name_en": "Durga Puja (Navami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Durga Puja (Dashami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-11-04",
+        "name_en": "Chhath Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-11-05",
+        "name_en": "Chhath Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Bihar public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "New Year",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-15",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-24",
+        "name_en": "Karpuri Thakur Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-05",
+        "name_en": "Ramzan ka antim Juma",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-11",
+        "name_en": "Eid-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Holika Dahan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-18",
+        "name_en": "Eid-ul-Azha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-17",
+        "name_en": "Muharram (Yaum-e-Ashura)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-18",
+        "name_en": "Anugrah Narayan Sinha Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-16",
+        "name_en": "Antim Shravani Somvar",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-03",
+        "name_en": "Hartalika Teej Vrat",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-14",
+        "name_en": "Anant Chaturdashi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-17",
+        "name_en": "Vishwakarma Puja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-23",
+        "name_en": "Jivitputrika Vrat",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-01",
+        "name_en": "Durga Puja Kalash Sthapana",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-10",
+        "name_en": "Durga Puja (Ekadashi)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-11",
+        "name_en": "Jay Prakash Narayan Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-21",
+        "name_en": "Shri Krishna Singh Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-03",
+        "name_en": "Chhath Puja (Kharna)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-03",
+        "name_en": "Dr. Rajendra Prasad Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Bihar restricted holiday; an employee may take two."
+      }
+    ],
+    "odisha": [
+      {
+        "date": "2027-01-14",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-01-23",
+        "name_en": "Subhas Chandra Bose Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-01-23",
+        "name_en": "Vir Surendra Sai Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-02-11",
+        "name_en": "Basanta Panchami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivaratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Id-ul-Fitre",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Dola Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-04-01",
+        "name_en": "Utkal Divas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B. R. Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Maha Visuva Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Shree Rama Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Id-ul-Zuha",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Budhadev Jayanti / Baisakha Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Birthday of Pandit Raghunath Murmu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-06-04",
+        "name_en": "Sabitri Amabasya",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-06-14",
+        "name_en": "Pahili Raja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-06-15",
+        "name_en": "Raja Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-07-05",
+        "name_en": "Rath Yatra",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Birthday of Prophet Mohammad",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Jhulana Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-08-24",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Ganesh Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-09-05",
+        "name_en": "Nuakhai",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-09-06",
+        "name_en": "Day following Nuakhai",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-09-30",
+        "name_en": "Mahalaya",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-06",
+        "name_en": "Maha Saptami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-07",
+        "name_en": "Maha Ashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-08",
+        "name_en": "Maha Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-10",
+        "name_en": "Vijaya Dashami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-15",
+        "name_en": "Kumar Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Rahas Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Odisha public holiday."
+      },
+      {
+        "date": "2027-01-15",
+        "name_en": "Guru Gobind Singh's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Odisha restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-13",
+        "name_en": "Bahuda Yatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Odisha restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-20",
+        "name_en": "Foundation Day of Brahmo Samaj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Odisha restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Odisha restricted holiday; an employee may take two."
+      }
+    ],
+    "punjab": [
+      {
+        "date": "2027-01-15",
+        "name_en": "Birthday of Sri Guru Gobind Singh Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-02-20",
+        "name_en": "Birthday of Sri Guru Ravidas ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Shivaratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Idu'l Fitr",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Shaheedi Diwas of Shaheed-e-Azam Bhagat Singh, Sukhdev and Rajguru Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-04-08",
+        "name_en": "Birthday of Sri Guru Nabha Dass ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Vaisakhi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Birthday of Dr. B.R. Ambedkar",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahavir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-05-01",
+        "name_en": "May Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-05-08",
+        "name_en": "Birthday of Lord Parshuram Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Id-ul-Zuha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-06-08",
+        "name_en": "Martyrdom Day of Sri Guru Arjun Dev Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-06-18",
+        "name_en": "Kabir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-07-31",
+        "name_en": "Martyrdom Day of Shaheed Udham Singh",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-08-25",
+        "name_en": "Janam Ashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-09-30",
+        "name_en": "Maharaj Agarsain Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Birthday of Mahatma Gandhi Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Dussehra",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-10-15",
+        "name_en": "Birthday of Maharishi Valmiki Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Vishwakarma Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Birthday of Sri Guru Nanak Dev Ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-11-16",
+        "name_en": "Martyrdom Day of S. Kartar Singh Sarabha ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-12-03",
+        "name_en": "Martyrdom Day of Sri Guru Teg Bahadur ji",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-12-28",
+        "name_en": "Shaheedi Sabha, Shri Fatehgarh Sahib",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Punjab public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-13",
+        "name_en": "Lohri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-27",
+        "name_en": "Nirwan Diwas of Bhagwan Adinath Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-11",
+        "name_en": "Basant Panchmi / Birthday of Satguru Ram Singh Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-08",
+        "name_en": "International Women Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Hola Mohalla",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddh Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-14",
+        "name_en": "Nirjala Ekadashi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-06-29",
+        "name_en": "Death Anniversary of Maharaja Ranjit Singh Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Birthday of Prophet Mohammad Sahib (Milad-un-Nabi)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-01",
+        "name_en": "Pehla Parkash Utsav Sri Guru Granth Sahib Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Samvatsari Diwas",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-05",
+        "name_en": "Birthday of Baba Jiwan Singh Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-09",
+        "name_en": "Birthday of Baba Sri Chand Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-12",
+        "name_en": "Saragarhi Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-14",
+        "name_en": "Anant Chaturdashi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-28",
+        "name_en": "Birthday of S. Bhagat Singh Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-16",
+        "name_en": "Birthday of Baba Banda Singh Ji Bahadur",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-17",
+        "name_en": "Birthday of Sri Guru Ram Dass ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-18",
+        "name_en": "Karva Chauth",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Goverdhan Pooja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Guru Gaddi diwas Sri Guru Granth Sahib Ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-01",
+        "name_en": "New Punjab Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-04",
+        "name_en": "Chhath Pooja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-11-10",
+        "name_en": "Birthday of Sant Nam Dev ji",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-26",
+        "name_en": "Shaheedi Sabha, Shri Fatehgarh Sahib",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-27",
+        "name_en": "Shaheedi Sabha, Shri Fatehgarh Sahib",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-29",
+        "name_en": "Shaheedi Sabha, Shri Fatehgarh Sahib",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Punjab restricted holiday; an employee may take two."
+      }
+    ],
+    "rajasthan": [
+      {
+        "date": "2027-01-15",
+        "name_en": "Guru Gobind Singh Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-02-13",
+        "name_en": "Devnarayan Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Mahashivratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Eid-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-03-22",
+        "name_en": "Holika Dahan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-03-23",
+        "name_en": "Dhulandi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-04-07",
+        "name_en": "Cheti Chand",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-04-11",
+        "name_en": "Mahatma Jyotiba Phule Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Ramnavami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-04-19",
+        "name_en": "Mahavir Jayanti (Mahavir Janma Kalyanak)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-05-08",
+        "name_en": "Parshuram Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Eid-ul-Zuha",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-06-07",
+        "name_en": "Maharana Pratap Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-06-16",
+        "name_en": "Muharram (Tazia)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-08-09",
+        "name_en": "Vishwa Adivasi Diwas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Barawafat (Eid Milad-un-Nabi)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-08-25",
+        "name_en": "Shri Krishna Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-09-04",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-09-10",
+        "name_en": "Ramdev Jayanti, Teja Dashami and Khejrali Shaheed Diwas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-09-30",
+        "name_en": "Navratra Sthapana and Maharaja Agrasen Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-07",
+        "name_en": "Durga Ashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Vijayadashami (Dussehra)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-29",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-30",
+        "name_en": "Govardhan Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-10-31",
+        "name_en": "Bhai Dooj",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-11-14",
+        "name_en": "Guru Nanak Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Rajasthan public holiday."
+      },
+      {
+        "date": "2027-01-01",
+        "name_en": "Christian New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-02",
+        "name_en": "Parshvanath Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-13",
+        "name_en": "Lohri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-01-23",
+        "name_en": "Shab-e-Barat",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-19",
+        "name_en": "Vishwakarma Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-20",
+        "name_en": "Swami Ramcharan Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-20",
+        "name_en": "Guru Ravidas Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-02-23",
+        "name_en": "Gadage Maharaj Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-02",
+        "name_en": "Maharshi Dayanand Saraswati Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-03-05",
+        "name_en": "Jamatul Vida",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Vaisakhi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-03",
+        "name_en": "Sain Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-05-20",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-07-18",
+        "name_en": "Guru Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-08-24",
+        "name_en": "Thadadi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-05",
+        "name_en": "Samvatsari",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-09-14",
+        "name_en": "Anant Chaturdashi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-08",
+        "name_en": "Mahanavami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-10-18",
+        "name_en": "Karwa Chauth",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2027-12-22",
+        "name_en": "Parshvanath Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Rajasthan restricted holiday; an employee may take two."
       }
     ]
   }
