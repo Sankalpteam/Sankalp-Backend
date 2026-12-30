@@ -118,6 +118,49 @@ def _ordinal_index(value: str) -> int | None:
     return _ORDINAL_WORDS.get(word)
 
 
+def _looks_like_repository_list(text: str) -> bool:
+    """True when the numbered list in the text reads as repositories, not branches.
+
+    A repository row carries its link or an owner/name pair; a branch list carries bare branch
+    names. The two lists look the same otherwise, which is why the caller has to tell them
+    apart before it reads a number as a choice.
+    """
+
+    lowered = (text or "").casefold()
+
+    if "github.com" in lowered:
+        return True
+
+    items = parse_numbered_items(text)
+    return any(re.fullmatch(r"[\w.-]+/[\w.-]+", item or "") for item in items)
+
+
+def resolve_selection(value: str, items: list[str]) -> str | None:
+    """The item the value points at: a number, an ordinal, "last", or the item's own name."""
+
+    if not items:
+        return None
+
+    index = _ordinal_index(value)
+
+    if index == -1:
+        return items[-1]
+
+    if index is not None:
+        return items[index - 1] if 1 <= index <= len(items) else None
+
+    wanted = (value or "").strip().casefold()
+
+    if not wanted:
+        return None
+
+    for item in items:
+        if (item or "").strip().casefold() == wanted:
+            return item
+
+    return None
+
+
 def resolve_from_history(
     value: str,
     history: list[tuple[str, str]] | None,
