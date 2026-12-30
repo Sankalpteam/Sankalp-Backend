@@ -18,9 +18,19 @@ def configured_backend() -> str:
     return os.getenv("INDOONE_MODEL_BACKEND", PRIMARY_BACKEND).strip().casefold()
 
 
+def chat_gemini_enabled() -> bool:
+    """INDOONE_CHAT_PROVIDER=sarvam sends the chat answer to Sarvam, and keeps the key.
+
+    Speech transcription and the chat answer both read GEMINI_API_KEY, so clearing the key to
+    stop the chat also stopped voice input. This switch turns the chat side off alone; set it
+    back to gemini (or leave it empty) and Gemini answers again.
+    """
+    return os.getenv("INDOONE_CHAT_PROVIDER", "").strip().casefold() != "sarvam"
+
+
 def is_primary_backend_enabled() -> bool:
     """The same fail-closed check for API, agent tool loop, and app channels."""
-    return configured_backend() == PRIMARY_BACKEND
+    return configured_backend() == PRIMARY_BACKEND and chat_gemini_enabled()
 
 
 # The five tools that always work for the model: calculator, the checked festival
