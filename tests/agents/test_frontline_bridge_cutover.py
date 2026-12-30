@@ -146,7 +146,10 @@ def test_a_kannada_holiday_question_offers_only_core_tools_and_calendar_still_an
     import json
 
     names = {item["name"] for item in model_tool_declarations("kn-user", full=True)}
-    assert names == {"calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"}
+    assert names == {
+        "calculator", "festival_lookup", "current_time", "unit_convert",
+        "date_calc", "finance_calc", "search_web", "web_fetch_page",
+    }
 
     answer = json.loads(_festival_lookup(json.dumps({"festival": "ರಾಜ್ಯೋತ್ಸವ"})))
     assert answer["matches"], "the calendar answers from its own file"
