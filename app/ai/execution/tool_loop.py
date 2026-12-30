@@ -728,7 +728,7 @@ async def run_tool_loop(
     tokens = tuple(approval_tokens or ())
     write_done = {"value": False}
     # Once an external write has been attempted, the same invocation cannot be
-    # re-executed during this turn, even if Gemini/Groq repeats the tool call.
+    # re-executed during this turn, even if Gemini/Sarvam repeats the tool call.
     # One row per turn, written at the end whatever happened. Every surface comes through this
     # function, so this is the one place a trace can be complete.
     trace = TurnTrace(user_id=user_id, conversation_id=conversation_id, surface=surface)
@@ -1025,18 +1025,18 @@ async def run_tool_loop(
         trace.close("ok" if executed else "no_tool")
         return answer
     except ModelBusyError:
-        # If Gemini fails before executing a tool, Groq must receive the same
+        # If Gemini fails before executing a tool, Sarvam must receive the same
         # declarations and secure dispatcher, not a tool-free text prompt.
         if not executed:
-            from app.ai.gateway.groq_service import groq_available
-            from app.ai.gateway.groq_tool_service import generate_groq_function_call_reply
-            if not groq_available():
+            from app.ai.gateway.sarvam_service import sarvam_available
+            from app.ai.gateway.sarvam_service import generate_sarvam_function_call_reply
+            if not sarvam_available():
                 trace.close("model_failed")
                 raise
             # No round_trip() here. It was removed when the provider took over counting rounds,
             # and this call kept raising AttributeError - which the catch-all below then swallowed
             # by running the fallback a second time, so the tests passed and this path was dead.
-            answer = await generate_groq_function_call_reply(message, **_shared)
+            answer = await generate_sarvam_function_call_reply(message, **_shared)
             # The check has to run here too. It was only in the Gemini path, so a fallback answer
             # written from tool results - exactly the answer most likely to be padded - was the
             # one answer nothing verified.
@@ -1072,7 +1072,7 @@ async def run_tool_loop(
 
         trace.close("ok")
         logger.warning(
-            "tool loop fell back to Groq after %d tool result(s): %s",
+            "tool loop fell back to Sarvam after %d tool result(s): %s",
             len(executed),
             message[:60],
         )
@@ -1082,26 +1082,26 @@ async def run_tool_loop(
         # to see afterwards, and it used to be the one turn that wrote nothing.
         #
         # But this must not swallow the fallback: written as a bare catch-all it caught Gemini's
-        # failure before the ModelBusyError handler could hand the turn to Groq, and the fallback
-        # stopped happening at all. So the fallback is tried here too, and only a turn where Groq
+        # failure before the ModelBusyError handler could hand the turn to Sarvam, and the fallback
+        # stopped happening at all. So the fallback is tried here too, and only a turn where Sarvam
         # also cannot answer is recorded as failed.
         failure = type(sys.exc_info()[1]).__name__
         try:
-            from app.ai.gateway.groq_service import groq_available
-            from app.ai.gateway.groq_tool_service import generate_groq_function_call_reply
+            from app.ai.gateway.sarvam_service import sarvam_available
+            from app.ai.gateway.sarvam_service import generate_sarvam_function_call_reply
 
-            if groq_available():
+            if sarvam_available():
                 # The provider reports its own rounds; there is no round_trip() to call here.
-                answer = await generate_groq_function_call_reply(message, **_shared)
+                answer = await generate_sarvam_function_call_reply(message, **_shared)
                 if (answer or "").strip():
                     trace.close("ok" if executed else "no_tool")
-                    logger.warning("tool loop fell back to Groq after %s", failure)
+                    logger.warning("tool loop fell back to Sarvam after %s", failure)
                     return answer
         except Exception as fallback_error:
-            logger.warning("the Groq fallback also failed", exc_info=True)
+            logger.warning("the Sarvam fallback also failed", exc_info=True)
             # Both providers are down. The reason should say so, and say which error came from
             # which - "RuntimeError" alone does not tell an operator where to look.
-            failure = f"gemini: {failure}; groq: {type(fallback_error).__name__}"
+            failure = f"gemini: {failure}; sarvam: {type(fallback_error).__name__}"
 
         trace.failed(failure)
         trace.close("model_failed")

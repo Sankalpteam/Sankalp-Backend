@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 from app.ai.execution.history_window import DEFAULT_HISTORY_LIMIT, history_window
-from app.ai.gateway.groq_service import _messages
+from app.ai.gateway.sarvam_service import _messages
 
 
 def _history(count: int) -> list[tuple[str, str]]:
     return [("user" if index % 2 == 0 else "assistant", f"m{index}") for index in range(count)]
 
 
-def test_groq_keeps_the_same_number_of_messages_as_gemini() -> None:
+def test_sarvam_keeps_the_same_number_of_messages_as_gemini() -> None:
     """It kept six; Gemini keeps twenty.
 
-    So a conversation that fell back to Groq silently lost fourteen messages of context, and the
+    So a conversation that fell back to Sarvam silently lost fourteen messages of context, and the
     same question got a different answer depending on which provider happened to serve it.
     """
     history = _history(40)

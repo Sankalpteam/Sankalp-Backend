@@ -1,4 +1,4 @@
-"""Sankalp runtime gateway: Gemini primary, Groq secondary.
+"""Sankalp runtime gateway: Gemini primary, Sarvam secondary.
 
 Plugins use the authenticated backend executor. No local inference, model weights,
 training pipeline, or Azure deployment is loaded by the production runtime.
@@ -33,7 +33,7 @@ def ai_provider_status() -> dict[str, object]:
 
 
 class AIService:
-    """Gemini answers first; Groq takes over on documented busy errors."""
+    """Gemini answers first; Sarvam takes over on documented busy errors."""
 
     async def generate(
         self,
@@ -50,7 +50,7 @@ class AIService:
             raise RuntimeError("Unsupported provider: set INDOONE_MODEL_BACKEND=gemini")
 
         from app.ai.gateway.gemini_service import generate_gemini_reply, run_with_provider_fallback
-        from app.ai.gateway.groq_service import generate_groq_reply, groq_available
+        from app.ai.gateway.sarvam_service import generate_sarvam_reply, sarvam_available
 
         async def invoke(provider):
             kwargs = dict(
@@ -64,15 +64,15 @@ class AIService:
                 kwargs["media_attachment"] = media_attachment
             return await provider(message, **kwargs)
 
-        # The configured Groq text model cannot process images/PDFs. Never discard
+        # The configured Sarvam text model cannot process images/PDFs. Never discard
         # attachments to fabricate an answer on a provider failure.
         if media_attachment is not None or media_attachments:
             return await invoke(generate_gemini_reply)
 
-        if groq_available():
+        if sarvam_available():
             return await run_with_provider_fallback(
                 lambda: invoke(generate_gemini_reply),
-                lambda: invoke(generate_groq_reply),
+                lambda: invoke(generate_sarvam_reply),
             )
         return await invoke(generate_gemini_reply)
 
@@ -190,7 +190,7 @@ def _gemini_stream_configured() -> bool:
 
 
 def _provider_streams() -> list[tuple[str, object]]:
-    """Gemini streams; Groq supplies verified blocking fallback if needed."""
+    """Gemini streams; Sarvam supplies verified blocking fallback if needed."""
     if not _gemini_backend_enabled() or not _gemini_stream_configured():
         return []
     from app.ai.gateway.gemini_service import stream_gemini_reply

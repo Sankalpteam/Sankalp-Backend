@@ -51,13 +51,13 @@ async def _answer_from_tool_results(
 ) -> str | None:
     """Write the answer from what the tools returned, when the main provider cannot.
 
-    Returns None when Groq is not configured, so the caller re-raises the original error
+    Returns None when Sarvam is not configured, so the caller re-raises the original error
     rather than inventing a reply.
     """
 
-    from app.ai.gateway.groq_service import generate_groq_reply, groq_available
+    from app.ai.gateway.sarvam_service import generate_sarvam_reply, sarvam_available
 
-    if not groq_available():
+    if not sarvam_available():
         return None
 
     # A fallback must never turn an empty or failed tool run into a fake answer.
@@ -83,14 +83,14 @@ async def _answer_from_tool_results(
         document_context = ""
 
     try:
-        return await generate_groq_reply(
+        return await generate_sarvam_reply(
             message,
             history=history,
             document_context=document_context,
             extra_system_instruction=extra_system_instruction,
         )
     except Exception:
-        logger.warning("Groq fallback failed inside the tool loop", exc_info=True)
+        logger.warning("Sarvam fallback failed inside the tool loop", exc_info=True)
         return None
 
 

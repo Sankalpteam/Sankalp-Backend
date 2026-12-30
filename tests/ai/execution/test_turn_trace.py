@@ -291,11 +291,11 @@ async def test_a_failed_read_keeps_the_models_answer(monkeypatch, tmp_path) -> N
 
 
 @pytest.mark.asyncio
-async def test_a_gemini_crash_still_falls_back_to_groq(monkeypatch, tmp_path) -> None:
+async def test_a_gemini_crash_still_falls_back_to_sarvam(monkeypatch, tmp_path) -> None:
     """My own regression: the catch-all I added for trace rows caught Gemini's failure first.
 
     The ModelBusyError handler never ran, so the fallback stopped happening at all - every Gemini
-    error became a failed turn even when Groq could answer.
+    error became a failed turn even when Sarvam could answer.
     """
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
 
@@ -305,20 +305,20 @@ async def test_a_gemini_crash_still_falls_back_to_groq(monkeypatch, tmp_path) ->
     async def boom(message, **kwargs):
         raise RuntimeError("gemini down")
 
-    async def groq_ok(message, **kwargs):
-        return "groq answered"
+    async def sarvam_ok(message, **kwargs):
+        return "sarvam answered"
 
     monkeypatch.setattr(
         "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", boom
     )
     monkeypatch.setattr(
-        "app.ai.gateway.groq_tool_service.generate_groq_function_call_reply", groq_ok
+        "app.ai.gateway.sarvam_service.generate_sarvam_function_call_reply", sarvam_ok
     )
-    monkeypatch.setattr("app.ai.gateway.groq_service.groq_available", lambda: True)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.sarvam_available", lambda: True)
 
     answer = await run_tool_loop("u1", "c1", "hello", history=[])
 
-    assert answer == "groq answered"
+    assert answer == "sarvam answered"
     assert turn_trace.recent()[0]["outcome"] != "model_failed"
 
 
@@ -333,22 +333,22 @@ async def test_both_providers_failing_says_so(monkeypatch, tmp_path) -> None:
     async def boom(message, **kwargs):
         raise RuntimeError("gemini down")
 
-    async def groq_boom(message, **kwargs):
-        raise ValueError("groq down")
+    async def sarvam_boom(message, **kwargs):
+        raise ValueError("sarvam down")
 
     monkeypatch.setattr(
         "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", boom
     )
     monkeypatch.setattr(
-        "app.ai.gateway.groq_tool_service.generate_groq_function_call_reply", groq_boom
+        "app.ai.gateway.sarvam_service.generate_sarvam_function_call_reply", sarvam_boom
     )
-    monkeypatch.setattr("app.ai.gateway.groq_service.groq_available", lambda: True)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.sarvam_available", lambda: True)
 
     with pytest.raises(RuntimeError):
         await run_tool_loop("u1", "c1", "hello", history=[])
 
     reason = turn_trace.recent()[0]["reason"]
-    assert "gemini" in reason and "groq" in reason
+    assert "gemini" in reason and "sarvam" in reason
 
 
 @pytest.mark.asyncio

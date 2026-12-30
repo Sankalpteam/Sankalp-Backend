@@ -7,7 +7,7 @@ connectors, and verified tool execution for Web, Android, and supported channels
 
 - **Gemini** is the primary model for chat, supported multimodal messages, and
   model-selected function calls.
-- **Groq** is the secondary model for text and registered tool calls when Gemini
+- **Sarvam** is the secondary model for text and registered tool calls when Gemini
   encounters supported provider-busy failures.
 - The **backend** executes tools. Models cannot bypass account credentials,
   tool registration, access checks, approval gates, or write confirmation.
@@ -28,11 +28,11 @@ GEMINI_TOOL_MODEL=gemma-4-26b-a4b-it
 GEMINI_CONTEXT_CACHE=1
 GEMINI_CACHE_TTL_SECONDS=3600
 SANKALP_PROMPT_OVERRIDE=data/prompts/active.json
-GROQ_API_KEY=...
-GROQ_MODEL=openai/gpt-oss-120b
+SARVAM_API_KEY=...
+SARVAM_MODEL=openai/gpt-oss-120b
 ```
 
-The Gemini key is required for readiness. Groq is an optional configured
+The Gemini key is required for readiness. Sarvam is an optional configured
 fallback. An unsupported old value such as \`local\` or \`azure\` intentionally
 fails readiness instead of silently choosing another backend.
 
@@ -41,7 +41,7 @@ fails readiness instead of silently choosing another backend.
 \`app/ai/execution/tool_registry.py\` is the authoritative tool catalog.
 \`app/ai/execution/tool_loop.py\` discovers the tools appropriate to a user
 turn, and dispatches execution through authenticated backend code.
-\`app/ai/gateway/groq_tool_service.py\` converts declarations to Groq's
+\`app/ai/gateway/sarvam_tool_service.py\` converts declarations to Sarvam's
 function-calling format and uses the **same executor**.
 
 To add a new tool:
@@ -93,7 +93,7 @@ python scripts/ops/security_smoke.py
 ```
 
 The CI workflow also runs Postgres-backed store tests. A passing local unit
-suite is **not** equivalent to live Gemini/Groq, OAuth, and deployment tests.
+suite is **not** equivalent to live Gemini/Sarvam, OAuth, and deployment tests.
 
 See \`deploy/DEPLOY.md\`, \`docs/BACKEND_CAPABILITIES.md\`, and \`.env.example\`
 for deployment, connector and configuration details. Never push secrets or

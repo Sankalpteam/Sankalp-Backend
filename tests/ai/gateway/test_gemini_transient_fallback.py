@@ -1,4 +1,4 @@
-"""Transient Gemini outages should fall back to Groq, not invent tool results."""
+"""Transient Gemini outages should fall back to Sarvam, not invent tool results."""
 from __future__ import annotations
 
 import httpx
@@ -36,7 +36,7 @@ async def test_gemini_connect_timeout_is_a_fallback_signal(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_authentication_error_does_not_trigger_groq_fallback(monkeypatch):
+async def test_authentication_error_does_not_trigger_sarvam_fallback(monkeypatch):
     monkeypatch.setattr(gemini_service, "_MAX_ATTEMPTS", 1)
 
     def unauthorized(request):

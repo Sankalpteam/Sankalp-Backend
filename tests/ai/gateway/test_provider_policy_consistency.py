@@ -15,7 +15,7 @@ from app.channels import channel_common
         ("gemini", True),
         ("  GEMINI  ", True),
         ("", False),
-        ("groq", False),
+        ("sarvam", False),
         ("azure", False),
         ("local", False),
         ("not-a-provider", False),
@@ -33,10 +33,10 @@ def test_provider_policy_is_consistent_across_endpoints(monkeypatch, configured,
     assert channel_common._tool_loop_available() is enabled
 
 
-def test_groq_is_secondary_only_and_not_a_primary_mode(monkeypatch):
-    monkeypatch.setenv("INDOONE_MODEL_BACKEND", "groq")
-    monkeypatch.setenv("GROQ_API_KEY", "synthetic-test-only")
+def test_sarvam_is_secondary_only_and_not_a_primary_mode(monkeypatch):
+    monkeypatch.setenv("INDOONE_MODEL_BACKEND", "sarvam")
+    monkeypatch.setenv("SARVAM_API_KEY", "synthetic-test-only")
     monkeypatch.setenv("GEMINI_API_KEY", "synthetic-test-only")
-    assert provider_policy.FALLBACK_PROVIDER == "groq"
+    assert provider_policy.FALLBACK_PROVIDER == "sarvam"
     assert provider_policy.is_primary_backend_enabled() is False
     assert service.ai_provider_status()["configuration_ready"] is False

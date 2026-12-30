@@ -581,8 +581,8 @@ async def handle_email_chat_with_tools(
     # email tool's declaration and chooses.
 
     from app.ai.gateway.gemini_service import generate_gemini_function_call_reply, run_with_provider_fallback
-    from app.ai.gateway.groq_service import groq_available
-    from app.ai.gateway.groq_tool_service import generate_groq_function_call_reply
+    from app.ai.gateway.sarvam_service import sarvam_available
+    from app.ai.gateway.sarvam_service import generate_sarvam_function_call_reply
 
     write_tools = {
         "create_email_draft",
@@ -646,7 +646,7 @@ async def handle_email_chat_with_tools(
             "If a tool returns an error, explain its message honestly and ask for only the needed next step."
         ),
     )
-    async def fallback_to_groq():
+    async def fallback_to_sarvam():
         if write_action_completed:
             return "The email operation was handled by the backend; it will not be run again."
         # AUTO, not ANY. ANY forces a tool call, so a reply that needs none - "thanks", a
@@ -654,7 +654,7 @@ async def handle_email_chat_with_tools(
         # model picked the nearest thing. That is the keyword-flow behaviour this backend removed
         # everywhere else; this fallback kept it. With AUTO the model chooses, including choosing
         # nothing.
-        return await generate_groq_function_call_reply(
+        return await generate_sarvam_function_call_reply(
             text,
             **_shared,
             tool_mode="AUTO",
@@ -662,10 +662,10 @@ async def handle_email_chat_with_tools(
             reuse_first_text_when_no_tool=False,
         )
 
-    if groq_available():
+    if sarvam_available():
         model_reply = await run_with_provider_fallback(
             lambda: generate_gemini_function_call_reply(text, **_shared),
-            fallback_to_groq,
+            fallback_to_sarvam,
         )
     else:
         model_reply = await generate_gemini_function_call_reply(text, **_shared)

@@ -151,7 +151,7 @@ def test_no_path_forces_a_tool_call() -> None:
 
     `tool_mode="ANY"` tells the model it must call a tool. A reply that needs none - "thanks", or
     a question it can answer from what it already has - still had to pick one, and picked the
-    nearest thing. The email plugin's Groq fallback kept that after the routers lost it.
+    nearest thing. The email plugin's Sarvam fallback kept that after the routers lost it.
     """
     import pathlib
 

@@ -20,15 +20,15 @@ async def test_a_busy_gemini_is_answered_from_the_tool_results(monkeypatch) -> N
     async def busy(*_args, **_kwargs):
         raise ModelBusyError("busy")
 
-    async def fake_groq(message, history=None, document_context="", **_kwargs):
+    async def fake_sarvam(message, history=None, document_context="", **_kwargs):
         seen["context"] = document_context
         return "Bengaluru is 24 degrees with cloud cover."
 
     monkeypatch.setattr(
         "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", busy
     )
-    monkeypatch.setattr("app.ai.gateway.groq_service.groq_available", lambda: True)
-    monkeypatch.setattr("app.ai.gateway.groq_service.generate_groq_reply", fake_groq)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.sarvam_available", lambda: True)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.generate_sarvam_reply", fake_sarvam)
 
     answer = await tool_loop._answer_from_tool_results(
         "ivattina weather hegide",
@@ -44,8 +44,8 @@ async def test_a_busy_gemini_is_answered_from_the_tool_results(monkeypatch) -> N
 
 
 @pytest.mark.asyncio
-async def test_without_groq_the_original_error_stands(monkeypatch) -> None:
-    monkeypatch.setattr("app.ai.gateway.groq_service.groq_available", lambda: False)
+async def test_without_sarvam_the_original_error_stands(monkeypatch) -> None:
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.sarvam_available", lambda: False)
 
     answer = await tool_loop._answer_from_tool_results(
         "anything",
@@ -59,11 +59,11 @@ async def test_without_groq_the_original_error_stands(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_with_no_tool_results_does_not_fabricate_an_answer(monkeypatch) -> None:
-    async def fake_groq(message, history=None, document_context="", **_kwargs):
-        raise AssertionError("Groq must not invent a tool result")
+    async def fake_sarvam(message, history=None, document_context="", **_kwargs):
+        raise AssertionError("Sarvam must not invent a tool result")
 
-    monkeypatch.setattr("app.ai.gateway.groq_service.groq_available", lambda: True)
-    monkeypatch.setattr("app.ai.gateway.groq_service.generate_groq_reply", fake_groq)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.sarvam_available", lambda: True)
+    monkeypatch.setattr("app.ai.gateway.sarvam_service.generate_sarvam_reply", fake_sarvam)
 
     answer = await tool_loop._answer_from_tool_results(
         "anything",

@@ -14,7 +14,7 @@ them until the release and rollback window are closed.
 | Production baseline | `backup/main-before-architecture-20261118` | `4dd38342ff4b0c7eb1ac8d836642e4a6c8202e1d` |
 | Prior cleanup work | `backup/cleanup-before-architecture-20261118` | `6dc0586ed1facc7a4ac2b6a0d18b5165d3af38ab` |
 
-Development stays on `fix/gemini-groq-tools-safe-cleanup-20261118`.
+Development stays on `fix/gemini-sarvam-tools-safe-cleanup-20261118`.
 The `main` branch is not an automatic deployment destination for this work.
 
 Rollback procedure: freeze new writes, diagnose schema/data compatibility,
@@ -27,7 +27,7 @@ third-party GitHub/email writes.
 
 - One owned backend repository, **FastAPI** and shared authenticated APIs for
   Android, Web and future business clients.
-- **Gemini** is the primary AI provider. **Groq** is the configured secondary
+- **Gemini** is the primary AI provider. **Sarvam** is the configured secondary
   provider. Avoid local CPU/GPU inference and training or Azure OpenAI paths.
 - A single tool registry and protected executor for GitHub, Gmail, Zoho Mail,
   Web Research and future plugins. All user-scoped OAuth tokens stay server-side.
@@ -51,7 +51,7 @@ Web / Android / Future Business Client
       Agent orchestration
    Tool registry + approvals
          /       \
-    Gemini ---> Groq (safe fallback)
+    Gemini ---> Sarvam (safe fallback)
             |
      Backend tool executor
   Gmail / Zoho / GitHub / Web
@@ -73,7 +73,7 @@ Separate future B2B API gateway
    chain execution or existing coding utilities.
 3. **Tool and connector reliability:** verify OAuth ownership, token refresh,
    provider failures, approvals, server-side status reconciliation and
-   tool-result grounding; use a single executor for Gemini and Groq.
+   tool-result grounding; use a single executor for Gemini and Sarvam.
 4. **App E2E:** verify Web/Android stream, chat history, status, attachments,
    network interruption and connected GitHub/Gmail/Zoho operations in staging.
 5. **B2B gateway decision:** compare a measured LiteLLM adapter versus a thin
@@ -86,7 +86,7 @@ Separate future B2B API gateway
 
 Do **not** blindly copy third-party repository templates or install all of
 LangGraph, LiteLLM and Composio at once. FastAPI, authorization, tools and
-Gemini/Groq dispatch already exist. Evaluate LangGraph for multi-step
+Gemini/Sarvam dispatch already exist. Evaluate LangGraph for multi-step
 orchestration and Composio/Nango/MCP for connector integration behind narrow
 interfaces and isolated tests. Measure memory use and retain the existing
 working paths until the replacement passes equivalent contracts.
