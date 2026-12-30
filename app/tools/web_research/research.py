@@ -180,7 +180,9 @@ class TavilyResearchProvider(ResearchProvider):
             "topic": "general",
             "max_results": limit,
             "include_answer": False,
-            "include_raw_content": False,
+            # The page text, not just the snippet: one call then carries several sites' text
+            # and the model does not have to fetch each page in turn.
+            "include_raw_content": True,
             "include_images": False,
         }
         headers = {
@@ -215,7 +217,8 @@ class TavilyResearchProvider(ResearchProvider):
                 continue
             title = str(item.get("title", "")).strip()[:MAX_TITLE_LENGTH]
             source_url = _safe_source_url(str(item.get("url", "")).strip())
-            snippet = str(item.get("content", item.get("snippet", ""))).strip()
+            raw = item.get("raw_content")
+            snippet = str(raw or item.get("content", item.get("snippet", ""))).strip()
             snippet = " ".join(snippet.split())[:MAX_SNIPPET_LENGTH]
             if not title or not source_url:
                 continue
