@@ -145,7 +145,7 @@ async def _post(api_key: str, payload: dict[str, Any]) -> dict[str, Any]:
         # cached_tokens is the prompt read from Sarvam's prompt cache, billed at a fraction of
         # the input rate. Without this line a cache hit and a miss look the same in the log.
         details = usage.get("prompt_tokens_details") or {}
-        logger.info(
+        logger.warning(
             "sarvam usage: prompt=%s cached=%s completion=%s",
             usage.get("prompt_tokens"),
             details.get("cached_tokens") if isinstance(details, dict) else None,
