@@ -217,19 +217,27 @@ def events_between(start: date, end: date) -> list[dict]:
     return sorted(found, key=lambda item: str(item.get("date")))
 
 
+def _state_key(value: object) -> str:
+    """A state name as one key: "Tamil Nadu", "tamil_nadu" and "tamilnadu" are the same state."""
+
+    return re.sub(r"[\s_-]+", " ", str(value or "")).strip().casefold()
+
+
 def _in_state(item: dict, state: str) -> bool:
     """A national day belongs to every state; a state's own day only to that state."""
 
-    owner = str(item.get("state") or "").strip().casefold()
+    owner = _state_key(item.get("state"))
 
     if owner in ("", "national"):
         return True
 
     # No state asked: the entry is not ruled out, and the answer says which state it is from.
-    if not state.strip():
+    asked = _state_key(state)
+
+    if not asked:
         return True
 
-    return owner == state.strip().casefold()
+    return owner == asked
 
 
 def _name_parts(item: dict) -> list[str]:

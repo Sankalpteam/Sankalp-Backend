@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [],
@@ -469,6 +469,248 @@
           "mr": "नाताळ",
           "gu": "નાતાલ",
           "pa": "ਕ੍ਰਿਸਮਿਸ"
+        }
+      }
+    ],
+    "tamil_nadu": [
+      {
+        "date": "2026-01-01",
+        "name_en": "New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "புத்தாண்டு"
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "name_en": "Pongal",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "பொங்கல்"
+        }
+      },
+      {
+        "date": "2026-01-16",
+        "name_en": "Thiruvalluvar Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "திருவள்ளுவர் தினம்"
+        }
+      },
+      {
+        "date": "2026-01-17",
+        "name_en": "Uzhavar Thirunal",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "உழவர் திருநாள்"
+        }
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "குடியரசு நாள்"
+        }
+      },
+      {
+        "date": "2026-02-01",
+        "name_en": "Thai Poosam",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "தைப்பூசம்"
+        }
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Telugu New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "தெலுங்கு புத்தாண்டு"
+        }
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Ramzan (Idu'l Fitr)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "ரமலான்"
+        }
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahaveer Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "மகாவீரர் ஜெயந்தி"
+        }
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "புனித வெள்ளி"
+        }
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Tamil New Year's Day / Dr. B.R. Ambedkar's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "தமிழ் புத்தாண்டு"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "May Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "மே தினம்"
+        }
+      },
+      {
+        "date": "2026-05-28",
+        "name_en": "Bakrid (Idul Azha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "பக்ரீத்"
+        }
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muharram (Yaom-E-Shahadath)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "முகரம்"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "சுதந்திர தினம்"
+        }
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Milad-un-Nabi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "மிலாத்-உன்-நபி"
+        }
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Krishna Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "கிருஷ்ண ஜெயந்தி"
+        }
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Vinayakar Chathurthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "விநாயகர் சதுர்த்தி"
+        }
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "காந்தி ஜெயந்தி"
+        }
+      },
+      {
+        "date": "2026-10-19",
+        "name_en": "Ayutha Pooja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "ஆயுத பூஜை"
+        }
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Vijaya Dasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "விஜயதசமி"
+        }
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "தீபாவளி"
+        }
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Tamil Nadu public holiday.",
+        "names": {
+          "ta": "கிறிஸ்துமஸ்"
+        }
+      },
+      {
+        "date": "2026-04-01",
+        "name_en": "Annual closing of Accounts for Commercial Banks",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "For commercial and co-operative banks in Tamil Nadu only.",
+        "names": {
+          "ta": "வணிக வங்கிகள் கணக்கு முடிவு நாள்"
         }
       }
     ]
