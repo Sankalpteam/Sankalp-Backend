@@ -28,7 +28,16 @@ def is_primary_backend_enabled() -> bool:
 # apps (Gmail, Zoho, GitHub, Instagram, coding, MCP) stay behind
 # INDOONE_MODEL_TOOLS_ENABLED.
 CORE_MODEL_TOOL_NAMES = frozenset(
-    {"calculator", "festival_lookup", "current_time", "search_web", "web_fetch_page"}
+    {
+        "calculator",
+        "festival_lookup",
+        "current_time",
+        "unit_convert",
+        "date_calc",
+        "finance_calc",
+        "search_web",
+        "web_fetch_page",
+    }
 )
 # Used internally by the answer check; never a user capability.
 _INTERNAL_MODEL_TOOL_NAMES = frozenset({"no_tool"})
