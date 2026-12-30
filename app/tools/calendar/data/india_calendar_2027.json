@@ -1,5 +1,5 @@
 {
-  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 16 July 2026 (Annexure-I, 17 holidays).",
+  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 16 July 2026 (Annexure-I, 17 holidays). Kerala: G.O.(P) No. 22/2026/GAD dated 1 October 2026.",
   "_year": 2027,
   "_note": "Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [
@@ -1076,6 +1076,225 @@
         "name_kn": "",
         "is_public_holiday": false,
         "description": "A Himachal Pradesh restricted holiday."
+      }
+    ],
+    "kerala": [
+      {
+        "date": "2027-01-02",
+        "name_en": "Mannam Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-03-06",
+        "name_en": "Maha Sivarathri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-03-10",
+        "name_en": "Id-ul-Fitr (Ramzan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-03-25",
+        "name_en": "Maundy Thursday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-03-26",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-04-14",
+        "name_en": "Dr. B.R. Ambedkar Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-04-15",
+        "name_en": "Vishu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-05-01",
+        "name_en": "May Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-05-17",
+        "name_en": "Id-ul-Ad'ha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-06-15",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-08-02",
+        "name_en": "Karkadaka Vavu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-08-24",
+        "name_en": "Sreekrishna Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-08-28",
+        "name_en": "Ayyan Kali Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-09-13",
+        "name_en": "Third Onam",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-09-14",
+        "name_en": "Fourth Onam",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-09-15",
+        "name_en": "Sree Narayana Guru Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-09-22",
+        "name_en": "Sree Narayana Guru Samadhi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-10-02",
+        "name_en": "Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-10-28",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday."
+      },
+      {
+        "date": "2027-03-28",
+        "name_en": "Easter",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-08-14",
+        "name_en": "Milad-i-Sherif (Birthday of Prophet Muhammed)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-09-11",
+        "name_en": "First Onam",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-09-12",
+        "name_en": "Thiruvonam",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-10-09",
+        "name_en": "Mahanavami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-10-10",
+        "name_en": "Vijayadasami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a second Saturday or Sunday in 2027, so it is not listed separately."
+      },
+      {
+        "date": "2027-03-04",
+        "name_en": "Ayya Vaikunda Swami Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala restricted holiday."
+      },
+      {
+        "date": "2027-08-17",
+        "name_en": "Avani Avittam",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala restricted holiday."
+      },
+      {
+        "date": "2027-09-17",
+        "name_en": "Vishwakarma Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala restricted holiday."
       }
     ]
   }
