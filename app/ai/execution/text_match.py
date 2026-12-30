@@ -17,7 +17,13 @@ from __future__ import annotations
 
 import re
 
-_WORD = re.compile(r"[a-z0-9\u0c80-\u0cff]+")
+# Any script: Latin, Kannada, Telugu, Hindi and the rest. The older pattern held only
+# Latin and Kannada, so a question in another Indian language split to no words at all.
+# Any script: Latin, Kannada, Telugu, Hindi and the rest. The older pattern held only
+# Latin and Kannada, so a question in another Indian language split to no words at all.
+# The Indic blocks are listed as well because their vowel signs are marks, not word
+# characters, and without them a Telugu word split into pieces.
+_WORD = re.compile(r"(?:[^\W_]|[\u0900-\u0dff\u200c\u200d])+", re.UNICODE)
 
 # Greetings, acknowledgements and filler, in the three ways people type them. A message
 # built only from these is conversation, not a command.

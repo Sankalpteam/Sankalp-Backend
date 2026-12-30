@@ -232,6 +232,26 @@ def _in_state(item: dict, state: str) -> bool:
     return owner == state.strip().casefold()
 
 
+def _name_parts(item: dict) -> list[str]:
+    """Every name the event is known by, one per language, for a query that mentions one."""
+
+    parts = [str(item.get("name_en") or ""), str(item.get("name_kn") or "")]
+    names = item.get("names")
+    if isinstance(names, dict):
+        parts.extend(str(value) for value in names.values())
+    return [part for part in parts if len(part) > 2]
+
+
+def _all_names(item: dict) -> str:
+    """Every name the event is known by: English, Kannada and each language in its names map."""
+
+    parts = [str(item.get("name_en") or ""), str(item.get("name_kn") or "")]
+    names = item.get("names")
+    if isinstance(names, dict):
+        parts.extend(str(value) for value in names.values())
+    return " ".join(part for part in parts if part)
+
+
 def find_by_name(query: str, *, year: int | None = None, state: str = "") -> list[dict]:
     """Every event whose name matches, in the year asked about - never a guess.
 
@@ -251,13 +271,17 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
     scope = _events(year if year is not None else _nearest_year())
 
     for item in scope:
-        name = f"{item.get('name_en', '')} {item.get('name_kn', '')}".casefold()
+        name = _all_names(item).casefold()
         key = str(item.get("name_en", "")).casefold()
 
         hit = any(target and mentions(name, target) for target in wanted)
 
         if not hit:
             hit = mentions(name, text)
+
+        if not hit:
+            # The question names the festival in its own language: Telugu, Hindi, Tamil and so on.
+            hit = any(mentions(text, part) for part in _name_parts(item))
 
         if not hit and key:
             hit = mentions(text, key)
@@ -269,7 +293,7 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
         # Nothing in the nearest year - a festival that only the other file has. Search them all
         # rather than report it missing.
         for item in _events(None):
-            name = f"{item.get('name_en', '')} {item.get('name_kn', '')}".casefold()
+            name = _all_names(item).casefold()
             if any(target and mentions(name, target) for target in wanted) or mentions(name, text):
                 matches.append(item)
 

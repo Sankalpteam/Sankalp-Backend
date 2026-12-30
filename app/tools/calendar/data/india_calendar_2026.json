@@ -10,175 +10,425 @@
         "name_en": "New Year's Day",
         "name_kn": "ಹೊಸ ವರ್ಷದ ದಿನ",
         "is_public_holiday": false,
-        "description": "Restricted holiday."
+        "description": "Restricted holiday.",
+        "names": {
+          "hi": "नववर्ष",
+          "te": "నూతన సంవత్సరం",
+          "ta": "புத்தாண்டு",
+          "ml": "പുതുവത്സരം",
+          "bn": "নববর্ষ",
+          "mr": "नववर्ष",
+          "gu": "નવું વર્ષ",
+          "pa": "ਨਵਾਂ ਸਾਲ"
+        }
       },
       {
         "date": "2026-01-14",
         "name_en": "Makara Sankranti",
         "name_kn": "ಮಕರ ಸಂಕ್ರಾಂತಿ",
         "is_public_holiday": true,
-        "description": "Uttarayana Punyakala. A Karnataka public holiday."
+        "description": "Uttarayana Punyakala. A Karnataka public holiday.",
+        "names": {
+          "hi": "मकर संक्रांति",
+          "te": "మకర సంక్రాంతి",
+          "ta": "மகர சங்கிராந்தி",
+          "ml": "മകര സംക്രാന്തി",
+          "bn": "মকর সংক্রান্তি",
+          "mr": "मकर संक्रांत",
+          "gu": "મકર સંક્રાંતિ",
+          "pa": "ਮਕਰ ਸੰਕ੍ਰਾਂਤੀ"
+        }
       },
       {
         "date": "2026-01-26",
         "name_en": "Republic Day",
         "name_kn": "ಗಣರಾಜ್ಯೋತ್ಸವ",
         "is_public_holiday": true,
-        "description": "National holiday."
+        "description": "National holiday.",
+        "names": {
+          "hi": "गणतंत्र दिवस",
+          "te": "గణతంత్ర దినోత్సవం",
+          "ta": "குடியரசு நாள்",
+          "ml": "റിപ്പബ്ലിക് ദിനം",
+          "bn": "প্রজাতন্ত্র দিবস",
+          "mr": "प्रजासत्ताक दिन",
+          "gu": "ગણતંત્ર દિવસ",
+          "pa": "ਗਣਤੰਤਰ ਦਿਵਸ"
+        }
       },
       {
         "date": "2026-02-15",
         "name_en": "Maha Shivaratri",
         "name_kn": "ಮಹಾ ಶಿವರಾತ್ರಿ",
         "is_public_holiday": false,
-        "description": "Falls on a Sunday in 2026, so it is not a separate general holiday."
+        "description": "Falls on a Sunday in 2026, so it is not a separate general holiday.",
+        "names": {
+          "hi": "महाशिवरात्रि",
+          "te": "మహాశివరాత్రి",
+          "ta": "மகா சிவராத்திரி",
+          "ml": "മഹാശിവരാത്രി",
+          "bn": "মহাশিবরাত্রি",
+          "mr": "महाशिवरात्री",
+          "gu": "મહાશિવરાત્રી",
+          "pa": "ਮਹਾਸ਼ਿਵਰਾਤਰੀ"
+        }
       },
       {
         "date": "2026-03-19",
         "name_en": "Ugadi",
         "name_kn": "ಯುಗಾದಿ",
         "is_public_holiday": true,
-        "description": "Kannada New Year. A Karnataka public holiday."
+        "description": "Kannada New Year. A Karnataka public holiday.",
+        "names": {
+          "hi": "उगादी",
+          "te": "ఉగాది",
+          "ta": "உகாதி",
+          "ml": "ഉഗാദി",
+          "bn": "উগাদি",
+          "mr": "उगादी",
+          "gu": "ઉગાદી",
+          "pa": "ਉਗਾਦੀ"
+        }
       },
       {
         "date": "2026-03-21",
         "name_en": "Id-ul-Fitr",
         "name_kn": "ಈದ್-ಉಲ್-ಫಿತರ್",
         "is_public_holiday": true,
-        "description": "Khutba-e-Ramzan in the state list. May shift by a day with the moon sighting."
+        "description": "Khutba-e-Ramzan in the state list. May shift by a day with the moon sighting.",
+        "names": {
+          "hi": "ईद-उल-फितर",
+          "te": "ఈద్-ఉల్-ఫితర్",
+          "ta": "ஈத்-உல்-ஃபிதர்",
+          "ml": "ഈദുൽ ഫിത്ർ",
+          "bn": "ঈদ-উল-ফিতর",
+          "mr": "ईद-उल-फितर",
+          "gu": "ઈદ-ઉલ-ફિતર",
+          "pa": "ਈਦ-ਉਲ-ਫਿਤਰ"
+        }
       },
       {
         "date": "2026-03-31",
         "name_en": "Mahaveera Jayanthi",
         "name_kn": "ಮಹಾವೀರ ಜಯಂತಿ",
         "is_public_holiday": true,
-        "description": "A Karnataka public holiday."
+        "description": "A Karnataka public holiday.",
+        "names": {
+          "hi": "महावीर जयंती",
+          "te": "మహావీర జయంతి",
+          "ta": "மகாவீரர் ஜெயந்தி",
+          "ml": "മഹാവീര ജയന്തി",
+          "bn": "মহাবীর জয়ন্তী",
+          "mr": "महावीर जयंती",
+          "gu": "મહાવીર જયંતિ",
+          "pa": "ਮਹਾਵੀਰ ਜਯੰਤੀ"
+        }
       },
       {
         "date": "2026-04-03",
         "name_en": "Good Friday",
         "name_kn": "ಗುಡ್ ಫ್ರೈಡೇ",
         "is_public_holiday": true,
-        "description": "A Karnataka public holiday."
+        "description": "A Karnataka public holiday.",
+        "names": {
+          "hi": "गुड फ्राइडे",
+          "te": "గుడ్ ఫ్రైడే",
+          "ta": "புனித வெள்ளி",
+          "ml": "ദുഃഖവെള്ളി",
+          "bn": "গুড ফ্রাইডে",
+          "mr": "गुड फ्रायडे",
+          "gu": "ગુડ ફ્રાઈડે",
+          "pa": "ਗੁੱਡ ਫਰਾਈਡੇ"
+        }
       },
       {
         "date": "2026-04-14",
         "name_en": "Dr. B. R. Ambedkar Jayanthi",
         "name_kn": "ಡಾ. ಬಿ. ಆರ್. ಅಂಬೇಡ್ಕರ್ ಜಯಂತಿ",
         "is_public_holiday": true,
-        "description": "A Karnataka public holiday."
+        "description": "A Karnataka public holiday.",
+        "names": {
+          "hi": "अंबेडकर जयंती",
+          "te": "అంబేద్కర్ జయంతి",
+          "ta": "அம்பேத்கர் ஜெயந்தி",
+          "ml": "അംബേദ്കർ ജയന്തി",
+          "bn": "আম্বেদকর জয়ন্তী",
+          "mr": "आंबेडकर जयंती",
+          "gu": "આંબેડકર જયંતિ",
+          "pa": "ਅੰਬੇਡਕਰ ਜਯੰਤੀ"
+        }
       },
       {
         "date": "2026-04-20",
         "name_en": "Basava Jayanthi / Akshaya Tritiya",
         "name_kn": "ಬಸವ ಜಯಂತಿ / ಅಕ್ಷಯ ತೃತೀಯ",
         "is_public_holiday": true,
-        "description": "A Karnataka public holiday."
+        "description": "A Karnataka public holiday.",
+        "names": {
+          "hi": "बसव जयंती",
+          "te": "బసవ జయంతి",
+          "ta": "பசவ ஜெயந்தி",
+          "ml": "ബസവ ജയന്തി",
+          "bn": "বসব জয়ন্তী",
+          "mr": "बसव जयंती",
+          "gu": "બસવ જયંતિ",
+          "pa": "ਬਸਵ ਜਯੰਤੀ"
+        }
       },
       {
         "date": "2026-05-01",
         "name_en": "May Day",
         "name_kn": "ಮೇ ದಿನ",
         "is_public_holiday": true,
-        "description": "Labour Day. A Karnataka public holiday."
+        "description": "Labour Day. A Karnataka public holiday.",
+        "names": {
+          "hi": "मजदूर दिवस",
+          "te": "మే దినోత్సవం",
+          "ta": "தொழிலாளர் தினம்",
+          "ml": "തൊഴിലാളി ദിനം",
+          "bn": "মে দিবস",
+          "mr": "कामगार दिन",
+          "gu": "મે દિવસ",
+          "pa": "ਮਈ ਦਿਵਸ"
+        }
       },
       {
         "date": "2026-05-27",
         "name_en": "Bakrid (Id-ul-Zuha)",
         "name_kn": "ಬಕ್ರೀದ್",
         "is_public_holiday": true,
-        "description": "The central list for Karnataka gives 27 May; the state list gives 28 May. Confirm locally."
+        "description": "The central list for Karnataka gives 27 May; the state list gives 28 May. Confirm locally.",
+        "names": {
+          "hi": "बकरीद",
+          "te": "బక్రీద్",
+          "ta": "பக்ரீத்",
+          "ml": "ബക്രീദ്",
+          "bn": "বকরিদ",
+          "mr": "बकरीद",
+          "gu": "બકરીદ",
+          "pa": "ਬਕਰੀਦ"
+        }
       },
       {
         "date": "2026-05-28",
         "name_en": "Bakrid (Id-ul-Zuha)",
         "name_kn": "ಬಕ್ರೀದ್",
         "is_public_holiday": true,
-        "description": "The Karnataka state list date. The central list gives 27 May."
+        "description": "The Karnataka state list date. The central list gives 27 May.",
+        "names": {
+          "hi": "बकरीद",
+          "te": "బక్రీద్",
+          "ta": "பக்ரீத்",
+          "ml": "ബക്രീദ്",
+          "bn": "বকরিদ",
+          "mr": "बकरीद",
+          "gu": "બકરીદ",
+          "pa": "ਬਕਰੀਦ"
+        }
       },
       {
         "date": "2026-06-26",
         "name_en": "Muharram",
         "name_kn": "ಮುಹರ್ರಮ್",
         "is_public_holiday": true,
-        "description": "Last day of Muharram in the state list."
+        "description": "Last day of Muharram in the state list.",
+        "names": {
+          "hi": "मुहर्रम",
+          "te": "ముహర్రం",
+          "ta": "முகரம்",
+          "ml": "മുഹറം",
+          "bn": "মুহররম",
+          "mr": "मोहरम",
+          "gu": "મુહરરમ",
+          "pa": "ਮੁਹੱਰਮ"
+        }
       },
       {
         "date": "2026-08-15",
         "name_en": "Independence Day",
         "name_kn": "ಸ್ವಾತಂತ್ರ್ಯ ದಿನ",
         "is_public_holiday": true,
-        "description": "National holiday."
+        "description": "National holiday.",
+        "names": {
+          "hi": "स्वतंत्रता दिवस",
+          "te": "స్వాతంత్ర్య దినోత్సవం",
+          "ta": "சுதந்திர தினம்",
+          "ml": "സ്വാതന്ത്ര്യ ദിനം",
+          "bn": "স্বাধীনতা দিবস",
+          "mr": "स्वातंत्र्य दिन",
+          "gu": "સ્વતંત્રતા દિવસ",
+          "pa": "ਸੁਤੰਤਰਤਾ ਦਿਵਸ"
+        }
       },
       {
         "date": "2026-08-26",
         "name_en": "Eid-Milad",
         "name_kn": "ಮಿಲಾದ್-ಉನ್-ನಬಿ",
         "is_public_holiday": true,
-        "description": "Prophet's birthday. May shift with the moon sighting."
+        "description": "Prophet's birthday. May shift with the moon sighting.",
+        "names": {
+          "hi": "ईद-ए-मिलाद",
+          "te": "ఈద్-ఎ-మిలాద్",
+          "ta": "ஈத்-எ-மிலாத்",
+          "ml": "ഈദ്-എ-മിലാദ്",
+          "bn": "ঈদ-এ-মিলাদ",
+          "mr": "ईद-ए-मिलाद",
+          "gu": "ઈદ-એ-મિલાદ",
+          "pa": "ਈਦ-ਏ-ਮਿਲਾਦ"
+        }
       },
       {
         "date": "2026-09-14",
         "name_en": "Ganesh Chaturthi",
         "name_kn": "ಗಣೇಶ ಚತುರ್ಥಿ",
         "is_public_holiday": true,
-        "description": "Varasiddhi Vinayaka Vrata. A Karnataka public holiday."
+        "description": "Varasiddhi Vinayaka Vrata. A Karnataka public holiday.",
+        "names": {
+          "hi": "गणेश चतुर्थी",
+          "te": "వినాయక చవితి",
+          "ta": "விநாயகர் சதுர்த்தி",
+          "ml": "വിനായക ചതുർഥി",
+          "bn": "গণেশ চতুর্থী",
+          "mr": "गणेश चतुर्थी",
+          "gu": "ગણેશ ચતુર્થી",
+          "pa": "ਗਣੇਸ਼ ਚਤੁਰਥੀ"
+        }
       },
       {
         "date": "2026-10-02",
         "name_en": "Gandhi Jayanti",
         "name_kn": "ಗಾಂಧಿ ಜಯಂತಿ",
         "is_public_holiday": true,
-        "description": "National holiday."
+        "description": "National holiday.",
+        "names": {
+          "hi": "गांधी जयंती",
+          "te": "గాంధీ జయంతి",
+          "ta": "காந்தி ஜெயந்தி",
+          "ml": "ഗാന്ധി ജയന്തി",
+          "bn": "গান্ধী জয়ন্তী",
+          "mr": "गांधी जयंती",
+          "gu": "ગાંધી જયંતિ",
+          "pa": "ਗਾਂਧੀ ਜਯੰਤੀ"
+        }
       },
       {
         "date": "2026-10-10",
         "name_en": "Mahalaya Amavasya",
         "name_kn": "ಮಹಾಲಯ ಅಮಾವಾಸ್ಯೆ",
         "is_public_holiday": false,
-        "description": "Falls on a second Saturday in 2026, so it is not a separate general holiday."
+        "description": "Falls on a second Saturday in 2026, so it is not a separate general holiday.",
+        "names": {
+          "hi": "महालया अमावस्या",
+          "te": "మహాలయ అమావాస్య",
+          "ta": "மகாளய அமாவாசை",
+          "ml": "മഹാലയ അമാവാസ്യ",
+          "bn": "মহালয়া অমাবস্যা",
+          "mr": "महालय अमावस्या",
+          "gu": "મહાલય અમાવસ્યા",
+          "pa": "ਮਹਾਲਯ ਅਮਾਵਸਿਆ"
+        }
       },
       {
         "date": "2026-10-19",
         "name_en": "Mahanavami / Ayudha Pooja",
         "name_kn": "ಮಹಾನವಮಿ / ಆಯುಧ ಪೂಜೆ",
         "is_public_holiday": true,
-        "description": "The central list gives 19 October for Mahanavami."
+        "description": "The central list gives 19 October for Mahanavami.",
+        "names": {
+          "hi": "महानवमी",
+          "te": "మహానవమి",
+          "ta": "ஆயுத பூஜை",
+          "ml": "ആയുധ പൂജ",
+          "bn": "মহানবমী",
+          "mr": "महानवमी",
+          "gu": "મહાનવમી",
+          "pa": "ਮਹਾਨਵਮੀ"
+        }
       },
       {
         "date": "2026-10-20",
         "name_en": "Vijayadasami",
         "name_kn": "ವಿಜಯದಶಮಿ",
         "is_public_holiday": true,
-        "description": "The central list gives 20 October; the Karnataka state list gives 21 October."
+        "description": "The central list gives 20 October; the Karnataka state list gives 21 October.",
+        "names": {
+          "hi": "विजयादशमी",
+          "te": "విజయదశమి",
+          "ta": "விஜயதசமி",
+          "ml": "വിജയദശമി",
+          "bn": "বিজয়াদশমী",
+          "mr": "विजयादशमी",
+          "gu": "વિજયાદશમી",
+          "pa": "ਵਿਜੇਦਸ਼ਮੀ"
+        }
       },
       {
         "date": "2026-10-21",
         "name_en": "Vijayadasami",
         "name_kn": "ವಿಜಯದಶಮಿ",
         "is_public_holiday": true,
-        "description": "The Karnataka state list date. The central list gives 20 October."
+        "description": "The Karnataka state list date. The central list gives 20 October.",
+        "names": {
+          "hi": "विजयादशमी",
+          "te": "విజయదశమి",
+          "ta": "விஜயதசமி",
+          "ml": "വിജയദശമി",
+          "bn": "বিজয়াদশমী",
+          "mr": "विजयादशमी",
+          "gu": "વિજયાદશમી",
+          "pa": "ਵਿਜੇਦਸ਼ਮੀ"
+        }
       },
       {
         "date": "2026-11-01",
         "name_en": "Kannada Rajyotsava",
         "name_kn": "ಕನ್ನಡ ರಾಜ್ಯೋತ್ಸವ",
         "is_public_holiday": false,
-        "description": "Karnataka Formation Day. Falls on a Sunday in 2026, so it is not a separate general holiday."
+        "description": "Karnataka Formation Day. Falls on a Sunday in 2026, so it is not a separate general holiday.",
+        "names": {
+          "hi": "कन्नड़ राज्योत्सव",
+          "te": "కన్నడ రాజ్యోత్సవం",
+          "ta": "கன்னட ராஜ்யோத்சவம்",
+          "ml": "കന്നഡ രാജ്യോത്സവം",
+          "bn": "কন্নড় রাজ্যোৎসব",
+          "mr": "कन्नड राज्योत्सव",
+          "gu": "કન્નડ રાજ્યોત્સવ",
+          "pa": "ਕੰਨੜ ਰਾਜਯੋਤਸਵ"
+        }
       },
       {
         "date": "2026-11-08",
         "name_en": "Deepavali / Naraka Chaturdashi",
         "name_kn": "ದೀಪಾವಳಿ / ನರಕ ಚತುರ್ದಶಿ",
         "is_public_holiday": true,
-        "description": "The central list gives 8 November; the Karnataka state list observes 9 November."
+        "description": "The central list gives 8 November; the Karnataka state list observes 9 November.",
+        "names": {
+          "hi": "दिवाली",
+          "te": "దీపావళి",
+          "ta": "தீபாவளி",
+          "ml": "ദീപാവലി",
+          "bn": "দীপাবলি",
+          "mr": "दिवाळी",
+          "gu": "દિવાળી",
+          "pa": "ਦੀਵਾਲੀ"
+        }
       },
       {
         "date": "2026-11-09",
         "name_en": "Deepavali (Balipadyami)",
         "name_kn": "ದೀಪಾವಳಿ (ಬಲಿಪಾಡ್ಯಮಿ)",
         "is_public_holiday": true,
-        "description": "The Karnataka state list date. The central list gives 8 November."
+        "description": "The Karnataka state list date. The central list gives 8 November.",
+        "names": {
+          "hi": "दिवाली",
+          "te": "దీపావళి",
+          "ta": "தீபாவளி",
+          "ml": "ദീപാവലി",
+          "bn": "দীপাবলি",
+          "mr": "दिवाळी",
+          "gu": "દિવાળી",
+          "pa": "ਦੀਵਾਲੀ"
+        }
       },
       {
         "date": "2026-11-24",
@@ -192,14 +442,34 @@
         "name_en": "Kanakadasa Jayanthi",
         "name_kn": "ಕನಕದಾಸ ಜಯಂತಿ",
         "is_public_holiday": true,
-        "description": "A Karnataka public holiday."
+        "description": "A Karnataka public holiday.",
+        "names": {
+          "hi": "कनकदास जयंती",
+          "te": "కనకదాస జయంతి",
+          "ta": "கனகதாச ஜெயந்தி",
+          "ml": "കനകദാസ ജയന്തി",
+          "bn": "কনকদাস জয়ন্তী",
+          "mr": "कनकदास जयंती",
+          "gu": "કનકદાસ જયંતિ",
+          "pa": "ਕਨਕਦਾਸ ਜਯੰਤੀ"
+        }
       },
       {
         "date": "2026-12-25",
         "name_en": "Christmas",
         "name_kn": "ಕ್ರಿಸ್ಮಸ್",
         "is_public_holiday": true,
-        "description": "A gazetted holiday."
+        "description": "A gazetted holiday.",
+        "names": {
+          "hi": "क्रिसमस",
+          "te": "క్రిస్మస్",
+          "ta": "கிறிஸ்துமஸ்",
+          "ml": "ക്രിസ്മസ്",
+          "bn": "বড়দিন",
+          "mr": "नाताळ",
+          "gu": "નાતાલ",
+          "pa": "ਕ੍ਰਿਸਮਿਸ"
+        }
       }
     ]
   }
