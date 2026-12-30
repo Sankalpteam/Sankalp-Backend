@@ -20,7 +20,7 @@ from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from app.ai.execution.text_match import is_pleasantry, mentions, subject_of
+from app.ai.execution.text_match import is_pleasantry, mentions, subject_of, words
 
 INDIA = ZoneInfo("Asia/Kolkata")
 
@@ -272,6 +272,11 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
     if not text:
         return []
 
+    # "a", "ha", "ka": a fragment is not a name. It matched a word inside a name ("R.A."), and
+    # a greeting then came back with a holiday.
+    if not any(len(word) >= 3 for word in words(text)):
+        return []
+
     wanted = {target for alias, target in _ALIASES.items() if mentions(text, alias)}
     matches = []
 
@@ -289,10 +294,12 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
 
         if not hit:
             # The question names the festival in its own language: Telugu, Hindi, Tamil and so on.
-            hit = any(mentions(text, part) for part in _name_parts(item))
+            # A whole word of the question, never a prefix: "holidays" is not "Holi".
+            hit = any(part in words(text) for part in _name_parts(item))
 
         if not hit and key:
-            hit = mentions(text, key)
+            # The name typed as a whole word: "holidays" must not find "Holi" by prefix.
+            hit = key in words(text)
 
         if hit:
             matches.append(item)
