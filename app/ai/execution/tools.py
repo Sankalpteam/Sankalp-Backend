@@ -92,7 +92,7 @@ def _festival_lookup(payload: str) -> str:
                     "name": item.get("name_en"),
                     "name_kn": item.get("name_kn"),
                     "date": item.get("date"),
-                    "kind": item.get("kind"),
+                    "kind": "public" if item.get("is_public_holiday") else "restricted",
                     "scope": item.get("state") or "",
                 }
                 for item in matches[:10]
@@ -101,7 +101,8 @@ def _festival_lookup(payload: str) -> str:
             "note": (
                 "These are central government holidays, the same in every state. Say so, and tell "
                 "the user to check the local state calendar once for a state holiday on the same day."
-                if any(str(item.get("state") or "") == "national" for item in matches)
+                if matches
+                and all(str(item.get("state") or "") == "national" for item in matches)
                 else ""
             ),
         },

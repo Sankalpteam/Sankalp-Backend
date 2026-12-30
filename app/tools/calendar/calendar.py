@@ -204,6 +204,48 @@ def events_on(day: date) -> list[dict]:
     return [item for item in _events(day.year) if item.get("date") == day.isoformat()]
 
 
+def _one_row_per_day(items: list[dict]) -> list[dict]:
+    """The same day from thirty states is one day, not thirty rows.
+
+    ``events_between`` returns every state's own row for a date, which is right for a lookup
+    that names a state and wrong for "holidays this week": that answer took the first eight
+    rows, so one Karwa Chauth from eight states filled it and the rest of the week was cut
+    off. The national block wins a date it covers; a date it does not cover keeps one row,
+    a public holiday preferred over a restricted one.
+    """
+
+    by_day: dict[str, list[dict]] = {}
+
+    for item in items:
+        by_day.setdefault(str(item.get("date")), []).append(item)
+
+    rows: list[dict] = []
+
+    for day in sorted(by_day):
+        group = by_day[day]
+        national = [item for item in group if str(item.get("state") or "") == "national"]
+
+        if national:
+            seen: set[str] = set()
+
+            for item in national:
+                key = str(item.get("name_en", "")).casefold()
+
+                if key in seen:
+                    continue
+
+                seen.add(key)
+                rows.append(item)
+
+            continue
+
+        public = [item for item in group if item.get("is_public_holiday")]
+
+        rows.append((public or group)[0])
+
+    return rows
+
+
 def events_between(start: date, end: date) -> list[dict]:
     found = []
 
@@ -478,7 +520,7 @@ def _for_days(
     read from ``datetime.now()`` here, so a request that started before midnight - or a
     caller passing ``now=`` - could label a range "Today:" or label today with a date.
     """
-    found = events_between(start, end)
+    found = _one_row_per_day(events_between(start, end))
 
     if not found:
         return empty
