@@ -229,6 +229,11 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
                     "description": "Festival or holiday name, for example Deepavali or Ugadi.",
                 },
                 "year": {"type": "INTEGER", "description": "Year; omit for the nearest."},
+                "state": {
+                    "type": "STRING",
+                    "description": "Indian state or union territory the user is in, for example "
+                    "Karnataka or Tamil Nadu. Omit when the user did not say.",
+                },
             },
             ("festival",),
         ),

@@ -218,7 +218,22 @@ def events_between(start: date, end: date) -> list[dict]:
     return sorted(found, key=lambda item: str(item.get("date")))
 
 
-def find_by_name(query: str, *, year: int | None = None) -> list[dict]:
+def _in_state(item: dict, state: str) -> bool:
+    """A national day belongs to every state; a state's own day only to that state."""
+
+    owner = str(item.get("state") or "").strip().casefold()
+
+    if owner in ("", "national"):
+        return True
+
+    # No state asked: the entry is not ruled out, and the answer says which state it is from.
+    if not state.strip():
+        return True
+
+    return owner == state.strip().casefold()
+
+
+def find_by_name(query: str, *, year: int | None = None, state: str = "") -> list[dict]:
     """Every event whose name matches, in the year asked about - never a guess.
 
     The match is word-level, through ``text_match``: an alias the message contains, a name
@@ -259,6 +274,7 @@ def find_by_name(query: str, *, year: int | None = None) -> list[dict]:
             if any(target and mentions(name, target) for target in wanted) or mentions(name, text):
                 matches.append(item)
 
+    matches = [item for item in matches if _in_state(item, state)]
     return sorted(matches, key=lambda item: str(item.get("date")))
 
 

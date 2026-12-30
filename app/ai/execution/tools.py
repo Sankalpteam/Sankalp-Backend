@@ -74,7 +74,9 @@ def _festival_lookup(payload: str) -> str:
         except (TypeError, ValueError):
             raise ValueError("The year has to be a number, for example 2026.")
 
-    matches = find_by_name(name, year=year)
+    state = str(data.get("state") or "").strip()
+
+    matches = find_by_name(name, year=year, state=state)
     if not matches:
         years = covered_years()
         raise ValueError(
