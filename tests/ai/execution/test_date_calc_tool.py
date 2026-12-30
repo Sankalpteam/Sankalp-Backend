@@ -29,7 +29,7 @@ def test_date_calc_add_days() -> None:
 
 
 def test_date_calc_invalid_date_raises() -> None:
-    with pytest.raises(ValueError, match="No such3Dmonth"):
+    with pytest.raises(ValueError, match="month"):
         calculate("2026-13-01", "day_of_week")
 
 
