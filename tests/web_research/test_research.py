@@ -167,7 +167,7 @@ def test_tavily_provider_parses_ranked_results(monkeypatch) -> None:
             assert json["topic"] == "general"
             assert json["max_results"] == 2
             assert json["include_answer"] is False
-            assert json["include_raw_content"] is False
+            assert json["include_raw_content"] is True
             return FakeResponse()
 
     monkeypatch.setattr(httpx, "AsyncClient", FakeClient)
