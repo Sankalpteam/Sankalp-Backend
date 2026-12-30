@@ -243,7 +243,9 @@ _VOICE_CONNECTOR_PREFIXES: tuple[str, ...] = ()
 # A live session carries its declarations in the setup message and the Live API validates
 # every schema there; adding the whole catalogue broke the setup and the session dropped
 # with "could not reach the voice service". These two are the small core set.
-_VOICE_TOOL_NAMES = frozenset({"search_web", "web_fetch_page", "current_time"})
+_VOICE_TOOL_NAMES = frozenset(
+    {"search_web", "web_fetch_page", "current_time", "unit_convert", "date_calc", "finance_calc"}
+)
 
 
 def _connector_is_connected(user_id: str, connector_id: str) -> bool:

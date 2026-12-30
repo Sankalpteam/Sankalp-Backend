@@ -15,7 +15,7 @@ def calculate(principal, rate_percent, years, compound=False):
     years = float(years)
     if principal < 0:
         raise ValueError("principal must be non-negative")
-    if rate_percent < 0:
+    if rate < 0:
         raise ValueError("rate_percent must be non-negative")
     if years < 0:
         raise ValueError("years must be non-negative")
