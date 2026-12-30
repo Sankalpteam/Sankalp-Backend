@@ -209,11 +209,16 @@ def _conversation_id(channel: str, sender_id: str) -> str:
 
 
 def _tool_loop_available() -> bool:
-    """Whether a model backend with function calling is configured."""
+    """Whether a model backend with function calling is configured.
+
+    Sarvam answers the loop too now, so a channel keeps its tools when the chat provider is
+    sarvam; without this a WhatsApp or Telegram question lost web research.
+    """
 
     from app.ai.gateway.provider_policy import is_primary_backend_enabled
+    from app.ai.gateway.sarvam_service import sarvam_available
 
-    return is_primary_backend_enabled()
+    return is_primary_backend_enabled() or sarvam_available()
 
 
 def _instruction(owner_user_id: str) -> str:
