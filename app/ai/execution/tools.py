@@ -874,6 +874,36 @@ def _find_tools(query: str) -> str:
     return json.dumps(find_tools_payload(query), ensure_ascii=False, sort_keys=True)
 
 
+def _unit_convert(payload: str) -> str:
+    """Convert between units of length, weight and temperature."""
+    from app.tools.units import convert
+
+    data = json.loads(payload) if str(payload or "").strip() else {}
+    result = convert(
+        data.get("value"),
+        data.get("from_unit"),
+        data.get("to_unit"),
+        data.get("category"),
+    )
+    return json.dumps(result, ensure_ascii=False, sort_keys=True)
+
+
+def _date_calc(payload: str) -> str:
+    """Date arithmetic: day of week, days between, add or subtract days."""
+    from app.tools.date_calc import calculate
+
+    data = json.loads(payload) if str(payload or "").strip() else {}
+    return json.dumps(calculate(data), ensure_ascii=False, sort_keys=True)
+
+
+def _finance_calc(payload: str) -> str:
+    """Simple and compound interest."""
+    from app.tools.finance_calc import calculate
+
+    data = json.loads(payload) if str(payload or "").strip() else {}
+    return json.dumps(calculate(data), ensure_ascii=False, sort_keys=True)
+
+
 TOOLS: dict[str, ToolCallable] = {
     "find_tools": _find_tools,
     "calculator": _calculate,
@@ -881,6 +911,9 @@ TOOLS: dict[str, ToolCallable] = {
     "json_summary": _json_summary,
     "festival_lookup": _festival_lookup,
     "current_time": _current_time,
+    "unit_convert": _unit_convert,
+    "date_calc": _date_calc,
+    "finance_calc": _finance_calc,
     "code_analysis": code_analysis_tool,
     "code_fix_suggestions": code_fix_suggestions_tool,
     "code_transform": code_transform_tool,

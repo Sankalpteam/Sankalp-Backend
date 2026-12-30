@@ -196,7 +196,9 @@ def _gemini_backend_enabled() -> bool:
 # turn, for a tool most messages never need. It is still one find_tools call away, and the
 # instruction now says when to make that call.
 
-ALWAYS_ON_TOOL_NAMES = frozenset({"find_tools", "calculator", "text_stats"})
+ALWAYS_ON_TOOL_NAMES = frozenset(
+    {"find_tools", "calculator", "text_stats", "unit_convert", "date_calc", "finance_calc"}
+)
 
 # What one message may carry, all included. Twenty is about 2,300 tokens in the worst case and
 # is set by the largest family: GitHub has seventeen tools, and a cap below that cut the list

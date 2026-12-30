@@ -244,6 +244,47 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         categories=("calendar",),
     ),
     ToolSpec(
+        "unit_convert",
+        "Convert between units: length (mm, cm, m, km), weight (mg, g, kg) and temperature (c, f, k).",
+        parameters=_object(
+            {
+                "value": {"type": "NUMBER", "description": "The number to convert."},
+                "from_unit": {"type": "STRING", "description": "Unit to convert from, e.g. km."},
+                "to_unit": {"type": "STRING", "description": "Unit to convert to, e.g. m."},
+                "category": {"type": "STRING", "description": "length, weight or temperature."},
+            },
+            ("value", "from_unit", "to_unit", "category"),
+        ),
+        categories=("reasoning",),
+    ),
+    ToolSpec(
+        "date_calc",
+        "Date arithmetic: the day of the week, the days between two dates, or a date some days away.",
+        parameters=_object(
+            {
+                "target_date": {"type": "STRING", "description": "A date as YYYY-MM-DD."},
+                "action": {"type": "STRING", "description": "day_of_week, days_between or add_days."},
+                "n": {"type": "INTEGER", "description": "Days to add or subtract, for add_days."},
+            },
+            ("target_date", "action"),
+        ),
+        categories=("calendar",),
+    ),
+    ToolSpec(
+        "finance_calc",
+        "Simple and compound interest: the maturity amount for a principal, rate and term.",
+        parameters=_object(
+            {
+                "principal": {"type": "NUMBER", "description": "Amount invested or borrowed."},
+                "rate_percent": {"type": "NUMBER", "description": "Yearly rate, in percent."},
+                "years": {"type": "NUMBER", "description": "Term in years."},
+                "compound": {"type": "BOOLEAN", "description": "True for compound interest."},
+            },
+            ("principal", "rate_percent", "years"),
+        ),
+        categories=("reasoning",),
+    ),
+    ToolSpec(
         "json_summary",
         "Summarize the top-level JSON structure.",
         parameters=_object({"json": {"type": "STRING", "description": "JSON document to summarize."}}, ("json",)),
