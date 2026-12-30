@@ -308,6 +308,19 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
     matches = [item for item in matches if _in_state(item, state)]
     # The same national day sits in the national block and in each state's list, so a question
     # with no state would show it once per state. One row per date and name.
+    # A state's own row for a day wins over the national row for the same day, so the answer
+    # does not show the same date twice with two slightly different names.
+    owned = {
+        str(item.get("date"))
+        for item in matches
+        if str(item.get("state") or "") not in ("", "national")
+    }
+    matches = [
+        item
+        for item in matches
+        if str(item.get("state") or "") != "national" or str(item.get("date")) not in owned
+    ]
+
     seen: set[tuple[str, str]] = set()
     unique = []
     for item in matches:
