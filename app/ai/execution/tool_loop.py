@@ -731,13 +731,29 @@ async def run_tool_loop(
     Returns the model's grounded answer when it used a tool, or ``None`` when it
     chose no tool (so the caller can fall back to the plain answer path).
     """
-    if not _gemini_backend_enabled() or not message.strip():
+    if not message.strip():
         return None
+
+    # INDOONE_CHAT_PROVIDER=sarvam: the loop runs on Sarvam, so the core tools (search_web,
+    # the calendar, the calculator) still work when Gemini is switched off.
+    gemini_on = _gemini_backend_enabled()
+    if not gemini_on:
+        from app.ai.gateway.sarvam_service import sarvam_available
+
+        if not sarvam_available():
+            return None
 
     from app.ai.gateway.gemini_service import (
         ModelBusyError,
         generate_gemini_function_call_reply,
     )
+
+    if gemini_on:
+        answer_model = generate_gemini_function_call_reply
+    else:
+        from app.ai.gateway.sarvam_service import generate_sarvam_function_call_reply
+
+        answer_model = generate_sarvam_function_call_reply
 
     tokens = tuple(approval_tokens or ())
     write_done = {"value": False}
@@ -956,7 +972,7 @@ async def run_tool_loop(
             pass
 
     try:
-        answer = await generate_gemini_function_call_reply(message, **_shared)
+        answer = await answer_model(message, **_shared)
         _record_usage()
 
         # A provider that answers with nothing has not answered. Returning None handed the caller
@@ -986,7 +1002,7 @@ async def run_tool_loop(
             )
             try:
                 # No round_trip() here: the provider reports its own rounds through on_round.
-                retried = await generate_gemini_function_call_reply(
+                retried = await answer_model(
                     message, **{**_shared, "extra_system_instruction": _prompt_text + nudge}
                 )
                 if executed and (retried or "").strip():
