@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [],
@@ -2049,6 +2049,428 @@
         "description": "An Andhra Pradesh optional holiday.",
         "names": {
           "te": "బాక్సింగ్ డే"
+        }
+      }
+    ],
+    "gujarat": [
+      {
+        "date": "2026-01-14",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "મકર સંક્રાંતિ"
+        }
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ગણતંત્ર દિવસ"
+        }
+      },
+      {
+        "date": "2026-03-04",
+        "name_en": "Holi 2nd Day – Dhuleti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ધુળેટી"
+        }
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Chetichand",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ચેતી ચાંદ"
+        }
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Ramjan-Eid (Eid-Ul-Fitra)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "રમજાન ઈદ"
+        }
+      },
+      {
+        "date": "2026-03-26",
+        "name_en": "Shree Ram Navmi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "રામ નવમી"
+        }
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahavir Janma Kalyanak",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "મહાવીર જન્મ કલ્યાણક"
+        }
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ગુડ ફ્રાઈડે"
+        }
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. Baba Saheb Ambedkar's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "આંબેડકર જયંતિ"
+        }
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Eid-Ul-Adha (Bakri-Eid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "બકરી ઈદ"
+        }
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muharram (Ashoora)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "મુહરરમ"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "સ્વતંત્રતા દિવસ"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Parsi New Year Day – Pateti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "પારસી નવું વર્ષ"
+        }
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Eid-e-Meeladunnabi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ઈદ-એ-મિલાદુન્નબી"
+        }
+      },
+      {
+        "date": "2026-08-28",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "રક્ષાબંધન"
+        }
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "જન્માષ્ટમી"
+        }
+      },
+      {
+        "date": "2026-09-15",
+        "name_en": "Samvatsari (Chaturthi Paksha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "સંવત્સરી"
+        }
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Mahatma Gandhi's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ગાંધી જયંતિ"
+        }
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dusshera (Vijaya Dashmi)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "દશેરા"
+        }
+      },
+      {
+        "date": "2026-10-31",
+        "name_en": "Sardar Vallabhbhai Patel's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "સરદાર પટેલ જયંતિ"
+        }
+      },
+      {
+        "date": "2026-11-10",
+        "name_en": "Vikram Samvant New Year Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "વિક્રમ સંવત નવું વર્ષ"
+        }
+      },
+      {
+        "date": "2026-11-11",
+        "name_en": "Bhai Bij",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ભાઈ બીજ"
+        }
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "ગુરુ નાનક જયંતિ"
+        }
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Gujarat public holiday.",
+        "names": {
+          "gu": "નાતાલ"
+        }
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not notified as a separate general holiday.",
+        "names": {
+          "gu": "મહાશિવરાત્રી"
+        }
+      },
+      {
+        "date": "2026-04-19",
+        "name_en": "Bhagvan Shree Parshuram Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not notified as a separate general holiday.",
+        "names": {
+          "gu": "પરશુરામ જયંતિ"
+        }
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not notified as a separate general holiday.",
+        "names": {
+          "gu": "દિવાળી"
+        }
+      },
+      {
+        "date": "2026-01-01",
+        "name_en": "Christian New Year Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "નવું વર્ષ"
+        }
+      },
+      {
+        "date": "2026-01-15",
+        "name_en": "Vassi Uttarayan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "વસી ઉત્તરાયણ"
+        }
+      },
+      {
+        "date": "2026-02-04",
+        "name_en": "Shab-e-Barat",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "શબ-એ-બરાત"
+        }
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "હોળી"
+        }
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Gudi Padvo",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "ગુડી પાડવો"
+        }
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Jamshedi Navroz",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "જમશેદી નવરોઝ"
+        }
+      },
+      {
+        "date": "2026-04-02",
+        "name_en": "Hanuman Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "હનુમાન જયંતિ"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Budhha Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "બુદ્ધ પૂર્ણિમા"
+        }
+      },
+      {
+        "date": "2026-06-25",
+        "name_en": "9th Muharram",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "નવમો મુહરરમ"
+        }
+      },
+      {
+        "date": "2026-07-16",
+        "name_en": "Rathayatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "રથયાત્રા"
+        }
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Onam",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "ઓણમ"
+        }
+      },
+      {
+        "date": "2026-08-31",
+        "name_en": "Id-e-Maulud",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "ઈદ-એ-મૌલુદ"
+        }
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "ગણેશ ચતુર્થી"
+        }
+      },
+      {
+        "date": "2026-11-07",
+        "name_en": "Dhan Terash",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "ધન તેરસ"
+        }
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Dev-Diwali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Gujarat optional holiday.",
+        "names": {
+          "gu": "દેવ દિવાળી"
         }
       }
     ]
