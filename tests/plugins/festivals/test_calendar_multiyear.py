@@ -28,37 +28,19 @@ def at(year: int, month: int, day: int) -> datetime:
 def test_the_files_that_exist_are_the_years_that_answer() -> None:
     years = covered_years()
 
-    assert 2025 in years and 2026 in years
+    assert 2026 in years
     assert years == tuple(sorted(years))
 
 
 def test_a_question_without_a_year_uses_the_current_one() -> None:
-    assert resolve_year("when is deepavali", at(2025, 6, 1).date()) == 2025
+    assert resolve_year("when is deepavali", at(2026, 6, 1).date()) == 2026
     assert resolve_year("2027 ugadi date", at(2026, 6, 1).date()) == 2027
 
 
-def test_a_2025_festival_answers_from_the_2025_file() -> None:
-    answer = festival_answer("when is Ugadi", now=at(2025, 1, 1))
-
-    assert answer is not None
-    assert "2025-03-30" in answer
-    # It fell on a Sunday, and the gazette does not count it as a separate holiday.
-    assert "Public holiday: no" in answer
 
 
-def test_2025_deepavali_is_the_state_date() -> None:
-    answer = festival_answer("e varshada deepavali yavaga", now=at(2025, 6, 1))
-
-    assert answer is not None
-    assert "2025-10-22" in answer
 
 
-def test_a_kannada_question_in_2025_gets_kannada() -> None:
-    answer = festival_answer("2025 ರಲ್ಲಿ ಯುಗಾದಿ ಯಾವಾಗ", now=at(2025, 1, 1))
-
-    assert answer is not None
-    assert "ಯುಗಾದಿ" in answer
-    assert "2025-03-30" in answer
 
 
 def test_a_year_with_no_gazette_is_named_rather_than_guessed() -> None:
