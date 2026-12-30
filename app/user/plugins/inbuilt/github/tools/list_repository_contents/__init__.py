@@ -20,7 +20,11 @@ async def run(user_id: str, repository: str, path: str = "", ref: str = "") -> d
     ref = prepared["ref"]
 
     try:
-        payload = await client.get(user_id, f"/repos/{repository}/contents/{path}", **params)
+        payload = await client.get(
+            user_id,
+            f"/repos/{repository}/contents/{path}",
+            **({"ref": ref} if ref else {}),
+        )
     except httpx.HTTPStatusError as exc:
         _failed = {"ok": False, "code": "GITHUB_FAILED", "message": errors.explain(exc)}
         _failed["text"] = present.present(_failed)

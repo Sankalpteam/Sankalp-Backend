@@ -66,6 +66,10 @@ async def run(
     repository = prepared["repository"]
     target = prepared["path"]
     encoded = prepared["content"]
+    # prepare() decides these; the names below were used without ever being bound.
+    repo = repository
+    normalized_sha = str(prepared.get("sha") or "")
+    ref = str(prepared.get("branch") or "")
 
     payload: dict[str, Any] = {
         "message": (message or "").strip()[:200] or f"Update {target}",
