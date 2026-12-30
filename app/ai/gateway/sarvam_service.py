@@ -28,6 +28,12 @@ _TIMEOUT_SECONDS = float(os.getenv("SARVAM_TIMEOUT_SECONDS", "45"))
 _MAX_TOKENS = int(os.getenv("SARVAM_MAX_TOKENS", "1024"))
 _MAX_TOOL_ROUNDS = 3
 
+# How much the model thinks before answering. Low by default: it is the cheap setting
+# and a plain question does not need more. The tool path asks for high, because that is
+# the turn where choosing and reading a tool needs the extra thought.
+REASONING_LOW = os.getenv("SARVAM_REASONING_EFFORT", "low").strip() or "low"
+REASONING_HIGH = "high"
+
 
 def sarvam_available() -> bool:
     return bool(os.getenv("SARVAM_API_KEY", "").strip())
@@ -123,6 +129,7 @@ async def generate_sarvam_reply(
             "messages": _messages(cleaned, history, document_context, extra_system_instruction),
             "temperature": 0.3,
             "max_tokens": _MAX_TOKENS,
+            "reasoning_effort": REASONING_LOW,
         },
     )
 
@@ -164,6 +171,7 @@ async def generate_sarvam_function_call_reply(
             "messages": messages,
             "temperature": 0.3,
             "max_tokens": _MAX_TOKENS,
+            "reasoning_effort": REASONING_HIGH,
         }
 
         declarations = tool_declarations() if callable(tool_declarations) else []
