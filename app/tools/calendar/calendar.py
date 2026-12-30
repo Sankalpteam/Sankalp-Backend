@@ -374,13 +374,13 @@ def festival_answer(message: str, *, now: datetime | None = None) -> str | None:
         return None
 
     today = (now or datetime.now(INDIA)).astimezone(INDIA).date()
-    # The answer is written here in English or Kannada only. A question in any other Indian
-    # script is left to the model, which answers in the language the user wrote - an English
-    # answer to a Telugu question is the wrong answer.
-    if re.search(r"[\u0900-\u0B7F\u0C00-\u0C7F]", text):
+    # This answer is written in English only. A question in any other script - Kannada, Telugu,
+    # Hindi, Tamil and the rest - is left to the model, which answers in the language the user
+    # wrote: one language is not treated differently from the others.
+    if re.search(r"[\u0900-\u0D7F]", text):
         return None
 
-    kannada = bool(re.search(r"[\u0C80-\u0CFF]", text))
+    kannada = False
     year = resolve_year(text, today)
     covered = year in _by_year()
 

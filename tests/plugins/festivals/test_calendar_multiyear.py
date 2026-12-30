@@ -71,12 +71,12 @@ def test_boundary_years_do_not_crash(year: int) -> None:
     assert f"{year}-01-26" in answer
 
 
-def test_a_2028_kannada_question_says_the_same_thing() -> None:
-    answer = festival_answer("2028 ರಲ್ಲಿ ದೀಪಾವಳಿ ಯಾವಾಗ", now=at(2026, 10, 27))
+def test_a_kannada_question_is_left_to_the_model() -> None:
+    """The fast answer is English only, so a Kannada question goes to the model, which answers
+    in Kannada - one language is not treated differently from the others."""
 
-    assert answer is not None
-    assert "2028" in answer
-    assert "ಪ್ರಕಟವಾಗಿಲ್ಲ" in answer
+    assert festival_answer("2028 ರಲ್ಲಿ ದೀಪಾವಳಿ ಯಾವಾಗ", now=at(2026, 10, 27)) is None
+    assert festival_answer("ದೀಪಾವಳಿ ಯಾವಾಗ 2026", now=at(2026, 10, 27)) is None
 
 
 def test_a_year_alone_is_not_enough_to_hijack_ordinary_talk() -> None:
