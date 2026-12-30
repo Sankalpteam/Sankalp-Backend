@@ -619,10 +619,12 @@ async def validate_and_execute(
         result.telemetry_micros = (time.perf_counter() - started) * 1_000_000
         return result
     domain = (urlparse(url).hostname or "").removeprefix("www.")
+    title_match = re.search(r"<title[^>]*>(.*?)</title>", body, re.IGNORECASE | re.DOTALL)
+    title = re.sub(r"\s+", " ", title_match.group(1)).strip() if title_match else ""
 
     return WebSupervisorResult(
         success=True,
-        data={"url": url, "domain": domain, "characters": len(text)},
+        data={"url": url, "domain": domain, "title": title, "characters": len(text)},
         sanitized_output=text,
         action_chips=[
             {"label": f"Source: {domain}", "action": f"open_url:{url}"},

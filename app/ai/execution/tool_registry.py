@@ -125,7 +125,12 @@ WEB_FETCH_DECLARATION: dict[str, Any] = {
             "url": {
                 "type": "STRING",
                 "description": "Full public http or https URL of the page to read.",
-            }
+            },
+            "extract_main_text": {
+                "type": "BOOLEAN",
+                "description": "Keep only the page's main text. Default true.",
+                "default": True,
+            },
         },
         "required": ["url"],
     },
