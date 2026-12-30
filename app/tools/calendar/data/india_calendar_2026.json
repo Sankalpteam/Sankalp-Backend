@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays). Madhya Pradesh: General Administration Department notification F-3-1-2025-Ek-4 dated 29 December 2025. Haryana: Human Resources Department notification No. 28/67/2008-1HR-I dated 16 December 2025. Punjab: Department of Personnel notification No. 06/01/2025-2P.P.3/781 dated 26 November 2025. Assam: General Administration Department file No. 221561/440 dated 17 November 2025. Jharkhand: holiday list for 2026 (gazetted and restricted), Annexure 1 and 2. Chhattisgarh: General Administration Department notification GENS-1001/86/2025-GAD-5 dated 6 November 2025. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. Uttarakhand: General Administration Department notification No. 500/XXXI(15)G/25-74 dated 24 December 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays). Madhya Pradesh: General Administration Department notification F-3-1-2025-Ek-4 dated 29 December 2025. Haryana: Human Resources Department notification No. 28/67/2008-1HR-I dated 16 December 2025. Punjab: Department of Personnel notification No. 06/01/2025-2P.P.3/781 dated 26 November 2025. Assam: General Administration Department file No. 221561/440 dated 17 November 2025. Jharkhand: holiday list for 2026 (gazetted and restricted), Annexure 1 and 2. Chhattisgarh: General Administration Department notification GENS-1001/86/2025-GAD-5 dated 6 November 2025. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. Uttarakhand: General Administration Department notification No. 500/XXXI(15)G/25-74 dated 24 December 2025. Delhi: GAD notification No. F.53/812/GAD/CN/2025/4540-4576 dated 4 December 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [
@@ -5977,6 +5977,365 @@
         "name_kn": "",
         "is_public_holiday": true,
         "description": "An Uttarakhand public holiday."
+      }
+    ],
+    "delhi": [
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-03-04",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Id-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-03-26",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahavir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Id-ul-Zuha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Milad-un-Nabi (Id-e-Milad)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Mahatma Gandhi's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dussehra",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-10-26",
+        "name_en": "Maharishi Valmiki's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Diwali (Deepavali)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Delhi government holiday."
+      },
+      {
+        "date": "2026-01-01",
+        "name_en": "New Year's Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-01-03",
+        "name_en": "Hazarat Ali's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-01-14",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-01-14",
+        "name_en": "Magh Bihu / Pongal",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-01-23",
+        "name_en": "Sri Panchami, Basant Panchami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-02-01",
+        "name_en": "Guru Ravi Das's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-02-12",
+        "name_en": "Birthday of Swami Dayananda Saraswati",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-02-19",
+        "name_en": "Shivaji Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Holika Dahan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Dolyatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Chaitra Sukladi / Gudi Padava / Ugadi / Cheti Chand",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-03-20",
+        "name_en": "Jamat-ul-Vida",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-04-05",
+        "name_en": "Easter Sunday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Vaisakhi / Visu / Meshadi (Tamil New Year's Day)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-04-15",
+        "name_en": "Vaisakhadi (Bengal) / Bahag Bihu (Assam)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-05-09",
+        "name_en": "Birthday of Guru Rabindranath Tagore",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-07-16",
+        "name_en": "Rath Yatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Parsi New Year's day / Nauraj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Onam or Thiru Onam Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-08-28",
+        "name_en": "Raksha Bandhan",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-10-18",
+        "name_en": "Dussehra (Saptami)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-10-19",
+        "name_en": "Dussehra (Mahashtami)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dussehra (Mahanavmi)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-10-29",
+        "name_en": "Karaka Chaturthi (Karva Chouth)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Naraka Chaturdasi",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-11-09",
+        "name_en": "Govardhan Puja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-11-11",
+        "name_en": "Bhai Duj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-11-15",
+        "name_en": "Pratihar Shashthi or Surya Shashthi (Chhat Puja)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Teg Bahadur's Martyrdom Day",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-12-23",
+        "name_en": "Hazarat Ali's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
+      },
+      {
+        "date": "2026-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Delhi restricted holiday; an employee may take two."
       }
     ]
   }
