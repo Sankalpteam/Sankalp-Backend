@@ -92,15 +92,20 @@ def _festival_lookup(payload: str) -> str:
                     "name": item.get("name_en"),
                     "name_kn": item.get("name_kn"),
                     "date": item.get("date"),
-                    "kind": item.get("kind"),
+                    # The calendar stores is_public_holiday; "kind" read a key that was never
+                    # there, so every match came back with kind: null and the model could not
+                    # tell a public holiday from a restricted one.
+                    "kind": "public holiday" if item.get("is_public_holiday") else "restricted holiday",
                     "scope": item.get("state") or "",
                 }
                 for item in matches[:10]
             ],
             "source": "checked calendar file, not a model guess",
             "note": (
-                "These are central government holidays, the same in every state. Say so, and tell "
-                "the user to check the local state calendar once for a state holiday on the same day."
+                "A match with scope 'national' is a central government holiday, the same in every "
+                "state; a match with a state name is that state's own holiday. Say which one a "
+                "date is, and tell the user to check the local state calendar once for a state "
+                "holiday on the same day."
                 if any(str(item.get("state") or "") == "national" for item in matches)
                 else ""
             ),
