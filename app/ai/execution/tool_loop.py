@@ -1068,7 +1068,10 @@ async def run_tool_loop(
             # A write waiting for approval is not a write that failed. Counting it as one replaced
             # the confirmation question with a developer sentence on every held action.
             and not _is_awaiting_approval(output)
-            and (get_tool_spec(name) is None or getattr(get_tool_spec(name), "risk", "") == "write")
+            # A tool with no registry spec is a read (search_web has its declaration but no
+            # ToolSpec), so its failure must not count as a failed write: that is what turned a
+            # correct answer into the canned "tool operation failed" sentence.
+            and getattr(get_tool_spec(name), "risk", "") == "write"
         ]
         # Only when a tool ran, and only after the answer survived the write check. This is the
         # one thing that can tell a real number from an invented one in the same sentence.
