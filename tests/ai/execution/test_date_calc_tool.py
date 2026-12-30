@@ -15,7 +15,7 @@ from app.tools.date_calc import calculate
 
 def test_date_calc_day_of_week() -> None:
     result = json.loads(calculate("2026-01-14", "day_of_week"))
-    assert result["result"] == "Monday"
+    assert result["result"] == "Wednesday"
 
 
 def test_date_calc_days_between() -> None:
