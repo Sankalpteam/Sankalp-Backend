@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays).",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025. Bihar: General Administration Department notification 3/H-01/2025-Sa.Pra. 15401 dated 19 August 2025. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 3 July 2025 (Annexure-I, 17 holidays). Madhya Pradesh: General Administration Department notification F-3-1-2025-Ek-4 dated 29 December 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [
@@ -3560,6 +3560,218 @@
         "name_kn": "",
         "is_public_holiday": false,
         "description": "For banks in Bihar only."
+      }
+    ],
+    "madhya_pradesh": [
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Gudi Padwa",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-20",
+        "name_en": "Chaiti Chand",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Id-ul-Fitr",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-27",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahavir Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. Ambedkar Jayanti / Vaisakhi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-04-20",
+        "name_en": "Parshuram Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Idujjoha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-06-17",
+        "name_en": "Maharana Pratap Jayanti / Chhatrasal Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Milad-un-Nabi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-08-28",
+        "name_en": "Rakshabandhan",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Janmashtami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dussehra (Vijayadashami)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-10-26",
+        "name_en": "Maharshi Valmiki Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-11-09",
+        "name_en": "Govardhan Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Madhya Pradesh public holiday."
+      },
+      {
+        "date": "2026-02-01",
+        "name_en": "Sant Ravidas Jayanti",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Mahashivratri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-11-15",
+        "name_en": "Janjatiya Gaurav Diwas (Birsa Munda Jayanti)",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-04-01",
+        "name_en": "Annual bank account closing",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "For treasuries and sub-treasuries in Madhya Pradesh only."
       }
     ]
   }
