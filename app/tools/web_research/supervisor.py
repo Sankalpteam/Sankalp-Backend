@@ -1,6 +1,5 @@
 import json
 
-from app.tools.web_research.supervisor import web_fetch_page
 
 def web_fetch_page(url: str, extract_main_text: bool = True) -> dict:
     import requests
