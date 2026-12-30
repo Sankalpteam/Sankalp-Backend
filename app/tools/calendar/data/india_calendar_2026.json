@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025. Telangana: G.O.Rt.No.1715, General Administration (SPL.E), dated 6 December 2025. Andhra Pradesh: G.O.Rt.No.2276, General Administration (Poll.B), dated 4 December 2025. Gujarat: GAD notification No. GS/22/2025/JSR/2025/509/GH dated 27 November 2025. West Bengal: Finance (Audit) Department notification No. 4188-F(P2) dated 27 November 2025. Odisha: Revenue and Disaster Management Department notification 42428/R&DM dated 11 November 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [],
@@ -2859,6 +2859,316 @@
         "name_kn": "",
         "is_public_holiday": false,
         "description": "Falls on a Sunday in 2026, so it is a holiday anyway."
+      }
+    ],
+    "odisha": [
+      {
+        "date": "2026-01-14",
+        "name_en": "Makar Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-01-23",
+        "name_en": "Subash Chandra Bose Jayanti / Basanta Panchami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Dola Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-03-04",
+        "name_en": "Holi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Id-ul-Fitre",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-03-27",
+        "name_en": "Shree Rama Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-04-01",
+        "name_en": "Utkal Divas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. B.R Ambedkar Jayanti / Maha Visuva Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Purnima / Pandit Raghunath Murmu's Birthday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-05-16",
+        "name_en": "Sabitri Amabasya",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Id-ul-Zuha",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-06-15",
+        "name_en": "Raja Sankranti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Muhharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-07-16",
+        "name_en": "Rath Yatra",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Birthday of Prophet Muhammad",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-08-27",
+        "name_en": "Jhulana Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Janmasthami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Ganesh Puja",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-09-15",
+        "name_en": "Nuakhai",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-09-16",
+        "name_en": "Day following Nuakhai",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-10-17",
+        "name_en": "Mahasaptami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-10-19",
+        "name_en": "Mahanavami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Vijaya Dasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Rahas Purnima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "X-Mas Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "An Odisha public holiday."
+      },
+      {
+        "date": "2026-01-06",
+        "name_en": "Guru Gobind Singh's Birthday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-03-17",
+        "name_en": "Sab-e-Quadar",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-04-04",
+        "name_en": "Easter Saturday",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-05-22",
+        "name_en": "Birthday of Raja Ram Mohan Roy",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-07-24",
+        "name_en": "Bahuda Yatra",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-08-20",
+        "name_en": "Foundation Day of Bramho Samaj",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-11-18",
+        "name_en": "Anla Navami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-12-01",
+        "name_en": "Prathamasthami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-12-24",
+        "name_en": "Christmas Eve",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "An Odisha optional holiday."
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Maha Shivratri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-06-14",
+        "name_en": "Pahili Raja",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-10-10",
+        "name_en": "Mahalaya",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-10-18",
+        "name_en": "Mahasthami",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-10-25",
+        "name_en": "Kumar Purnima",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Diwali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "Falls on a Sunday or a second or fourth Saturday in 2026, so it is not declared separately."
       }
     ]
   }
