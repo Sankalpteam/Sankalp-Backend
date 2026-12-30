@@ -328,6 +328,13 @@ def find_by_name(query: str, *, year: int | None = None, state: str = "") -> lis
         if str(item.get("state") or "") != "national" or str(item.get("date")) not in owned
     ]
 
+    if not str(state or "").strip():
+        # No state asked: the same day from a dozen states is one day, not twelve rows.
+        one_per_day: dict[str, dict] = {}
+        for item in matches:
+            one_per_day.setdefault(str(item.get("date")), item)
+        matches = list(one_per_day.values())
+
     seen: set[tuple[str, str]] = set()
     unique = []
     for item in matches:
