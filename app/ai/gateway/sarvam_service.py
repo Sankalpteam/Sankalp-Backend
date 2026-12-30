@@ -138,7 +138,21 @@ async def _post(api_key: str, payload: dict[str, Any]) -> dict[str, Any]:
     if response.status_code != 200:
         raise RuntimeError(f"Sarvam returned HTTP {response.status_code}")
 
-    return response.json()
+    data = response.json()
+    usage = data.get("usage") if isinstance(data, dict) else None
+
+    if isinstance(usage, dict):
+        # cached_tokens is the prompt read from Sarvam's prompt cache, billed at a fraction of
+        # the input rate. Without this line a cache hit and a miss look the same in the log.
+        details = usage.get("prompt_tokens_details") or {}
+        logger.info(
+            "sarvam usage: prompt=%s cached=%s completion=%s",
+            usage.get("prompt_tokens"),
+            details.get("cached_tokens") if isinstance(details, dict) else None,
+            usage.get("completion_tokens"),
+        )
+
+    return data
 
 
 async def generate_sarvam_reply(
