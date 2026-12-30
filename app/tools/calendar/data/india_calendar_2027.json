@@ -1,8 +1,145 @@
 {
-  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year.",
+  "_source": "Government of Karnataka, DPAR notification No. DPAR 12 HHL 2026 dated 21 November 2026: the General Holidays for 2027 (Notification-I and Notification-II). Festivals that fall on a Sunday or a second or fourth Saturday are recorded with is_public_holiday false, because the notification does not list them separately. Tamil Nadu: G.O. (Ms.) No. 613, Public (Miscellaneous), dated 6 October 2026. Himachal Pradesh: Government of Himachal Pradesh holiday list for the year. National list: Government of India, DoPT Office Memorandum F.No.12/2/2023-JCA dated 16 July 2026 (Annexure-I, 17 holidays).",
   "_year": 2027,
   "_note": "Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
-  "national": [],
+  "national": [
+    {
+      "date": "2027-01-26",
+      "name_en": "Republic Day",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-03-10",
+      "name_en": "Id-ul-Fitr",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-03-23",
+      "name_en": "Holi",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-03-26",
+      "name_en": "Good Friday",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-04-15",
+      "name_en": "Ram Navami",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-04-19",
+      "name_en": "Mahavir Jayanti",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-05-17",
+      "name_en": "Id-ul-Zuha (Bakrid)",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-05-20",
+      "name_en": "Buddha Purnima",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-06-16",
+      "name_en": "Muharram",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-08-15",
+      "name_en": "Independence Day",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-08-15",
+      "name_en": "Milad-un-Nabi (Id-e-Milad)",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-08-25",
+      "name_en": "Janmashtami",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-10-02",
+      "name_en": "Mahatma Gandhi's Birthday",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-10-09",
+      "name_en": "Dussehra (Vijaya Dashmi)",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-10-29",
+      "name_en": "Diwali (Deepavali)",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-11-14",
+      "name_en": "Guru Nanak's Birthday",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    },
+    {
+      "date": "2027-12-25",
+      "name_en": "Christmas Day",
+      "name_kn": "",
+      "is_public_holiday": true,
+      "state": "national",
+      "description": "A central government holiday, the same in every state."
+    }
+  ],
   "states": {
     "karnataka": [
       {
