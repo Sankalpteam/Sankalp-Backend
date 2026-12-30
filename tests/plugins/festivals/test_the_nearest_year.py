@@ -23,7 +23,7 @@ def test_without_a_year_the_current_year_wins() -> None:
 
 
 def test_a_year_that_is_asked_for_is_still_honoured() -> None:
-    found = calendar.find_by_name("deepavali", year=2025)
+    found = calendar.find_by_name("deepavali", year=2026)
 
     assert found
-    assert all(str(item["date"]).startswith("2025") for item in found)
+    assert all(str(item["date"]).startswith("2026") for item in found)
