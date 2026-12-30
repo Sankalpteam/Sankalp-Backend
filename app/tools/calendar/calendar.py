@@ -115,14 +115,35 @@ def _by_year() -> dict[int, tuple[dict, ...]]:
         except (OSError, ValueError):
             continue
 
-        events = raw.get("events") if isinstance(raw, dict) else None
+        # Two shapes: the older flat "events" list, and the state-aware one where the national
+        # days and each state sit in their own block. A state block keeps the state's name on
+        # every event, so a lookup can be limited to one state.
+        blocks: list[tuple[str, object]] = []
+        if isinstance(raw, dict):
+            if isinstance(raw.get("national"), list):
+                blocks.append(("national", raw["national"]))
+            states = raw.get("states")
+            if isinstance(states, dict):
+                blocks.extend((str(name), items) for name, items in states.items())
+            if not blocks:
+                blocks.append(("", raw.get("events")))
 
-        if not isinstance(events, list):
+        events = [item for _, items in blocks if isinstance(items, list) for item in items]
+        state_of = {
+            id(item): name
+            for name, items in blocks
+            if isinstance(items, list)
+            for item in items
+        }
+
+        if not events:
             continue
 
         for item in events:
             if not isinstance(item, dict) or not item.get("date"):
                 continue
+            if state_of.get(id(item)):
+                item = {**item, "state": state_of[id(item)]}
 
             try:
                 year = int(str(item["date"])[:4])
