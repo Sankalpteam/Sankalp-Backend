@@ -634,6 +634,7 @@ async def dispatch_tool(
                 "result": {
                     "status": "ok",
                     "url": str(data.get("url") or url),
+                    "title": str(data.get("title") or ""),
                     "domain": str(data.get("domain") or ""),
                     "characters": int(data.get("characters") or len(text)),
                     "text": text,

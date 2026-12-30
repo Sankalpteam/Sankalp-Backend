@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 import httpx
 
+from app.ai.execution.history_window import history_window
 from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 
@@ -71,7 +72,9 @@ def _messages(
             }
         )
 
-    for role, content in history or []:
+    # The same window the primary provider keeps, so a fallback answer sees the same
+    # conversation instead of losing the older turns.
+    for role, content in history_window(history):
         messages.append({"role": role, "content": content})
 
     messages.append({"role": "user", "content": message})
