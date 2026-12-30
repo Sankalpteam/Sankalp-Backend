@@ -154,3 +154,60 @@
 {"id": "sel-new2-0050", "language": "kn", "message": "ಆ ಮೇಲ್‌ಗೆ ನಾನು ಬರುತ್ತೇನೆ ಎಂದು ಉತ್ತರಿಸು", "query": "reply", "expected": "email", "action": "reply"}
 {"id": "sel-new2-0051", "language": "hi", "message": "उस मेल का जवाब दो कि मैं आऊँगा", "query": "reply", "expected": "email", "action": "reply"}
 {"id": "sel-new2-0052", "language": "ta", "message": "அந்த மெயிலுக்கு நான் வருகிறேன் என பதில் அனுப்பு", "query": "reply", "expected": "email", "action": "reply"}
+{"id": "sel-lang-0001", "language": "te", "message": "నా రిపోజిటరీలు చూపించు", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0002", "language": "te", "message": "ఈ రిపోలో ఏ బ్రాంచ్‌లు ఉన్నాయి", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0003", "language": "te", "message": "నా ఇటీవలి మెయిల్ చూపించు", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0004", "language": "ml", "message": "എന്റെ റിപ്പോസിറ്ററികൾ കാണിക്കൂ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0005", "language": "ml", "message": "ഈ റിപ്പോയിൽ ഏത് ബ്രാഞ്ചുകൾ ഉണ്ട്", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0006", "language": "ml", "message": "എന്റെ അടുത്തകാലത്തെ മെയിൽ കാണിക്കൂ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0007", "language": "mr", "message": "माझ्या रेपॉझिटरीज दाखव", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0008", "language": "mr", "message": "या रेपोमध्ये कोणत्या ब्रांच आहेत", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0009", "language": "mr", "message": "माझे अलीकडचे मेल दाखव", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0010", "language": "bn", "message": "আমার রিপোজিটরিগুলো দেখাও", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0011", "language": "bn", "message": "এই রিপোতে কোন ব্রাঞ্চ আছে", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0012", "language": "bn", "message": "আমার সাম্প্রতিক মেইল দেখাও", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0013", "language": "gu", "message": "મારી રિપોઝિટરીઓ બતાવો", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0014", "language": "gu", "message": "આ રિપોમાં કઈ બ્રાન્ચ છે", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0015", "language": "gu", "message": "મારા તાજેતરના મેઇલ બતાવો", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0016", "language": "pa", "message": "ਮੇਰੀਆਂ ਰਿਪੋਜ਼ਟਰੀਆਂ ਦਿਖਾਓ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0017", "language": "pa", "message": "ਇਸ ਰਿਪੋ ਵਿੱਚ ਕਿਹੜੀਆਂ ਬ੍ਰਾਂਚਾਂ ਹਨ", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0018", "language": "pa", "message": "ਮੇਰੀ ਹਾਲੀਆ ਮੇਲ ਦਿਖਾਓ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0019", "language": "or", "message": "ମୋର ରିପୋଜିଟୋରୀ ଦେଖାଅ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0020", "language": "or", "message": "ଏହି ରିପୋରେ କେଉଁ ବ୍ରାଞ୍ଚ ଅଛି", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0021", "language": "or", "message": "ମୋର ପ୍ରାୟ ମେଲ ଦେଖାଅ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0022", "language": "as", "message": "মোৰ ৰিপ'জিটৰীবোৰ দেখুওৱা", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0023", "language": "as", "message": "এই ৰিপ'ত কি ব্ৰাঞ্চ আছে", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0024", "language": "as", "message": "মোৰ শেহতীয়া মেইল দেখুওৱা", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0025", "language": "ur", "message": "میری ریپوزٹریاں دکھاؤ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0026", "language": "ur", "message": "اس ریپو میں کون سی برانچیں ہیں", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0027", "language": "ur", "message": "میری حالیہ میل دکھاؤ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0028", "language": "ne", "message": "मेरा रिपोजिटरीहरू देखाऊ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0029", "language": "ne", "message": "यो रिपोमा कुन ब्रान्च छन्", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0030", "language": "ne", "message": "मेरो हालको मेल देखाऊ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0031", "language": "sa", "message": "मम रिपोजिटरी दर्शय", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0032", "language": "sa", "message": "अस्मिन् रिपो काः शाखाः सन्ति", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0033", "language": "sa", "message": "मम नवीनं पत्रं दर्शय", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0034", "language": "kok", "message": "माझ्यो रेपॉझिटरी दाखय", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0035", "language": "kok", "message": "ह्या रेपोांत कित्यो शाखा आसात", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0036", "language": "kok", "message": "माझो ताजो मेल दाखय", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0037", "language": "mai", "message": "हमर रिपोजिटरी देखाऊ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0038", "language": "mai", "message": "ई रिपो मे कोन ब्रांच अछि", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0039", "language": "mai", "message": "हमर हालक मेल देखाऊ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0040", "language": "sd", "message": "منهنجون رپوزٽريون ڏيکاريو", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0041", "language": "sd", "message": "هن رپو ۾ ڪهڙيون برانچون آهن", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0042", "language": "sd", "message": "منهنجي تازي ميل ڏيکاريو", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0043", "language": "doi", "message": "मेरियां रिपोजिटरी दिखाओ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0044", "language": "doi", "message": "इस रिपो च कुह ब्रांच ए", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0045", "language": "doi", "message": "मेरी हाल दी मेल दिखाओ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0046", "language": "mni", "message": "মসি রিপোজিতরিৱা উৎলু", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0047", "language": "mni", "message": "অদুগী রিপোদা করম্বা ব্রাঞ্চ লৈবে", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0048", "language": "mni", "message": "মসি হৌজিকগী মেল উৎলু", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0049", "language": "brx", "message": "आंनि रिपोजिटरी दिनथाब", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0050", "language": "brx", "message": "बे रिपोआव मा ब्रान्च दं", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0051", "language": "brx", "message": "आंनि गोदान मेल दिनथाब", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0052", "language": "sat", "message": "ᱟᱢᱟᱜ ᱨᱤᱯᱳᱡᱤᱴᱚᱨᱤ ᱩᱫᱩᱜ", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0053", "language": "sat", "message": "ᱱᱚᱶᱟ ᱨᱤᱯᱳ ᱨᱮ ᱪᱮᱫ ᱵᱽᱨᱟᱸᱪ ᱢᱮᱱᱟᱜᱼᱟ", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0054", "language": "sat", "message": "ᱟᱢᱟᱜ ᱱᱟᱶᱟ ᱢᱮᱞ ᱩᱫᱩᱜ", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-lang-0055", "language": "ks", "message": "مے ریپوزٹری دِکھاو", "query": "list repositories", "expected": "github", "action": "list_repositories"}
+{"id": "sel-lang-0056", "language": "ks", "message": "اتھ ریپو منز کۄس برانچ چھِ", "query": "list branches", "expected": "github", "action": "list_branches"}
+{"id": "sel-lang-0057", "language": "ks", "message": "مے نو مےل دِکھاو", "query": "list recent", "expected": "email", "action": "list_recent"}
