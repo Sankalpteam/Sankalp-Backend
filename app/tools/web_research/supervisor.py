@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import html
 import ipaddress
+import asyncio
 import json
 import os
 import re
@@ -739,3 +740,37 @@ def envelope(result: Any) -> dict[str, Any]:
         "data": result.data,
         },
     }
+
+
+def web_fetch_page(url: str, extract_main_text: bool = True) -> str:
+    """Read one page and return it as JSON: {"url", "title", "text"}.
+
+    The URL goes through is_safe_url first, so a link pointing at the machine's own network is
+    refused here rather than requested. Raises ValueError("Invalid URL") when it is not a page
+    we may fetch.
+    """
+
+    target = (url or "").strip()
+
+    if not target:
+        raise ValueError("Invalid URL: empty")
+
+    safe, reason = is_safe_url(target)
+
+    if not safe:
+        raise ValueError(f"Invalid URL: {reason or 'not allowed'}")
+
+    fetcher = _default_fetcher()
+    raw = asyncio.run(fetcher(target))
+
+    html = raw if isinstance(raw, str) else str(raw)
+    title = ""
+
+    match = re.search(r"<title[^>]*>(.*?)</title>", html, re.IGNORECASE | re.DOTALL)
+
+    if match:
+        title = re.sub(r"\s+", " ", match.group(1)).strip()
+
+    text = purify_html(html) if extract_main_text else html
+
+    return json.dumps({"url": target, "title": title, "text": text})
