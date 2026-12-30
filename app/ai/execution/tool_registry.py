@@ -102,7 +102,15 @@ SEARCH_WEB_DECLARATION: dict[str, Any] = {
     ),
     "parameters": {
         "type": "OBJECT",
-        "properties": {"query": {"type": "STRING", "description": "A concise public web query."}},
+        "properties": {
+            "query": {"type": "STRING", "description": "A concise public web query."},
+            "site": {
+                "type": "STRING",
+                "description": "The website to search inside, when the user names one - "
+                "for example ai.google.dev for the Gemini docs, or docs.sarvam.ai. "
+                "Leave it out when no site is named.",
+            },
+        },
         "required": ["query"],
     },
 }

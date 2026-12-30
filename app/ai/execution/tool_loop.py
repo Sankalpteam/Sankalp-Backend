@@ -578,9 +578,11 @@ async def dispatch_tool(
         # remembers the status separately - the status is what the error message is chosen by.
         searched = {"status": "ok"}
 
+        site = str(arguments.get("site") or "").strip()
+
         async def _search(query: str, limit: int = 5) -> Any:
             outcome = await execute_search_web_call(
-                SearchWebToolCall(query=query, model_content={})
+                SearchWebToolCall(query=query, model_content={}, site=site)
             )
             searched["status"] = str(getattr(outcome, "status", "error"))
             return getattr(outcome, "results", []) or []
