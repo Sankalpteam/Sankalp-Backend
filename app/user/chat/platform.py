@@ -258,6 +258,20 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
         quality = assess_answer(body.message, text)
         reply = text
 
+        if not quality.passed and str(quality.reason).startswith("freshness"):
+            # A live question (a price, the news) answered from memory has no sources, and the
+            # answer was thrown away. Run the grounded search the question needs and answer
+            # from its pages instead.
+            from app.tools.web_research.fast_path import web_research_answer
+
+            grounded = await web_research_answer(
+                body.message, history=history, force=True
+            )
+            if grounded:
+                text = grounded
+                quality = assess_answer(body.message, text)
+                reply = text
+
         if not quality.passed:
             logger.error("Model answer failed quality checks: %s", quality.reason)
             reply = REQUEST_FAILED_MESSAGE
