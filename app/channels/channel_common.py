@@ -6,11 +6,10 @@ import re
 import os
 
 from app.shared import quota_guard as _quota_guard
-from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
+from app.ai.execution.account_context import without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
-from app.ai.execution.reply_guard import guard_reply, looks_like_raw_research
-from app.user.plugins.inbuilt.github.chat_tools import handle_github_chat_with_tools
+from app.ai.execution.reply_guard import guard_reply
 from app.tools.web_research.fast_path import answer_instead_of_promise
 from app.ai.execution.tool_loop import run_tool_loop
 from app.ai.gateway.service import generate_reply
@@ -138,7 +137,6 @@ def _channel_quota(channel: str, sender_id: str):
 def _quota_message(channel: str, verdict) -> str:
     """What the user is told when the free month is used up."""
 
-    chips = getattr(verdict, "action_chips", None) or []
     text = getattr(verdict, "message", "") or ""
 
     if not text:
