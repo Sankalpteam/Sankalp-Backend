@@ -940,7 +940,15 @@ def build_free_research_provider() -> MultiSourceResearchProvider:
     tavily_api_key = os.getenv("INDOONE_TAVILY_API_KEY", "").strip()
 
     if tavily_api_key:
-        providers.append(TavilyResearchProvider(api_key=tavily_api_key, timeout=10.0))
+        providers.append(
+            TavilyResearchProvider(
+                api_key=tavily_api_key,
+                timeout=10.0,
+                # The call now asks for the page text, which makes the reply far larger
+                # than snippets did; a full docs page each, times eight results.
+                max_response_bytes=8_000_000,
+            )
+        )
 
     providers.extend(
         [

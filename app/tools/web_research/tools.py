@@ -138,12 +138,17 @@ async def execute_search_web_call(call: SearchWebToolCall) -> SearchWebToolResul
         logger.warning("research unavailable: query=%r error=%s", query[:80], exc)
         return SearchWebToolResult(status="unavailable")
     logger.info("research finished: results=%d query=%r", len(results), query[:80])
-    site = str(call.site or "").strip().lower().lstrip(".")
-    if site:
-        # The model named a site: keep only that host's results, so "search the Gemini docs"
-        # answers from those pages and not from whatever else ranked.
-        host = site.removeprefix("https://").removeprefix("http://").split("/")[0]
-        results = [item for item in results if host and host in item.url.lower()]
+    # The model named a site: keep only that host's results, so "search the Gemini docs"
+    # answers from those pages. Only a real host name counts - "Gemini docs" is a name, not a
+    # domain, and filtering by it emptied every answer. If the filter leaves nothing the
+    # unfiltered results are kept, because an empty list is worse than a wider search.
+    host = str(call.site or "").strip().lower()
+    host = host.removeprefix("https://").removeprefix("http://").split("/")[0].strip(".")
+
+    if host and re.fullmatch(r"[a-z0-9-]+(\.[a-z0-9-]+)+", host):
+        kept = [item for item in results if host in item.url.lower()]
+        if kept:
+            results = kept
 
     return SearchWebToolResult(
         status="ok" if results else "no_results",
