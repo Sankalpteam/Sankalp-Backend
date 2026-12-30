@@ -40,8 +40,9 @@ from urllib.parse import parse_qsl, urlencode, urljoin, urlparse, urlunparse
 
 import httpx
 
-MAX_RESULTS = 8
+MAX_RESULTS = 5
 MAX_CONTENT_CHARS = 6_000
+MAX_SNIPPET_CHARS = 1_500
 MAX_QUERY_CHARS = 400
 MAX_URL_CHARS = 2_048
 MAX_FETCH_BYTES = 2_000_000
@@ -558,7 +559,7 @@ async def validate_and_execute(
                 SearchResultItem(
                     title=title.strip()[:200],
                     url=url,
-                    snippet=" ".join(snippet.split())[:400],
+                    snippet=" ".join(snippet.split())[:MAX_SNIPPET_CHARS],
                     domain=domain,
                 )
             )
