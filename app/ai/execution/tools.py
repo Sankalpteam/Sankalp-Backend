@@ -879,13 +879,12 @@ def _unit_convert(payload: str) -> str:
     from app.tools.units import convert
 
     data = json.loads(payload) if str(payload or "").strip() else {}
-    result = convert(
+    return convert(
         data.get("value"),
         data.get("from_unit"),
         data.get("to_unit"),
         data.get("category"),
     )
-    return json.dumps(result, ensure_ascii=False, sort_keys=True)
 
 
 def _date_calc(payload: str) -> str:
@@ -893,7 +892,7 @@ def _date_calc(payload: str) -> str:
     from app.tools.date_calc import calculate
 
     data = json.loads(payload) if str(payload or "").strip() else {}
-    return json.dumps(calculate(data), ensure_ascii=False, sort_keys=True)
+    return calculate(data.get("target_date"), data.get("action"), data.get("n"))
 
 
 def _finance_calc(payload: str) -> str:
@@ -901,7 +900,12 @@ def _finance_calc(payload: str) -> str:
     from app.tools.finance_calc import calculate
 
     data = json.loads(payload) if str(payload or "").strip() else {}
-    return json.dumps(calculate(data), ensure_ascii=False, sort_keys=True)
+    return calculate(
+        data.get("principal"),
+        data.get("rate_percent"),
+        data.get("years"),
+        bool(data.get("compound", False)),
+    )
 
 
 TOOLS: dict[str, ToolCallable] = {
