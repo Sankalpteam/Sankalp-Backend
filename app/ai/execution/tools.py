@@ -93,10 +93,17 @@ def _festival_lookup(payload: str) -> str:
                     "name_kn": item.get("name_kn"),
                     "date": item.get("date"),
                     "kind": item.get("kind"),
+                    "scope": item.get("state") or "",
                 }
                 for item in matches[:10]
             ],
             "source": "checked calendar file, not a model guess",
+            "note": (
+                "These are central government holidays, the same in every state. Say so, and tell "
+                "the user to check the local state calendar once for a state holiday on the same day."
+                if any(str(item.get("state") or "") == "national" for item in matches)
+                else ""
+            ),
         },
         ensure_ascii=False,
         sort_keys=True,

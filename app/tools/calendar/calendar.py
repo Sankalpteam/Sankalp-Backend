@@ -340,7 +340,15 @@ def _describe(item: dict, *, kannada: bool) -> str:
     if kannada:
         return f"{name}\nದಿನಾಂಕ: {day}\nಸರ್ಕಾರಿ ರಜೆ: {holiday}"
 
-    return f"{name}\nDate: {day}\nPublic holiday: {'yes' if item.get('is_public_holiday') else 'no'}"
+    line = f"{name}\nDate: {day}\nPublic holiday: {'yes' if item.get('is_public_holiday') else 'no'}"
+
+    if str(item.get("state") or "") == "national":
+        line += (
+            "\nThis is a central government holiday, the same in every state. "
+            "Check the local state calendar once for a state holiday on the same day."
+        )
+
+    return line
 
 
 def _fixed_dates(year: int, *, kannada: bool) -> str:
