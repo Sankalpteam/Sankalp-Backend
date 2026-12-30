@@ -211,3 +211,17 @@
 {"id": "sel-lang-0055", "language": "ks", "message": "مے ریپوزٹری دِکھاو", "query": "list repositories", "expected": "github", "action": "list_repositories"}
 {"id": "sel-lang-0056", "language": "ks", "message": "اتھ ریپو منز کۄس برانچ چھِ", "query": "list branches", "expected": "github", "action": "list_branches"}
 {"id": "sel-lang-0057", "language": "ks", "message": "مے نو مےل دِکھاو", "query": "list recent", "expected": "email", "action": "list_recent"}
+{"id": "sel-tool-0001", "language": "en", "message": "what is 12*(3+4)", "query": "arithmetic expression", "expected": "calculator", "action": ""}
+{"id": "sel-tool-0002", "language": "en", "message": "what time is it in Bengaluru now", "query": "current date and time in a place", "expected": "current_time", "action": ""}
+{"id": "sel-tool-0003", "language": "en", "message": "convert 5 km to miles", "query": "convert units length weight temperature", "expected": "unit_convert", "action": ""}
+{"id": "sel-tool-0004", "language": "en", "message": "what day of the week is 2026-01-14", "query": "day of the week between two dates", "expected": "date_calc", "action": ""}
+{"id": "sel-tool-0005", "language": "en", "message": "compound interest on 50000 at 8 percent for 3 years", "query": "simple and compound interest", "expected": "finance_calc", "action": ""}
+{"id": "sel-tool-0006", "language": "en", "message": "when is Deepavali this year", "query": "indian festival date", "expected": "festival_lookup", "action": ""}
+{"id": "sel-tool-0007", "language": "en", "message": "who won the match yesterday", "query": "search the live web", "expected": "search_web", "action": ""}
+{"id": "sel-tool-0008", "language": "en", "message": "how many words are in this paragraph", "query": "count words and characters in text", "expected": "text_stats", "action": ""}
+{"id": "sel-tool-0009", "language": "en", "message": "summarise this json file", "query": "summarise a json document", "expected": "json_summary", "action": ""}
+{"id": "sel-tool-0010", "language": "en", "message": "review this python function for bugs", "query": "analyse source code", "expected": "code", "action": ""}
+{"id": "sel-tool-0011", "language": "en", "message": "average of this sales table", "query": "analyse a data table", "expected": "data_analysis", "action": ""}
+{"id": "sel-tool-0012", "language": "en", "message": "run this python snippet and show the output", "query": "run python code in a sandbox", "expected": "sandbox_execution", "action": ""}
+{"id": "sel-tool-0013", "language": "en", "message": "show my instagram messages", "query": "read instagram account messages", "expected": "instagram", "action": ""}
+{"id": "sel-tool-0014", "language": "en", "message": "remind me every morning at 8 to take medicine", "query": "schedule a task for later", "expected": "task_schedule_build", "action": ""}
