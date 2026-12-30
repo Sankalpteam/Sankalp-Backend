@@ -9,7 +9,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "गणतंत्र दिवस",
+        "te": "గణతంత్ర దినోత్సవం",
+        "ta": "குடியரசு நாள்",
+        "ml": "റിപ്പബ്ലിക് ദിനം",
+        "bn": "প্রজাতন্ত্র দিবস",
+        "mr": "प्रजासत्ताक दिन",
+        "gu": "ગણતંત્ર દિવસ",
+        "pa": "ਗਣਤੰਤਰ ਦਿਵਸ"
+      }
     },
     {
       "date": "2026-03-04",
@@ -17,7 +27,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "होली",
+        "te": "హోళీ",
+        "ta": "ஹோலி",
+        "ml": "ഹോളി",
+        "bn": "হোলি",
+        "mr": "होळी",
+        "gu": "હોળી",
+        "pa": "ਹੋਲੀ"
+      }
     },
     {
       "date": "2026-03-21",
@@ -25,7 +45,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "ईद-उल-फितर",
+        "te": "ఈద్-ఉల్-ఫితర్",
+        "ta": "ஈத்-உல்-ஃபிதர்",
+        "ml": "ഈദുൽ ഫിത്ർ",
+        "bn": "ঈদ-উল-ফিতর",
+        "mr": "ईद-उल-फितर",
+        "gu": "ઈદ-ઉલ-ફિતર",
+        "pa": "ਈਦ-ਉਲ-ਫਿਤਰ"
+      }
     },
     {
       "date": "2026-03-26",
@@ -33,7 +63,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "राम नवमी",
+        "te": "శ్రీరామ నవమి",
+        "ta": "ராம நவமி",
+        "ml": "ശ്രീരാമ നവമി",
+        "bn": "রাম নবমী",
+        "mr": "राम नवमी",
+        "gu": "રામ નવમી",
+        "pa": "ਰਾਮ ਨਵਮੀ"
+      }
     },
     {
       "date": "2026-03-31",
@@ -41,7 +81,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "महावीर जयंती",
+        "te": "మహావీర జయంతి",
+        "ta": "மகாவீரர் ஜெயந்தி",
+        "ml": "മഹാവീര ജയന്തി",
+        "bn": "মহাবীর জয়ন্তী",
+        "mr": "महावीर जयंती",
+        "gu": "મહાવીર જયંતિ",
+        "pa": "ਮਹਾਵੀਰ ਜਯੰਤੀ"
+      }
     },
     {
       "date": "2026-04-03",
@@ -49,7 +99,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "गुड फ्राइडे",
+        "te": "గుడ్ ఫ్రైడే",
+        "ta": "புனித வெள்ளி",
+        "ml": "ദുഃഖവെള്ളി",
+        "bn": "গুড ফ্রাইডে",
+        "mr": "गुड फ्रायडे",
+        "gu": "ગુડ ફ્રાઈડે",
+        "pa": "ਗੁੱਡ ਫਰਾਈਡੇ"
+      }
     },
     {
       "date": "2026-05-01",
@@ -57,7 +117,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "बुद्ध पूर्णिमा",
+        "te": "బుద్ధ పౌర్ణమి",
+        "ta": "புத்த பூர்ணிமா",
+        "ml": "ബുദ്ധ പൂർണ്ണിമ",
+        "bn": "বুদ্ধ পূর্ণিমা",
+        "mr": "बुद्ध पौर्णिमा",
+        "gu": "બુદ્ધ પૂર્ણિમા",
+        "pa": "ਬੁੱਧ ਪੂਰਨਿਮਾ"
+      }
     },
     {
       "date": "2026-05-27",
@@ -65,7 +135,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "बकरीद",
+        "te": "బక్రీద్",
+        "ta": "பக்ரீத்",
+        "ml": "ബക്രീദ്",
+        "bn": "বকরিদ",
+        "mr": "बकरीद",
+        "gu": "બકરીદ",
+        "pa": "ਬਕਰੀਦ"
+      }
     },
     {
       "date": "2026-06-26",
@@ -73,7 +153,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "मुहर्रम",
+        "te": "ముహర్రం",
+        "ta": "முகரம்",
+        "ml": "മുഹറം",
+        "bn": "মুহররম",
+        "mr": "मोहरम",
+        "gu": "મુહરરમ",
+        "pa": "ਮੁਹੱਰਮ"
+      }
     },
     {
       "date": "2026-08-15",
@@ -81,7 +171,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "स्वतंत्रता दिवस",
+        "te": "స్వాతంత్ర్య దినోత్సవం",
+        "ta": "சுதந்திர தினம்",
+        "ml": "സ്വാതന്ത്ര്യ ദിനം",
+        "bn": "স্বাধীনতা দিবস",
+        "mr": "स्वातंत्र्य दिन",
+        "gu": "સ્વતંત્રતા દિવસ",
+        "pa": "ਸੁਤੰਤਰਤਾ ਦਿਵਸ"
+      }
     },
     {
       "date": "2026-08-26",
@@ -89,7 +189,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "ईद-ए-मिलाद",
+        "te": "ఈద్-ఎ-మిలాద్",
+        "ta": "ஈத்-எ-மிலாத்",
+        "ml": "ഈദ്-എ-മിലാദ്",
+        "bn": "ঈদ-এ-মিলাদ",
+        "mr": "ईद-ए-मिलाद",
+        "gu": "ઈદ-એ-મિલાદ",
+        "pa": "ਈਦ-ਏ-ਮਿਲਾਦ"
+      }
     },
     {
       "date": "2026-09-04",
@@ -97,7 +207,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "जन्माष्टमी",
+        "te": "కృష్ణాష్టమి",
+        "ta": "கிருஷ்ண ஜெயந்தி",
+        "ml": "ശ്രീകൃഷ്ണ ജയന്തി",
+        "bn": "জন্মাষ্টমী",
+        "mr": "जन्माष्टमी",
+        "gu": "જન્માષ્ટમી",
+        "pa": "ਜਨਮਾਸ਼ਟਮੀ"
+      }
     },
     {
       "date": "2026-10-02",
@@ -105,7 +225,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "गांधी जयंती",
+        "te": "గాంధీ జయంతి",
+        "ta": "காந்தி ஜெயந்தி",
+        "ml": "ഗാന്ധി ജയന്തി",
+        "bn": "গান্ধী জয়ন্তী",
+        "mr": "गांधी जयंती",
+        "gu": "ગાંધી જયંતિ",
+        "pa": "ਗਾਂਧੀ ਜਯੰਤੀ"
+      }
     },
     {
       "date": "2026-10-20",
@@ -113,7 +243,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "दशहरा",
+        "te": "దసరా",
+        "ta": "தசரா",
+        "ml": "ദസറ",
+        "bn": "দশেরা",
+        "mr": "दसरा",
+        "gu": "દશેરા",
+        "pa": "ਦਸ਼ਹਿਰਾ"
+      }
     },
     {
       "date": "2026-11-08",
@@ -121,7 +261,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "दिवाली",
+        "te": "దీపావళి",
+        "ta": "தீபாவளி",
+        "ml": "ദീപാവലി",
+        "bn": "দীপাবলি",
+        "mr": "दिवाळी",
+        "gu": "દિવાળી",
+        "pa": "ਦੀਵਾਲੀ"
+      }
     },
     {
       "date": "2026-11-24",
@@ -129,7 +279,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "गुरु नानक जयंती",
+        "te": "గురునానక్ జయంతి",
+        "ta": "குருநானக் ஜெயந்தி",
+        "ml": "ഗുരു നാനാക് ജയന്തി",
+        "bn": "গুরু নানক জয়ন্তী",
+        "mr": "गुरु नानक जयंती",
+        "gu": "ગુરુ નાનક જયંતિ",
+        "pa": "ਗੁਰੂ ਨਾਨਕ ਜਯੰਤੀ"
+      }
     },
     {
       "date": "2026-12-25",
@@ -137,7 +297,17 @@
       "name_kn": "",
       "is_public_holiday": true,
       "state": "national",
-      "description": "A central government holiday, the same in every state."
+      "description": "A central government holiday, the same in every state.",
+      "names": {
+        "hi": "क्रिसमस",
+        "te": "క్రిస్మస్",
+        "ta": "கிறிஸ்துமஸ்",
+        "ml": "ക്രിസ്മസ്",
+        "bn": "বড়দিন",
+        "mr": "नाताळ",
+        "gu": "નાતાલ",
+        "pa": "ਕ੍ਰਿਸਮਿਸ"
+      }
     }
   ],
   "states": {
