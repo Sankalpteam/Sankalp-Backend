@@ -1,5 +1,5 @@
 {
-  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025.",
+  "_source": "Karnataka DPAR holiday list 2026 and the central-government list for offices in Karnataka. Where the two disagree, both dates are recorded and the entry says so - a wrong festival date is worse than a stated uncertainty. Tamil Nadu: G.O. Ms. No. 708, Public (Miscellaneous), dated 11 November 2025. Kerala: G.O.(P) No.14/2025/GAD dated 31 October 2025. Maharashtra: GAD notification PHD-1125/C.R.199/Japuk(29) dated 5 December 2025.",
   "_year": 2026,
   "_note": "The list is Karnataka's: the DPAR general-holiday notification and the central list for offices in Karnataka. Every state goes in its own block; national holds only the days that are the same everywhere, and it is empty until that list is entered.",
   "national": [],
@@ -711,6 +711,520 @@
         "description": "For commercial and co-operative banks in Tamil Nadu only.",
         "names": {
           "ta": "வணிக வங்கிகள் கணக்கு முடிவு நாள்"
+        }
+      }
+    ],
+    "kerala": [
+      {
+        "date": "2026-01-02",
+        "name_en": "Mannam Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മണ്ണം ജയന്തി"
+        }
+      },
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "റിപ്പബ്ലിക് ദിനം"
+        }
+      },
+      {
+        "date": "2026-03-20",
+        "name_en": "Id-ul-Fitr (Ramzan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ഈദുൽ ഫിത്ർ"
+        }
+      },
+      {
+        "date": "2026-04-02",
+        "name_en": "Maundy Thursday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "പെസഹാ വ്യാഴം"
+        }
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ദുഃഖവെള്ളി"
+        }
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. B. R. Ambedkar Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "അംബേദ്കർ ജയന്തി"
+        }
+      },
+      {
+        "date": "2026-04-15",
+        "name_en": "Vishu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "വിഷു"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "May Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മേയ് ദിനം"
+        }
+      },
+      {
+        "date": "2026-05-27",
+        "name_en": "Id-ul-Ad'ha (Bakrid)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ബക്രീദ്"
+        }
+      },
+      {
+        "date": "2026-06-25",
+        "name_en": "Muharram",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മുഹറം"
+        }
+      },
+      {
+        "date": "2026-08-12",
+        "name_en": "Karkadaka Vavu",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "കർക്കടക വാവ്"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "സ്വാതന്ത്ര്യ ദിനം"
+        }
+      },
+      {
+        "date": "2026-08-25",
+        "name_en": "First Onam / Milad-i-Sherif",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ആദ്യ ഓണം"
+        }
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Thiruvonam",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "തിരുവോണം"
+        }
+      },
+      {
+        "date": "2026-08-27",
+        "name_en": "Third Onam",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മൂന്നാം ഓണം"
+        }
+      },
+      {
+        "date": "2026-08-28",
+        "name_en": "Fourth Onam / Sree Narayana Guru Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "നാലാം ഓണം"
+        }
+      },
+      {
+        "date": "2026-09-04",
+        "name_en": "Sreekrishna Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ശ്രീകൃഷ്ണ ജയന്തി"
+        }
+      },
+      {
+        "date": "2026-09-21",
+        "name_en": "Sree Narayana Guru Samadhi Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ഗുരു സമാധി ദിനം"
+        }
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Gandhi Jayanthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ഗാന്ധി ജയന്തി"
+        }
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Mahanavami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മഹാനവമി"
+        }
+      },
+      {
+        "date": "2026-10-21",
+        "name_en": "Vijayadasami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "വിജയദശമി"
+        }
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ക്രിസ്മസ്"
+        }
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Mahasivarathri",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "മഹാശിവരാത്രി"
+        }
+      },
+      {
+        "date": "2026-04-05",
+        "name_en": "Easter",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ഈസ്റ്റർ"
+        }
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Deepavali",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Kerala public holiday.",
+        "names": {
+          "ml": "ദീപാവലി"
+        }
+      }
+    ],
+    "maharashtra": [
+      {
+        "date": "2026-01-26",
+        "name_en": "Republic Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "प्रजासत्ताक दिन"
+        }
+      },
+      {
+        "date": "2026-02-15",
+        "name_en": "Mahashivratri",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "महाशिवरात्री"
+        }
+      },
+      {
+        "date": "2026-02-19",
+        "name_en": "Chhatrapati Shivaji Maharaj Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "छत्रपती शिवाजी महाराज जयंती"
+        }
+      },
+      {
+        "date": "2026-03-03",
+        "name_en": "Holi (Second Day)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "होळी (दुसरा दिवस)"
+        }
+      },
+      {
+        "date": "2026-03-19",
+        "name_en": "Gudhi Padwa",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "गुढीपाडवा"
+        }
+      },
+      {
+        "date": "2026-03-21",
+        "name_en": "Ramzan-Id (Id-Ul-Fitra)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "रमझान ईद"
+        }
+      },
+      {
+        "date": "2026-03-26",
+        "name_en": "Ram Navami",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "रामनवमी"
+        }
+      },
+      {
+        "date": "2026-03-31",
+        "name_en": "Mahavir Janmakalyanak",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "महावीर जन्म कल्याणक"
+        }
+      },
+      {
+        "date": "2026-04-03",
+        "name_en": "Good Friday",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "गुड फ्रायडे"
+        }
+      },
+      {
+        "date": "2026-04-14",
+        "name_en": "Dr. Babasaheb Ambedkar Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "डॉ. बाबासाहेब आंबेडकर जयंती"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Maharashtra Din",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "महाराष्ट्र दिन"
+        }
+      },
+      {
+        "date": "2026-05-01",
+        "name_en": "Buddha Pournima",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "बुद्ध पौर्णिमा"
+        }
+      },
+      {
+        "date": "2026-05-28",
+        "name_en": "Bakri Id (Id-Uz-Zuha)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "बकरी ईद"
+        }
+      },
+      {
+        "date": "2026-06-26",
+        "name_en": "Moharum",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "मोहरम"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Independence Day",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "स्वातंत्र्य दिन"
+        }
+      },
+      {
+        "date": "2026-08-15",
+        "name_en": "Parsi New Year (Shahenshahi)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "पारशी नववर्ष दिन"
+        }
+      },
+      {
+        "date": "2026-08-26",
+        "name_en": "Id-E-Milad",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "ईद-ए-मिलाद"
+        }
+      },
+      {
+        "date": "2026-09-14",
+        "name_en": "Ganesh Chaturthi",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "गणेश चतुर्थी"
+        }
+      },
+      {
+        "date": "2026-10-02",
+        "name_en": "Mahatma Gandhi Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "महात्मा गांधी जयंती"
+        }
+      },
+      {
+        "date": "2026-10-20",
+        "name_en": "Dasara",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "दसरा"
+        }
+      },
+      {
+        "date": "2026-11-08",
+        "name_en": "Diwali Amavasya (Laxmi Pujan)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "दिवाळी अमावस्या"
+        }
+      },
+      {
+        "date": "2026-11-10",
+        "name_en": "Diwali (Bali Pratipada)",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "दिवाळी (बलिप्रतिपदा)"
+        }
+      },
+      {
+        "date": "2026-11-24",
+        "name_en": "Guru Nanak Jayanti",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "गुरुनानक जयंती"
+        }
+      },
+      {
+        "date": "2026-12-25",
+        "name_en": "Christmas",
+        "name_kn": "",
+        "is_public_holiday": true,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "ख्रिसमस"
+        }
+      },
+      {
+        "date": "2026-11-11",
+        "name_en": "Bhaubeej",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "भाऊबीज"
+        }
+      },
+      {
+        "date": "2026-04-01",
+        "name_en": "Annual closing of Accounts for Commercial Banks",
+        "name_kn": "",
+        "is_public_holiday": false,
+        "description": "A Maharashtra public holiday.",
+        "names": {
+          "mr": "बँकांचा लेखाजोखा दिन"
         }
       }
     ]
