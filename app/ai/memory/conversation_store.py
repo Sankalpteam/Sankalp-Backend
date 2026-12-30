@@ -52,11 +52,6 @@ class ConversationStore:
         if connection.integrity_problems():
             raise database.IntegrityError("database foreign key integrity check failed")
 
-    @staticmethod
-    def _validate_integrity(connection: database.Connection) -> None:
-        if connection.integrity_problems():
-            raise database.IntegrityError("database foreign key integrity check failed")
-
     def _initialize(self) -> None:
         """Bring the schema up to date, then check it is sound.
 
