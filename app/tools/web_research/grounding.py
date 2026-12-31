@@ -87,25 +87,88 @@ def assess_grounding(answer: str, evidence: list[GroundedEvidence]) -> Grounding
     return GroundingQuality(True)
 
 
-def extract_sources(answer: str) -> list[GroundedEvidence]:
-    """Extract the deterministic source list for clients that render source cards."""
-    cleaned = answer.strip()
-    if not cleaned:
-        return []
+_SOURCES_HEADER = re.compile(
+    r"(?im)^[ \t]*(?:sources|ಮೂಲಗಳು|स्रोत)[ \t]*:[ \t]*$"
+)
+_MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
+_BARE_URL = re.compile(r"(https?://\S+)")
 
-    parts = re.split(r"\n\s*sources:\s*\n", cleaned, maxsplit=1, flags=re.IGNORECASE)
-    if len(parts) != 2:
+
+def _source_from_line(line: str) -> GroundedEvidence | None:
+    raw = line.strip()
+
+    if not raw:
+        return None
+
+    # A list marker is not part of the title: "1.", "1)", "-", "*" or a bullet.
+    raw = re.sub(r"^(?:\d+[.)]|[-*•])\s+", "", raw).strip()
+
+    markdown = _MARKDOWN_LINK.search(raw)
+
+    if markdown:
+        url = markdown.group(2).rstrip(".,;:")
+        title = markdown.group(1).strip()
+
+        if url:
+            return GroundedEvidence(title or url, url)
+
+    urls = _BARE_URL.findall(raw)
+
+    if not urls:
+        return None
+
+    url = urls[-1].rstrip(".,;:")
+    title = raw[: raw.rfind(url)].strip()
+    title = re.sub(r"[\s—–\-:|]+", " ", title).strip()
+
+    if not title:
+        title = url
+
+    return GroundedEvidence(title, url)
+
+
+def _split_sources_tail(answer: str) -> tuple[str, str] | None:
+    """Split at the last Sources header, so a malformed footer cannot hide a real one."""
+
+    cleaned = answer.strip()
+
+    if not cleaned:
+        return None
+
+    headers = list(_SOURCES_HEADER.finditer(cleaned))
+
+    if not headers:
+        return None
+
+    last = headers[-1]
+    return cleaned[: last.start()].rstrip(), cleaned[last.end():].strip()
+
+
+def extract_sources(answer: str) -> list[GroundedEvidence]:
+    """Extract the source list for clients that render source cards.
+
+    The deterministic footer is the primary shape, but a model may write bullets, a
+    markdown link or a bare URL under its Sources heading. All of those are real
+    citations the person can open, so all of them are kept.
+    """
+
+    tail = _split_sources_tail(answer)
+
+    if tail is None:
         return []
 
     sources: list[GroundedEvidence] = []
-    for line in parts[1].splitlines():
-        match = re.match(r"^\s*\d+\.\s+(.+?)\s+(?:—|–|-)\s+(https?://\S+)\s*$", line.strip(), flags=re.IGNORECASE)
-        if not match:
+    seen: set[str] = set()
+
+    for line in tail[1].splitlines():
+        item = _source_from_line(line)
+
+        if item is None or not item.url or item.url in seen:
             continue
-        title = match.group(1).strip()
-        url = match.group(2).rstrip(".,;:")
-        if title and url:
-            sources.append(GroundedEvidence(title, url))
+
+        seen.add(item.url)
+        sources.append(item)
+
     return sources
 
 
@@ -146,12 +209,17 @@ def append_sources(answer: str, evidence: list[GroundedEvidence]) -> str:
 
 
 def split_grounded_sources(answer: str) -> tuple[str, list[GroundedEvidence]]:
-    """Split a validated numbered Sources footer for chat clients."""
-    cleaned = answer.strip()
-    parts = re.split(r"\n\s*sources:\s*\n", cleaned, maxsplit=1, flags=re.IGNORECASE)
-    if len(parts) != 2:
+    """Split a Sources footer for chat clients; keep the answer if it cannot be parsed."""
+
+    tail = _split_sources_tail(answer)
+
+    if tail is None:
         return answer, []
+
+    cleaned = answer.strip()
     sources = extract_sources(cleaned)
+
     if not sources:
         return answer, []
-    return parts[0].rstrip(), sources
+
+    return tail[0], sources
