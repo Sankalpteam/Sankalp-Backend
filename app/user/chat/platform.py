@@ -295,7 +295,11 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
         quality = assess_answer(body.message, text)
         reply = text
 
-        if not quality.passed and str(quality.reason).startswith("freshness"):
+        if (
+            not streamed
+            and not quality.passed
+            and str(quality.reason).startswith("freshness")
+        ):
             # A live question (a price, the news) answered from memory has no sources, and the
             # answer was thrown away. Run the grounded search the question needs and answer
             # from its pages instead.
