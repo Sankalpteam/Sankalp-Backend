@@ -10,6 +10,7 @@ Docs: https://docs.sarvam.ai/api-reference/chat/chat-completions-v2
 from __future__ import annotations
 
 import json
+import re
 import logging
 import os
 from typing import Any, Callable
@@ -198,6 +199,41 @@ async def generate_sarvam_reply(
     return content.strip()
 
 
+_RAW_CALL_START = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\{")
+
+
+def _raw_tool_call(content: str, known: set[str]) -> tuple[str, Any] | None:
+    """A tool call the model wrote as text instead of as a tool_calls entry.
+
+    Sarvam sometimes answers with the call printed in the content - search_web({"query": "..."}) -
+    and that text was returned to the person as the answer. It is a call: run it. The call may
+    sit on its own line or before a sentence, so it is looked for anywhere in the text.
+    """
+
+    text = content or ""
+    decoder = json.JSONDecoder()
+
+    for match in _RAW_CALL_START.finditer(text):
+        name = match.group(1)
+
+        if name not in known:
+            continue
+
+        brace = text.index("{", match.start())
+
+        try:
+            arguments, after = decoder.raw_decode(text, brace)
+        except ValueError:
+            continue
+
+        rest = text[after:].lstrip()
+
+        if rest.startswith(")"):
+            return name, arguments
+
+    return None
+
+
 async def generate_sarvam_function_call_reply(
     message: str,
     *,
@@ -244,7 +280,30 @@ async def generate_sarvam_function_call_reply(
         if not calls:
             content = answer.get("content")
             if isinstance(content, str) and content.strip():
-                return content.strip()
+                known = {
+                    str(item.get("name") or "")
+                    for item in (declarations or [])
+                    if isinstance(item, dict)
+                }
+                raw_call = _raw_tool_call(content, known)
+
+                if raw_call is None:
+                    return content.strip()
+
+                name, arguments = raw_call
+                result = execute_tool(name, arguments)
+                if hasattr(result, "__await__"):
+                    result = await result
+
+                messages.append({"role": "assistant", "content": content.strip()})
+                messages.append(
+                    {
+                        "role": "tool",
+                        "name": name,
+                        "content": json.dumps(result, default=str),
+                    }
+                )
+                continue
             raise RuntimeError("Sarvam returned an empty answer")
 
         messages.append(answer)
