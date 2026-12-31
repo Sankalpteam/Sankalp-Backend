@@ -267,7 +267,11 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             # are gone. The last event carries the failure instead, and the client replaces
             # what it streamed with it.
             logger.error("Streaming answer failed: %s", exc)
-            failed = True
+
+            # Words are already on the screen: a failure sentence would replace them a moment
+            # later, which is the answer vanishing by itself. Keep what was sent.
+            if not streamed:
+                failed = True
 
         if failed:
             yield event(
