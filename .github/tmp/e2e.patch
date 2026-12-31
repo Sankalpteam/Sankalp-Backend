@@ -1,0 +1,136 @@
+diff --git a/app/ai/execution/tool_loop.py b/app/ai/execution/tool_loop.py
+index 4df762c..a34021f 100644
+--- a/app/ai/execution/tool_loop.py
++++ b/app/ai/execution/tool_loop.py
+@@ -886,7 +886,7 @@ async def run_tool_loop(
+     # the model, which truncated the JSON and lost the sources when snippets were long.
+     search_links: list[tuple[str, str]] = []
+ 
+-    async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
++    async def _execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+         # Tell the chat what is happening while it waits. A status line, not a tool call: the
+         # report only puts a small dict on this request's queue.
+         from app.ai.execution import progress
+@@ -1030,6 +1030,21 @@ async def run_tool_loop(
+             executed.append((name, str(result)[:limit]))
+         return result
+ 
++    async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
++        """Run one tool and then hand the status back to Thinking.
++
++        After a tool finishes the model is working again: it may call another tool or write
++        the answer. Without this report the tool's own status stayed on screen for that whole
++        wait, so the last thing the person saw was "Working…" or "Searching the web…" even
++        after the research was done.
++        """
++        try:
++            return await _execute_tool(name, arguments)
++        finally:
++            from app.ai.execution import progress as _progress
++
++            _progress.report("thinking")
++
+     # The instruction and the version that produced it, read fresh each turn so a rollback
+     # written to the override file takes effect on the next message rather than a redeploy.
+     _prompt_text, _prompt_version = prompt_registry.tool_instruction_with_version(
+@@ -1074,8 +1089,8 @@ async def run_tool_loop(
+             pass
+ 
+     try:
+-        # After the tools have run the model writes the answer; say so, or the last tool
+-        # status (Reading example.com...) stays on screen while it thinks.
++        # The turn starts as Thinking until a tool reports its own status. Each tool reports
++        # Thinking again when it finishes, so the last tool status does not stay on screen.
+         from app.ai.execution import progress as _progress
+ 
+         _progress.report("thinking")
+diff --git a/app/user/chat/chat.py b/app/user/chat/chat.py
+index 698dcd9..8426a42 100644
+--- a/app/user/chat/chat.py
++++ b/app/user/chat/chat.py
+@@ -763,6 +763,9 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
+             conversation_id,
+             [("user", body.message), ("assistant", reply_with_sources)],
+             user_id=user_id,
++            sources=[
++                {"title": source.title, "url": source.url} for source in web_sources
++            ],
+         )
+     except PermissionError as exc:
+         raise HTTPException(status_code=403, detail=str(exc)) from exc
+diff --git a/tests/ai/execution/test_tool_loop.py b/tests/ai/execution/test_tool_loop.py
+index 2d425b6..b9b21e8 100644
+--- a/tests/ai/execution/test_tool_loop.py
++++ b/tests/ai/execution/test_tool_loop.py
+@@ -1,3 +1,4 @@
++import asyncio
+ import json
+ 
+ import pytest
+@@ -299,6 +300,42 @@ def test_the_round_ceiling_allows_a_real_task():
+     assert tool_loop._max_tool_rounds() >= 8
+ 
+ 
++@pytest.mark.asyncio
++async def test_a_finished_tool_hands_the_status_back_to_thinking(monkeypatch) -> None:
++    """The tool's own status must not stay on screen while the model writes the answer."""
++    from app.ai.execution import progress
++
++    monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
++    queue: asyncio.Queue = asyncio.Queue()
++    token = progress.set_sink(queue)
++
++    async def fake_gemini(message, *, execute_tool, **kwargs):
++        await execute_tool("calculator", {"expression": "2+2"})
++        return "4"
++
++    async def fake_run_tool_async(name, payload, **kwargs):
++        return ToolResult(name=name, output="4", safe=True)
++
++    monkeypatch.setattr(
++        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake_gemini
++    )
++    monkeypatch.setattr(tool_loop, "run_tool_async", fake_run_tool_async)
++    try:
++        out = await tool_loop.run_tool_loop("u1", "c1", "what is 2+2", history=[])
++    finally:
++        progress.reset_sink(token)
++
++    events = []
++    while not queue.empty():
++        events.append(queue.get_nowait())
++    assert out == "4"
++    stages = [event["stage"] for event in events]
++    assert stages[0] == "thinking"
++    assert "working" in stages
++    # The last word after any tool belongs to the model again, never the tool.
++    assert stages[-2:] == ["working", "thinking"]
++
++
+ def test_the_tool_loop_has_a_logger():
+     """Every error path in the loop called logger.*, and logger was never defined.
+ 
+diff --git a/tests/web_research/test_chat_sources.py b/tests/web_research/test_chat_sources.py
+index 1148734..bec7181 100644
+--- a/tests/web_research/test_chat_sources.py
++++ b/tests/web_research/test_chat_sources.py
+@@ -18,10 +18,11 @@ def test_chat_returns_grounded_sources_and_persists_full_reply(monkeypatch) -> N
+         def recent(self, conversation_id: str, user_id: str = "") -> list[tuple[str, str]]:
+             return []
+ 
+-        def append(self, conversation_id, messages, user_id: str = "") -> None:
++        def append(self, conversation_id, messages, user_id: str = "", sources=None) -> None:
+             captured["conversation_id"] = conversation_id
+             captured["messages"] = messages
+             captured["user_id"] = user_id
++            captured["sources"] = sources
+ 
+     async def fake_generate_reply(message, *, history=None, document_context="", extra_system_instruction=""):
+         assert message == "What is the latest update?"
+@@ -60,3 +61,6 @@ def test_chat_returns_grounded_sources_and_persists_full_reply(monkeypatch) -> N
+     stored = captured["messages"]
+     assert stored[1][1].endswith("1. Official update — https://example.com/update")
+     assert captured["user_id"] == "user-one"
++    assert captured["sources"] == [
++        {"title": "Official update", "url": "https://example.com/update"}
++    ]
