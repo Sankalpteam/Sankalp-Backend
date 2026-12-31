@@ -44,6 +44,13 @@ def _inline(text: str) -> str:
         ),
         escaped,
     )
+    # Protect existing links from bare-url wrapping
+    protected: list[str] = []
+    def _protect(m: re.Match) -> str:
+        protected.append(m.group(0))
+        return f"__LINK_{len(protected) - 1}__"
+    escaped = re.sub(r'<a href="[^"]*">.*?</a>', _protect, escaped)
+
     escaped = _INLINE_CODE.sub(r"<code>\1</code>", escaped)
     escaped = _BOLD.sub(r"<strong>\1</strong>", escaped)
     escaped = _BARE_URL.sub(
@@ -54,6 +61,8 @@ def _inline(text: str) -> str:
         ),
         escaped,
     )
+    for i, orig in enumerate(protected):
+        escaped = escaped.replace(f"__LINK_{i}__", orig)
 
     return escaped.replace("\n", "<br/>")
 

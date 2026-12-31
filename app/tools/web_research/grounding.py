@@ -99,7 +99,7 @@ def extract_sources(answer: str) -> list[GroundedEvidence]:
 
     sources: list[GroundedEvidence] = []
     for line in parts[1].splitlines():
-        match = re.match(r"^\s*\d+\.\s+(.+?)\s+—\s+(https?://\S+)\s*$", line.strip(), flags=re.IGNORECASE)
+        match = re.match(r"^\s*\d+\.\s+(.+?)\s+(?:—|–|-)\s+(https?://\S+)\s*$", line.strip(), flags=re.IGNORECASE)
         if not match:
             continue
         title = match.group(1).strip()

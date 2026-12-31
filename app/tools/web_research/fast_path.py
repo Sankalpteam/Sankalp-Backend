@@ -172,7 +172,7 @@ async def _grounded_answer(
         return None
 
     lines = [answer, "", "Sources:"]
-    lines += [f"{index}. {title} - {url}" for index, (title, url) in enumerate(sources[:8], 1)]
+    lines += [f"{index}. {title} — {url}" for index, (title, url) in enumerate(sources[:8], 1)]
     return "\n".join(lines)
 
 
