@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from app.ai.execution import progress
 from app.ai.quality.answer_quality import assess_answer
-from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
+from app.ai.execution.account_context import without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
 from app.ai.execution.tool_loop import run_tool_loop
@@ -33,7 +33,7 @@ from app.user.plugins.inbuilt.emails.shared.email_tools import handle_email_chat
 from app.tools.web_research.grounding import split_grounded_sources
 from app.tools.web_research.fast_path import answer_instead_of_promise
 from app.channels.channel_common import is_source_dump
-from app.server.security.errors import REQUEST_FAILED_MESSAGE, provider_failure
+from app.server.security.errors import REQUEST_FAILED_MESSAGE
 
 logger = logging.getLogger("sankalpvibe.chat.stream")
 
@@ -161,10 +161,6 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             # door into the same model. A question it could not answer became either an
             # invented answer or "could not complete".
             _pending_email = get_pending_email_action(user_id, conversation_id)
-            email_owns_this = bool(
-                _pending_email
-                and str(_pending_email.get("integration_id") or "").casefold() != "github"
-            )
 
             # A GitHub write waiting on this conversation is resolved first: a bare
             # "ok create maadu" names no repository, so nothing else would reach it.
