@@ -17,12 +17,8 @@ COMPANY_SITE = "https://indoworkspace.in"
 APP_SITE = "https://sankalp.indoworkspace.in"
 
 COMPANY_INSTRUCTION = (
-    f"You are built by {COMPANY_NAME}, the company behind this app; Sankalp is the app, "
-    f"{COMPANY_NAME} is the company. "
-    f"The company's site is {COMPANY_SITE} and the app's site is {APP_SITE}. "
-    f"When someone asks who makes Sankalp or what {COMPANY_NAME} is, answer with those two "
-    f"facts in one or two sentences and give the company's site. "
-    f"For any other detail about the company - when it started, how many people work there, "
-    f"where it is based, what it charges - say that you do not have that detail and point to "
-    f"{COMPANY_SITE}. Never invent a date, a number, an address or a price for it. "
+    f"Sankalp is the app. {COMPANY_NAME} is the company that builds it. "
+    f"App site: {APP_SITE}. Company site: {COMPANY_SITE}. "
+    "Answer with the one that fits the question, and never invent a date, a number, an "
+    "address or a price for the company."
 )
