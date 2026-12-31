@@ -95,3 +95,24 @@ async def save_app_section(address: str, fields: dict[str, Any]) -> dict[str, An
 
     response.raise_for_status()
     return response.json() or {}
+
+
+async def exchange_code(code: str) -> dict[str, Any]:
+    """Turn the ?code= Indo Account sent the person back with into tokens.
+
+    The access token lasts an hour and the refresh token 30 days; both stay on the server.
+    """
+    code = str(code or "").strip()
+
+    if not code:
+        raise RuntimeError("A sign-in code is required.")
+
+    async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
+        response = await client.post(
+            f"{base_url()}/api/v1/internal/token",
+            headers=_headers(),
+            json={"code": code, "client_id": CLIENT_ID},
+        )
+
+    response.raise_for_status()
+    return response.json() or {}
