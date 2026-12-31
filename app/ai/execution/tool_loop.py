@@ -732,7 +732,7 @@ def _append_sources(answer: str, executed: list[tuple[str, str]]) -> str:
     if "sources:" in lowered or "ಮೂಲಗಳು" in text or "स्रोत" in text:
         return text
 
-    links: list[str] = []
+    links: list[tuple[str, str]] = []
 
     for name, output in executed:
         if name != "search_web":
@@ -747,14 +747,20 @@ def _append_sources(answer: str, executed: list[tuple[str, str]]) -> str:
 
         for row in rows:
             url = str(row.get("url") or "").strip()
+            title = str(row.get("title") or "").strip() or url
 
-            if url and url not in links:
-                links.append(url)
+            if url and all(url != seen for _, seen in links):
+                links.append((title, url))
 
     if not links:
         return text
 
-    return text.rstrip() + "\n\nSources:\n" + "\n".join(links[:5])
+    # The numbered "Title — url" line is the shape the source splitter reads. Bare URLs were
+    # left inside the answer text and the person saw the whole list under the reply.
+    footer = "\n".join(
+        f"{index}. {title} — {url}" for index, (title, url) in enumerate(links[:5], 1)
+    )
+    return text.rstrip() + "\n\nSources:\n" + footer
 
 
 async def run_tool_loop(
