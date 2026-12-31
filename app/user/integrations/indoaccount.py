@@ -116,3 +116,41 @@ async def exchange_code(code: str) -> dict[str, Any]:
 
     response.raise_for_status()
     return response.json() or {}
+
+
+async def refresh_tokens(refresh_token: str) -> dict[str, Any]:
+    """A new access token and a new refresh token. The one sent dies."""
+    refresh_token = str(refresh_token or "").strip()
+
+    if not refresh_token:
+        raise RuntimeError("A refresh token is required.")
+
+    async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
+        response = await client.post(
+            f"{base_url()}/api/v1/internal/token/refresh",
+            headers=_headers(),
+            json={"refresh_token": refresh_token, "client_id": CLIENT_ID},
+        )
+
+    response.raise_for_status()
+    return response.json() or {}
+
+
+async def token_is_valid(access_token: str) -> dict[str, Any] | None:
+    """Who this access token belongs to, or None when it is no longer valid."""
+    access_token = str(access_token or "").strip()
+
+    if not access_token:
+        return None
+
+    headers = dict(_headers())
+    headers["Authorization"] = f"Bearer {access_token}"
+
+    async with httpx.AsyncClient(timeout=_TIMEOUT_SECONDS) as client:
+        response = await client.get(f"{base_url()}/api/v1/internal/token", headers=headers)
+
+    if response.status_code == 401:
+        return None
+
+    response.raise_for_status()
+    return response.json() or None
