@@ -886,7 +886,7 @@ async def run_tool_loop(
     # the model, which truncated the JSON and lost the sources when snippets were long.
     search_links: list[tuple[str, str]] = []
 
-    async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    async def _execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         # Tell the chat what is happening while it waits. A status line, not a tool call: the
         # report only puts a small dict on this request's queue.
         from app.ai.execution import progress
@@ -1030,6 +1030,21 @@ async def run_tool_loop(
             executed.append((name, str(result)[:limit]))
         return result
 
+    async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        """Run one tool and then hand the status back to Thinking.
+
+        After a tool finishes the model is working again: it may call another tool or write
+        the answer. Without this report the tool's own status stayed on screen for that whole
+        wait, so the last thing the person saw was "Working…" or "Searching the web…" even
+        after the research was done.
+        """
+        try:
+            return await _execute_tool(name, arguments)
+        finally:
+            from app.ai.execution import progress as _progress
+
+            _progress.report("thinking")
+
     # The instruction and the version that produced it, read fresh each turn so a rollback
     # written to the override file takes effect on the next message rather than a redeploy.
     _prompt_text, _prompt_version = prompt_registry.tool_instruction_with_version(
@@ -1074,8 +1089,8 @@ async def run_tool_loop(
             pass
 
     try:
-        # After the tools have run the model writes the answer; say so, or the last tool
-        # status (Reading example.com...) stays on screen while it thinks.
+        # The turn starts as Thinking until a tool reports its own status. Each tool reports
+        # Thinking again when it finishes, so the last tool status does not stay on screen.
         from app.ai.execution import progress as _progress
 
         _progress.report("thinking")

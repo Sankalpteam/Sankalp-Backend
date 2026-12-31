@@ -763,6 +763,9 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
             conversation_id,
             [("user", body.message), ("assistant", reply_with_sources)],
             user_id=user_id,
+            sources=[
+                {"title": source.title, "url": source.url} for source in web_sources
+            ],
         )
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc

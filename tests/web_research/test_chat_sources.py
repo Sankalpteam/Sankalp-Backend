@@ -18,10 +18,11 @@ def test_chat_returns_grounded_sources_and_persists_full_reply(monkeypatch) -> N
         def recent(self, conversation_id: str, user_id: str = "") -> list[tuple[str, str]]:
             return []
 
-        def append(self, conversation_id, messages, user_id: str = "") -> None:
+        def append(self, conversation_id, messages, user_id: str = "", sources=None) -> None:
             captured["conversation_id"] = conversation_id
             captured["messages"] = messages
             captured["user_id"] = user_id
+            captured["sources"] = sources
 
     async def fake_generate_reply(message, *, history=None, document_context="", extra_system_instruction=""):
         assert message == "What is the latest update?"
@@ -60,3 +61,6 @@ def test_chat_returns_grounded_sources_and_persists_full_reply(monkeypatch) -> N
     stored = captured["messages"]
     assert stored[1][1].endswith("1. Official update — https://example.com/update")
     assert captured["user_id"] == "user-one"
+    assert captured["sources"] == [
+        {"title": "Official update", "url": "https://example.com/update"}
+    ]
