@@ -1033,6 +1033,12 @@ async def run_tool_loop(
             pass
 
     try:
+        # After the tools have run the model writes the answer; say so, or the last tool
+        # status (Reading example.com...) stays on screen while it thinks.
+        from app.ai.execution import progress as _progress
+
+        _progress.report("thinking")
+
         answer = await answer_model(message, **_shared)
         _record_usage()
 
