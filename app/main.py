@@ -367,9 +367,11 @@ app.include_router(page_router)
 app.include_router(platform_router, prefix="/api")
 app.include_router(observability_router, prefix="/api")
 from app.user.integrations.account_deleted import router as account_deleted_router
+from app.user.integrations.indo_login import router as indo_login_router
 
 app.include_router(memory_router, prefix="/api")
 app.include_router(account_deleted_router, prefix="/api")
+app.include_router(indo_login_router, prefix="/api")
 app.include_router(notifications_router, prefix="/api")
 app.include_router(capabilities_router, prefix="/api")
 app.include_router(agent_async_router, prefix="/api")
