@@ -718,21 +718,45 @@ async def dispatch_tool(
 
 
 
-def _append_sources(answer: str, executed: list[tuple[str, str]]) -> str:
+def _append_sources(
+    answer: str,
+    executed: list[tuple[str, str]],
+    source_links: Iterable[tuple[str, str]] = (),
+) -> str:
     """Put the links a search returned under the answer when the model left them out.
 
     The freshness check refuses a live answer with no source section, and the model does not
     always write one - more often on Sarvam. The links are already in the tool result, so the
     answer carries them either way.
+
+    ``source_links`` is the untruncated (title, url) list from the search tool. The fallback
+    below reads the tool output kept in ``executed``, which is cut for the model context and can
+    be too short to parse as JSON - long snippets used to drop every source on the floor.
     """
 
-    text = str(answer or "")
-    lowered = text.casefold()
+    from app.tools.web_research.grounding import extract_sources
 
-    if "sources:" in lowered or "ಮೂಲಗಳು" in text or "स्रोत" in text:
+    text = str(answer or "")
+
+    # The model already wrote a source list we can parse: keep its version.
+    if extract_sources(text):
         return text
 
     links: list[tuple[str, str]] = []
+    seen_urls: set[str] = set()
+
+    def add_link(url: object, title: object) -> None:
+        value = str(url or "").strip()
+
+        if not value or value in seen_urls:
+            return
+
+        seen_urls.add(value)
+        links.append((str(title or "").strip() or value, value))
+
+    # Prefer the structured list captured when the tool ran.
+    for title, url in source_links or ():
+        add_link(url, title)
 
     for name, output in executed:
         if name != "search_web":
@@ -746,14 +770,19 @@ def _append_sources(answer: str, executed: list[tuple[str, str]]) -> str:
         rows = ((data or {}).get("result") or {}).get("results") or []
 
         for row in rows:
-            url = str(row.get("url") or "").strip()
-            title = str(row.get("title") or "").strip() or url
-
-            if url and all(url != seen for _, seen in links):
-                links.append((title, url))
+            add_link(row.get("url"), row.get("title"))
 
     if not links:
         return text
+
+    # A Sources heading the parser could not read (a markdown list, bare URLs) would sit
+    # above the canonical one and read as two lists. Take that section out first.
+    headers = list(
+        re.finditer(r"(?im)^[ \t]*(?:sources|ಮೂಲಗಳು|स्रोत)[ \t]*:[ \t]*$", text)
+    )
+
+    if headers:
+        text = text[: headers[-1].start()].rstrip()
 
     # The numbered "Title — url" line is the shape the source splitter reads. Bare URLs were
     # left inside the answer text and the person saw the whole list under the reply.
@@ -853,6 +882,9 @@ async def run_tool_loop(
     # found instead of guessing. Before this, a Gemini failure mid-loop meant the tool had
     # run, the data existed, and the user got nothing.
     executed: list[tuple[str, str]] = []
+    # The search hits as (title, url), kept whole: executed is cut to 4,000 characters for
+    # the model, which truncated the JSON and lost the sources when snippets were long.
+    search_links: list[tuple[str, str]] = []
 
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         # Tell the chat what is happening while it waits. A status line, not a tool call: the
@@ -975,6 +1007,15 @@ async def run_tool_loop(
             result["message"] = tool_breaker.retry_hint(name, reason)
         if name in _EMAIL_WRITE_TOOLS and result.get("ok") is True:
             write_done["value"] = True
+        if name == "search_web" and result.get("ok"):
+            rows = ((result.get("result") or {}).get("results") or [])
+
+            for row in rows:
+                if isinstance(row, dict):
+                    search_links.append(
+                        (str(row.get("title") or "").strip(), str(row.get("url") or "").strip())
+                    )
+
         # A tool that says how its answer should read is believed. The model is asked to pass the text
         # on, not to reshape it: a list that arrives as a paragraph is a list somebody has to count, and
         # the tool knows its own shape better than a model reading raw fields does.
@@ -1122,7 +1163,7 @@ async def run_tool_loop(
         if executed and not all(_successful_tool_result(output) for _, output in executed):
             trace.close("tool_failed")
             return answer
-        answer = _append_sources(answer, executed)
+        answer = _append_sources(answer, executed, search_links)
         trace.close("ok" if executed else "no_tool")
         return answer
     except ModelBusyError:
@@ -1146,6 +1187,7 @@ async def run_tool_loop(
                 if checked != answer:
                     trace.failed("the answer was corrected against the tool results")
                     answer = checked
+            answer = _append_sources(answer, executed, search_links)
             trace.close("ok" if executed else "no_tool")
             return answer
         if any(not _successful_tool_result(output) for _, output in executed):
@@ -1170,6 +1212,7 @@ async def run_tool_loop(
         if checked != answer:
             trace.failed("the answer was corrected against the tool results")
             answer = checked
+        answer = _append_sources(answer, executed, search_links)
 
         trace.close("ok")
         logger.warning(
@@ -1195,6 +1238,7 @@ async def run_tool_loop(
                 # The provider reports its own rounds; there is no round_trip() to call here.
                 answer = await generate_sarvam_function_call_reply(message, **_shared)
                 if (answer or "").strip():
+                    answer = _append_sources(answer, executed, search_links)
                     trace.close("ok" if executed else "no_tool")
                     logger.warning("tool loop fell back to Sarvam after %s", failure)
                     return answer
