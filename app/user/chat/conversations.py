@@ -113,7 +113,7 @@ def _share_base_url(request: Request) -> str:
         host = request.url.netloc or request.headers.get("host", "")
 
     if not host:
-        return "https://indooneai.duckdns.org/share"
+        return "https://api.sankalp.indoworkspace.in/share"
 
     return f"{scheme}://{host}/share"
 
