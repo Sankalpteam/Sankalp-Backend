@@ -39,6 +39,9 @@ _WEB_APP_ORIGINS = (
     # and the certificate are being put in place, so the deploy that adds one never has to
     # be the deploy that removes the other.
     "https://sankalp.indoworkspace.in",
+    "https://www.sankalp.indoworkspace.in",
+    "https://indoworkspace.in",
+    "https://www.indoworkspace.in",
 )
 
 # Kept for the tests and for anything that still reads a single origin.
