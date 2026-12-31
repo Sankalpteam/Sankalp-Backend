@@ -51,6 +51,14 @@ _SOURCE_MARKERS = (
 _CURRENT_MARKERS = (
     "latest",
     "today",
+    # The same question in an Indian language, native or romanized: an English-only list let a
+    # Kannada "evattina gold rate" skip the check and come back with no sources at all.
+    "evattu", "ivattu", "evattina", "ivattina", "indu", "ivathu",
+    "ಇವತ್ತು", "ಇಂದು", "ಈಗ", "ಇತ್ತೀಚಿನ",
+    "aaj", "aajka", "abhi", "आज", "ताज़ा",
+    "innu", "இன்று", "இப்போது",
+    "ee roju", "ఈరోజు", "ipudu",
+    "innale", "ഇന്ന്", "akhon", "এখন", "আজ",
     "current",
     "currently",
     "recent",
