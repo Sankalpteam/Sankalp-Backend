@@ -281,10 +281,14 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
 
         # A promise is not an answer on the web either. Run the search the model promised,
         # and replace a raw research block with a written answer.
-        replacement = await answer_instead_of_promise(text, body.message, history=history)
-        if replacement:
-            text = replacement
-        if is_source_dump(text):
+        # Only before anything was shown: a replacement after the words are on screen is the
+        # answer changing under the person, and the second text is not what they started
+        # reading.
+        if not streamed:
+            replacement = await answer_instead_of_promise(text, body.message, history=history)
+            if replacement:
+                text = replacement
+        if not streamed and is_source_dump(text):
             from app.tools.web_research.fast_path import web_research_answer
 
             text = await web_research_answer(body.message, history=history, force=True) or text
