@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.user.integrations.indoaccount import exchange_code
+from app.user.integrations.token_store import save_tokens
 
 logger = logging.getLogger("sankalpvibe.auth")
 
@@ -37,6 +38,13 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
 
     if not tokens.get("access_token"):
         raise HTTPException(status_code=401, detail="That sign-in is no longer valid.")
+
+    address = tokens.get("user_id") or tokens.get("eyemail_id") or ""
+
+    try:
+        save_tokens(address, tokens)
+    except Exception as error:
+        logger.error("The sign-in tokens could not be stored: %s", error)
 
     return {
         "signed_in": True,

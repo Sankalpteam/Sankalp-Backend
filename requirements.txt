@@ -21,3 +21,4 @@ defusedxml>=0.7,<1.0
 # Starlette needs this to parse a form, and /voice/transcribe parses one to receive audio. It was
 # not declared, so a fresh deploy raised AssertionError on every call to that endpoint.
 python-multipart>=0.0.9,<0.1
+firebase-admin==6.6.0
