@@ -15,7 +15,7 @@ def test_tool_instruction_does_not_repeat_the_answer_rules(monkeypatch) -> None:
     text, version = prompt_registry.tool_instruction_with_version("Today is a day.")
 
     assert ANSWER_SYSTEM_INSTRUCTION not in text
-    assert "You have eight tools" in text
+    assert "You have these tools" in text
     assert "Today is a day." in text
     assert f"Prompt version: {version}." in text
 

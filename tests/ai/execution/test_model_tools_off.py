@@ -33,7 +33,7 @@ def test_core_prompt_mentions_eight_tools_and_no_plugins(monkeypatch) -> None:
     _off(monkeypatch)
 
     prompt = tool_system_instruction()
-    assert "You have eight tools" in prompt
+    assert "You have these tools" in prompt
     for word in ("github", "gmail", "zoho", "instagram", "email", "repository", "branch"):
         assert word not in prompt.lower()
 

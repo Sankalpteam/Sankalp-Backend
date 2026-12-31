@@ -37,7 +37,7 @@ def test_core_prompt_names_current_time_and_supports_any_language(monkeypatch) -
     _off(monkeypatch)
 
     prompt = tool_system_instruction()
-    assert "You have eight tools" in prompt
+    assert "You have these tools" in prompt
     assert "current_time" in prompt
     for word in (
         "github", "gmail", "zoho", "instagram", "email",
