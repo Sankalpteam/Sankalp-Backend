@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 import pytest
@@ -297,6 +298,42 @@ def test_an_indian_language_message_sees_the_same_tools_as_an_english_one():
 def test_the_round_ceiling_allows_a_real_task():
     """Six rounds cut the model off mid-task: read, find, open, answer is four before the answer."""
     assert tool_loop._max_tool_rounds() >= 8
+
+
+@pytest.mark.asyncio
+async def test_a_finished_tool_hands_the_status_back_to_thinking(monkeypatch) -> None:
+    """The tool's own status must not stay on screen while the model writes the answer."""
+    from app.ai.execution import progress
+
+    monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
+    queue: asyncio.Queue = asyncio.Queue()
+    token = progress.set_sink(queue)
+
+    async def fake_gemini(message, *, execute_tool, **kwargs):
+        await execute_tool("calculator", {"expression": "2+2"})
+        return "4"
+
+    async def fake_run_tool_async(name, payload, **kwargs):
+        return ToolResult(name=name, output="4", safe=True)
+
+    monkeypatch.setattr(
+        "app.ai.gateway.gemini_service.generate_gemini_function_call_reply", fake_gemini
+    )
+    monkeypatch.setattr(tool_loop, "run_tool_async", fake_run_tool_async)
+    try:
+        out = await tool_loop.run_tool_loop("u1", "c1", "what is 2+2", history=[])
+    finally:
+        progress.reset_sink(token)
+
+    events = []
+    while not queue.empty():
+        events.append(queue.get_nowait())
+    assert out == "4"
+    stages = [event["stage"] for event in events]
+    assert stages[0] == "thinking"
+    assert "working" in stages
+    # The last word after any tool belongs to the model again, never the tool.
+    assert stages[-2:] == ["working", "thinking"]
 
 
 def test_the_tool_loop_has_a_logger():
