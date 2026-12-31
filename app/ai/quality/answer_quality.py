@@ -117,6 +117,22 @@ def assess_answer(question: str, answer: str) -> AnswerQuality:
         # plus at least one real URL. Meta questions about how research should work
         # are guidance requests, not claims about current facts.
         lowered_answer = answer.casefold()
+
+        # An answer that says plainly it could not verify the current fact is honest, not
+        # unsupported: the search came back empty and the model said so instead of guessing.
+        if any(
+            phrase in lowered_answer
+            for phrase in (
+                "could not be verified",
+                "couldn't be verified",
+                "cannot be verified",
+                "could not find",
+                "verify ಆಗಲಿಲ್ಲ",
+                "ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ",
+            )
+        ):
+            return AnswerQuality(True)
+
         if not any(
             marker in lowered_answer or marker in answer for marker in _SOURCE_MARKERS
         ):
