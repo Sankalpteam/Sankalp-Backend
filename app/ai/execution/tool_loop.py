@@ -849,6 +849,21 @@ async def run_tool_loop(
     executed: list[tuple[str, str]] = []
 
     async def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        # Tell the chat what is happening while it waits. A status line, not a tool call: the
+        # report only puts a small dict on this request's queue.
+        from app.ai.execution import progress
+
+        if name == "search_web":
+            progress.report("searching", detail=str(arguments.get("query") or "")[:80])
+        elif name == "web_fetch_page":
+            host = str(arguments.get("url") or "").split("//")[-1].split("/")[0]
+            if host:
+                progress.report(
+                    "reading", site=host, icon=f"https://{host}/favicon.ico"
+                )
+        else:
+            progress.report("working", detail=name)
+
         # A tool from a person's own MCP server. Dispatched before anything else, because
         # resolve_collapsed knows only the built-in names and would rewrite it.
         if name.startswith(MCP_PREFIX):

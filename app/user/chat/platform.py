@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
+from app.ai.execution import progress
 from app.ai.quality.answer_quality import assess_answer
 from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
@@ -149,6 +150,9 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
     # become the endpoint where that comes back. Its answer is deterministic, so it is sent
     # as one chunk - there is nothing to reveal gradually.
     tool_reply: str | None = None
+    tool_task: asyncio.Task | None = None
+    _progress_sink: asyncio.Queue = asyncio.Queue()
+    _progress_token = None
     if user_id:
         try:
             # The same executors, in the same order, as /api/chat. Each one exists there
@@ -191,9 +195,15 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             # stays above is the pending-action state, which no model can route.
 
             if tool_reply is None:
-                tool_reply = await run_tool_loop(
-                    user_id, conversation_id, body.message, history=history,
-                    extra_system_instruction=accounts, surface="stream",
+                # The loop runs as a task so its progress can be sent while it works: the
+                # client shows what the server is doing instead of three fixed lines.
+                _progress_sink = asyncio.Queue()
+                _progress_token = progress.set_sink(_progress_sink)
+                tool_task = asyncio.create_task(
+                    run_tool_loop(
+                        user_id, conversation_id, body.message, history=history,
+                        extra_system_instruction=accounts, surface="stream",
+                    )
                 )
         except Exception:
             logger.exception("Sankalp streaming tool routing failed")
@@ -211,7 +221,27 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
         return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
     async def events():
+        nonlocal tool_reply
+
         yield event({"type": "meta", "conversation_id": conversation_id})
+
+        if tool_task is not None:
+            while True:
+                try:
+                    yield event(_progress_sink.get_nowait())
+                    continue
+                except asyncio.QueueEmpty:
+                    pass
+                if tool_task.done():
+                    break
+                await asyncio.sleep(0.05)
+            try:
+                tool_reply = await tool_task
+            except Exception:
+                logger.exception("Sankalp streaming tool routing failed")
+                tool_reply = None
+            finally:
+                progress.reset_sink(_progress_token)
 
         text = ""
         failed = False
