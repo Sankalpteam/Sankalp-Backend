@@ -213,15 +213,11 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
             tool_reply = None
 
     # The same rule as /api/chat: a failed tool hands its reason to the model.
-    tool_failure = take_tool_failure()
-    if tool_failure:
-        accounts = f"{accounts} {failure_line(tool_failure)}".strip()
-
     def event(payload: dict) -> str:
         return f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
 
     async def events():
-        nonlocal tool_reply
+        nonlocal tool_reply, accounts
 
         yield event({"type": "meta", "conversation_id": conversation_id})
 
@@ -242,6 +238,11 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                 tool_reply = None
             finally:
                 progress.reset_sink(_progress_token)
+
+        # The failure line is read after the loop has run: read before, it was always empty.
+        tool_failure = take_tool_failure()
+        if tool_failure:
+            accounts = f"{accounts} {failure_line(tool_failure)}".strip()
 
         text = ""
         failed = False
