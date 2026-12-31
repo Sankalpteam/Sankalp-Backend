@@ -8,6 +8,7 @@ incrementing key and the schema introspection - now ask the seam instead.
 
 from __future__ import annotations
 
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -95,7 +96,13 @@ class ConversationStore:
             raise PermissionError("conversation belongs to another user")
         return requested
 
-    def append(self, conversation_id: str, messages: Iterable[tuple[str, str]], user_id: str | None = None) -> None:
+    def append(
+        self,
+        conversation_id: str,
+        messages: Iterable[tuple[str, str]],
+        user_id: str | None = None,
+        sources: list[dict[str, str]] | None = None,
+    ) -> None:
         rows = list(messages)
         if not conversation_id:
             raise ValueError("conversation_id cannot be empty")
@@ -117,9 +124,25 @@ class ConversationStore:
             self._assert_owner(current, normalized_user_id)
             if current["status"] == "closed":
                 raise ValueError("conversation is closed")
+            # The sources belong to the answer, so they go on the last assistant row of this
+            # batch; the other rows carry none.
+            stored_sources = json.dumps(sources, ensure_ascii=False) if sources else None
+
+            payload = []
+            for index, (role, content) in enumerate(rows):
+                last_assistant = index == len(rows) - 1 and role == "assistant"
+                payload.append(
+                    (
+                        conversation_id,
+                        role,
+                        content.strip(),
+                        stored_sources if last_assistant else None,
+                    )
+                )
+
             connection.executemany(
-                "INSERT INTO messages(conversation_id, role, content) VALUES (?, ?, ?)",
-                [(conversation_id, role, content.strip()) for role, content in rows],
+                "INSERT INTO messages(conversation_id, role, content, sources) VALUES (?, ?, ?, ?)",
+                payload,
             )
             connection.execute("UPDATE conversations SET updated_at=CURRENT_TIMESTAMP WHERE conversation_id=?", (conversation_id,))
             if self.max_messages is not None:

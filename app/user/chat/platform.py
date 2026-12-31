@@ -314,6 +314,9 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                 conversation_id,
                 [("user", body.message), ("assistant", reply)],
                 user_id=user_id,
+                sources=[
+                    {"title": source.title, "url": source.url} for source in web_sources
+                ],
             )
         except (ValueError, PermissionError) as exc:
             logger.warning("Streaming answer could not be stored: %s", exc)
