@@ -15,7 +15,8 @@ VOICE_SOURCE = Path(__file__).resolve().parents[3] / "app" / "user" / "vibe" / "
 
 def test_the_answer_path_names_the_assistant() -> None:
     assert ANSWER_SYSTEM_INSTRUCTION.startswith("You are Sankalp.")
-    assert "if asked who you are, say Sankalp" in ANSWER_SYSTEM_INSTRUCTION
+    assert "If asked who you are" in ANSWER_SYSTEM_INSTRUCTION
+    assert "Sankalp 105B" in ANSWER_SYSTEM_INSTRUCTION
 
 
 def test_the_tool_path_carries_the_same_identity() -> None:
