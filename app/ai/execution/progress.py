@@ -20,7 +20,12 @@ def set_sink(queue: "asyncio.Queue[dict[str, Any]] | None"):
 
 
 def reset_sink(token) -> None:
-    _sink.reset(token)
+    """Reset the sink. A token from another context cannot be reset, so it falls back."""
+
+    try:
+        _sink.reset(token)
+    except ValueError:
+        _sink.set(None)
 
 
 def report(stage: str, detail: str = "", site: str = "", icon: str = "") -> None:
