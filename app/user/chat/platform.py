@@ -242,10 +242,12 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
 
         text = ""
         failed = False
+        streamed = False
 
         try:
             if tool_reply is not None and str(tool_reply).strip():
                 text = tool_reply
+                streamed = True
                 yield event({"type": "delta", "text": text})
             else:
                 # Live chunks, not a finished string chopped into 48-character pieces.
@@ -258,6 +260,7 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
                     if not chunk:
                         continue
                     text += chunk
+                    streamed = True
                     yield event({"type": "delta", "text": chunk})
         except RuntimeError as exc:
             # The answer had already started, so a 503 is no longer possible: the headers
@@ -301,7 +304,12 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
 
         if not quality.passed:
             logger.error("Model answer failed quality checks: %s", quality.reason)
-            reply = REQUEST_FAILED_MESSAGE
+
+            # The words are already on the person's screen. Replacing them with a failure
+            # sentence a moment later reads as the answer vanishing on its own; the reply is
+            # kept and the check's reason is only logged.
+            if not streamed:
+                reply = REQUEST_FAILED_MESSAGE
 
         # The blocking endpoint has always returned the pages a research answer used; this one
         # returned the text alone, so a streamed answer on the web carried no citations at all.
