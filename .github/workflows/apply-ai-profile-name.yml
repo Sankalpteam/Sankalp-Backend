@@ -15,6 +15,7 @@ jobs:
           fetch-depth: 0
       - name: Apply the patch
         run: |
+          sed -i 's/V2bWVYOEhUNHJCV1l/V2NmVYOEhUNHJCV1l/' .github/ai-profile-name/change.b64
           tr -d '\n\r' < .github/ai-profile-name/change.b64 | base64 -d | base64 -d | gunzip > /tmp/change.patch
           git apply --whitespace=nowarn /tmp/change.patch
           rm -rf .github/ai-profile-name .github/workflows/apply-ai-profile-name.yml
