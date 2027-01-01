@@ -1,5 +1,6 @@
 import asyncio
 
+from app.server.security.auth import extract_principal
 from app.user.integrations import indo_login
 
 
@@ -16,6 +17,8 @@ def _tokens(**overrides):
 
 
 def test_callback_creates_firebase_sign_in(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+
     async def fake_exchange(code: str):
         assert code == "TESTCODE123456"
         return _tokens()
@@ -38,9 +41,13 @@ def test_callback_creates_firebase_sign_in(monkeypatch) -> None:
     assert result["full_name"] == "Test User"
     assert result["firebase_uid"] == "firebase-uid-1"
     assert result["firebase_token"] == "custom-token-1"
+    # The fallback session token uses the same uid when Firebase succeeded.
+    assert extract_principal(f"Bearer {result['session_token']}") == "firebase-uid-1"
 
 
 def test_callback_still_signs_in_when_firebase_is_not_configured(monkeypatch, caplog) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+
     async def fake_exchange(code: str):
         return _tokens()
 
@@ -59,6 +66,31 @@ def test_callback_still_signs_in_when_firebase_is_not_configured(monkeypatch, ca
     assert result["firebase_uid"] == ""
     assert result["firebase_token"] == ""
     assert "The Firebase sign-in could not be created" in caplog.text
+    # Chat still gets a working bearer token, keyed by the Indo Account address.
+    assert extract_principal(f"Bearer {result['session_token']}") == "tester@example.com"
+
+
+def test_callback_logs_when_session_secret_is_missing(monkeypatch, caplog) -> None:
+    monkeypatch.delenv("INDOONE_AUTH_SECRET", raising=False)
+
+    async def fake_exchange(code: str):
+        return _tokens()
+
+    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
+    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        indo_login,
+        "_firebase_sign_in",
+        lambda email, full_name="": ("firebase-uid-1", "custom-token-1"),
+    )
+
+    result = asyncio.run(
+        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
+    )
+
+    assert result["signed_in"] is True
+    assert result["session_token"] == ""
+    assert "backend session token could not be created" in caplog.text
 
 
 def test_firebase_sign_in_creates_missing_user(monkeypatch) -> None:

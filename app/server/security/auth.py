@@ -31,6 +31,76 @@ def _max_token_age_seconds() -> int:
     return _bounded_int("INDOONE_AUTH_TOKEN_MAX_AGE", _DEFAULT_TOKEN_AGE_SECONDS, minimum=60, maximum=86_400)
 
 
+# A browser session lasts longer than one chat request. The short-lived token above is kept as
+# it was; the session token the sign-in callback hands the web is separate and lasts 30 days.
+_DEFAULT_SESSION_TOKEN_AGE_SECONDS = 30 * 24 * 3600
+_SESSION_TOKEN_PREFIX = "sankalpsession1"
+
+
+def _session_token_max_age_seconds() -> int:
+    return _bounded_int(
+        "INDOONE_SESSION_TOKEN_MAX_AGE",
+        _DEFAULT_SESSION_TOKEN_AGE_SECONDS,
+        minimum=3_600,
+        maximum=90 * 24 * 3600,
+    )
+
+
+def _session_signing_key() -> bytes:
+    return hmac.new(_secret(), b"sankalp-session-token-v1", hashlib.sha256).digest()
+
+
+def _encode_part(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+
+
+def issue_session_token(user_id: str, *, now: int | None = None) -> str:
+    """A signed browser session token, used when a Firebase ID token is not available.
+
+    The sign-in callback hands this to the web with the Firebase custom token. Chat and the
+    other backend calls accept it the same way they accept a Firebase ID token, so a failed or
+    unavailable Firebase Admin setup no longer leaves the person signed in with no way to send
+    a message.
+    """
+    principal = _validate_principal(str(user_id or ""))
+    issued_at = int(time.time() if now is None else now)
+    encoded_user = _encode_part(principal.encode("utf-8"))
+    encoded_timestamp = _encode_part(str(issued_at).encode("ascii"))
+    payload = f"{_SESSION_TOKEN_PREFIX}.{encoded_user}.{encoded_timestamp}".encode("ascii")
+    signature = hmac.new(_session_signing_key(), payload, hashlib.sha256).digest()
+    return f"{_SESSION_TOKEN_PREFIX}.{encoded_user}.{encoded_timestamp}.{_encode_part(signature)}"
+
+
+def _verify_session_token(token: str) -> str:
+    parts = token.split(".")
+
+    if len(parts) != 4 or parts[0] != _SESSION_TOKEN_PREFIX:
+        raise ValueError("invalid bearer token")
+
+    _, encoded_user, encoded_timestamp, encoded_signature = parts
+
+    try:
+        user_id = _decode_part(encoded_user).decode("utf-8")
+        issued_at = int(_decode_part(encoded_timestamp).decode("ascii"))
+        signature = _decode_part(encoded_signature)
+    except (ValueError, UnicodeDecodeError, base64.binascii.Error) as exc:
+        raise ValueError("invalid bearer token") from exc
+
+    user_id = _validate_principal(user_id)
+    age = int(time.time()) - issued_at
+
+    if age < -_clock_skew_seconds() or age > _session_token_max_age_seconds():
+        raise ValueError("expired bearer token")
+
+    payload = f"{_SESSION_TOKEN_PREFIX}.{encoded_user}.{encoded_timestamp}".encode("ascii")
+    expected = hmac.new(_session_signing_key(), payload, hashlib.sha256).digest()
+
+    if not hmac.compare_digest(signature, expected):
+        raise ValueError("invalid bearer signature")
+
+    return user_id
+
+
 def _clock_skew_seconds() -> int:
     return _bounded_int("INDOONE_AUTH_CLOCK_SKEW", _DEFAULT_CLOCK_SKEW_SECONDS, minimum=0, maximum=300)
 
@@ -229,6 +299,9 @@ def extract_principal(authorization: str) -> str:
     if scheme.lower() != "bearer" or not token.strip():
         raise ValueError("bearer authentication required")
     token = token.strip()
+
+    if token.startswith(_SESSION_TOKEN_PREFIX + "."):
+        return _verify_session_token(token)
 
     try:
         return _verify_firebase_token(token)
