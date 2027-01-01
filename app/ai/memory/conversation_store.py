@@ -46,7 +46,10 @@ class ConversationStore:
         ):
             from app.user.integrations.token_store import firebase_configured
 
-            if firebase_configured():
+            # Chat is kept on the server's own database. Firestore is used only when it is
+            # asked for by name, so a configured service account no longer moves a person's
+            # history off the disk on its own.
+            if os.getenv("INDOONE_CONVERSATION_STORE", "").strip().lower() == "firestore" and firebase_configured():
                 try:
                     from app.ai.memory.firestore_conversations import FirestoreConversationStore
 
