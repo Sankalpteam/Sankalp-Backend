@@ -1,3 +1,4 @@
+# Applies the Firebase session patch once, then removes itself.
 name: Apply Firebase session fix
 on:
   push:
