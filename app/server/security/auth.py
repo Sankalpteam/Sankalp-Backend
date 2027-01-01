@@ -74,7 +74,11 @@ def _validate_principal(user_id: str) -> str:
     return normalized
 
 
-_FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "indoone").strip() or "indoone"
+# Both project ids this app has used. The Android app and the web both sign in to
+# sankalp-2140d, while older deployments set FIREBASE_PROJECT_ID=indoone. Accepting only the
+# configured one rejected every real browser ID token with "invalid audience". Any project id
+# added through FIREBASE_PROJECT_ID is also accepted.
+_FIREBASE_PROJECT_IDS = frozenset({"indoone", "sankalp-2140d"})
 _FIREBASE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
 _FIREBASE_CERT_CACHE: dict[str, Any] = {}
 _FIREBASE_CERT_CACHE_EXPIRES_AT = 0.0
@@ -173,8 +177,13 @@ def _verify_firebase_token(token: str) -> str:
         raise ValueError("invalid firebase token signature") from exc
 
     now = int(time.time())
-    issuer = f"https://securetoken.google.com/{_FIREBASE_PROJECT_ID}"
-    if payload.get("aud") != _FIREBASE_PROJECT_ID or payload.get("iss") != issuer:
+    project_id = payload.get("aud")
+    allowed_projects = set(_FIREBASE_PROJECT_IDS)
+    configured_project = os.getenv("FIREBASE_PROJECT_ID", "").strip()
+    if configured_project:
+        allowed_projects.add(configured_project)
+    issuer = f"https://securetoken.google.com/{project_id}"
+    if project_id not in allowed_projects or payload.get("iss") != issuer:
         raise ValueError("invalid firebase token audience or issuer")
 
     subject = payload.get("sub")

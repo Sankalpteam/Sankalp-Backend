@@ -14,6 +14,22 @@ logger = logging.getLogger("sankalpvibe.auth")
 _app = None
 
 
+def firebase_app():
+    """The Firebase Admin app, built once from the service account file."""
+    import firebase_admin
+    from firebase_admin import credentials
+
+    if firebase_admin._apps:
+        return firebase_admin.get_app()
+
+    path = os.getenv("INDOONE_FIREBASE_CREDENTIALS", "").strip()
+
+    if not path:
+        raise RuntimeError("INDOONE_FIREBASE_CREDENTIALS is not configured.")
+
+    return firebase_admin.initialize_app(credentials.Certificate(path))
+
+
 def _firestore():
     """The Firestore client, built once from the service account file."""
     global _app
@@ -21,16 +37,9 @@ def _firestore():
     if _app is not None:
         return _app
 
-    path = os.getenv("INDOONE_FIREBASE_CREDENTIALS", "").strip()
+    firebase_app()
 
-    if not path:
-        raise RuntimeError("INDOONE_FIREBASE_CREDENTIALS is not configured.")
-
-    import firebase_admin
-    from firebase_admin import credentials, firestore
-
-    if not firebase_admin._apps:
-        firebase_admin.initialize_app(credentials.Certificate(path))
+    from firebase_admin import firestore
 
     _app = firestore.client()
     return _app

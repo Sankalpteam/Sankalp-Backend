@@ -6,17 +6,61 @@ the identity goes back to the caller; the tokens stay on the server.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from app.user.integrations.indoaccount import exchange_code
-from app.user.integrations.token_store import save_tokens
+from app.user.integrations.token_store import firebase_app, save_tokens
 
 logger = logging.getLogger("sankalpvibe.auth")
 
 router = APIRouter(tags=["auth"])
+
+
+def _firebase_sign_in(email: str, full_name: str = "") -> tuple[str, str]:
+    """Find or create the Firebase Authentication user and return (uid, custom token).
+
+    Indo Account holds the login identity, but the app, chat and Firestore all use a
+    Firebase session. Without a real Firebase user the browser had no email and no ID
+    token, so sending a message failed and the profile showed no address.
+    """
+    from firebase_admin import auth as firebase_auth
+
+    firebase_app()
+    display_name = str(full_name or "").strip() or None
+
+    try:
+        user = firebase_auth.get_user_by_email(email)
+    except firebase_auth.UserNotFoundError:
+        try:
+            user = firebase_auth.create_user(
+                email=email,
+                email_verified=True,
+                display_name=display_name,
+            )
+        except firebase_auth.EmailAlreadyExistsError:
+            user = firebase_auth.get_user_by_email(email)
+
+    updates: dict[str, object] = {}
+
+    if not getattr(user, "email_verified", False):
+        updates["email_verified"] = True
+
+    if display_name and not str(getattr(user, "display_name", "") or "").strip():
+        updates["display_name"] = display_name
+
+    if updates:
+        user = firebase_auth.update_user(user.uid, **updates)
+
+    custom_token = firebase_auth.create_custom_token(user.uid)
+
+    if isinstance(custom_token, bytes):
+        custom_token = custom_token.decode("utf-8")
+
+    return str(user.uid), str(custom_token)
 
 
 class CodeBody(BaseModel):
@@ -46,15 +90,30 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
         )
         raise HTTPException(status_code=401, detail="That sign-in is no longer valid.")
 
-    address = tokens.get("user_id") or tokens.get("eyemail_id") or ""
+    address = str(tokens.get("user_id") or tokens.get("eyemail_id") or "").strip().lower()
+    full_name = str(tokens.get("full_name") or "").strip()
 
     try:
         save_tokens(address, tokens)
     except Exception as error:
         logger.error("The sign-in tokens could not be stored: %s", error)
 
+    firebase_uid = ""
+    firebase_token = ""
+
+    if "@" in address:
+        try:
+            firebase_uid, firebase_token = await asyncio.to_thread(
+                _firebase_sign_in, address, full_name
+            )
+        except Exception as error:
+            logger.error("The Firebase sign-in could not be created: %s", error)
+
     return {
         "signed_in": True,
-        "user_id": tokens.get("user_id") or tokens.get("eyemail_id") or "",
-        "full_name": tokens.get("full_name") or "",
+        "user_id": dict(tokens).get("user_id") or dict(tokens).get("eyemail_id") or "",
+        "full_name": full_name,
+        "email": address,
+        "firebase_uid": firebase_uid,
+        "firebase_token": firebase_token,
     }

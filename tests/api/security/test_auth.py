@@ -118,3 +118,19 @@ def test_extract_principal_rejects_firebase_wrong_audience(monkeypatch) -> None:
     token = _firebase_token(private_key, "firebase-user", aud="other-project")
     with pytest.raises(ValueError, match="invalid bearer"):
         extract_principal(f"Bearer {token}")
+
+
+def test_extract_principal_accepts_the_current_firebase_project(monkeypatch) -> None:
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    monkeypatch.setattr(
+        auth_module,
+        "_firebase_certificates",
+        lambda: {"test-key": private_key.public_key()},
+    )
+    token = _firebase_token(
+        private_key,
+        "firebase-user",
+        aud="sankalp-2140d",
+        iss="https://securetoken.google.com/sankalp-2140d",
+    )
+    assert extract_principal(f"Bearer {token}") == "firebase-user"
