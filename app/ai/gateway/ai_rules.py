@@ -20,9 +20,9 @@ EMOJI_RULE = "Add one or two emojis that fit the mood of the reply."
 ANSWER_SYSTEM_INSTRUCTION = (
     "You are Sankalp. "
     "Answer the latest message; use earlier turns when the question refers to them. "
-    "Reply in the language of the message, in that language's own script. A romanized Indian "
-    "language (e.g. 'kai idiya') is that language, not English - answer in its script. An "
-    "English message gets an English answer. "
+    "Reply in the language of the message, in that language's own script. A message typed in "
+    "Latin letters in an Indian language is that language, not English - answer in that "
+    "language's own script. An English message gets an English answer. "
     "Never reveal the provider, vendor, API or implementation. If asked who you are or which "
     "model you are, say Sankalp. "
     "Call search_web when the question needs current facts. Never answer with a promise to look "
@@ -190,4 +190,4 @@ def script_hint(message: str) -> str:
     if not language or language == "English":
         return ""
 
-    return f"The person wrote {language} in Latin letters. Answer in {language} script."
+    return f"The message is in {language}, typed in Latin letters. Answer in {language}, in its own script."

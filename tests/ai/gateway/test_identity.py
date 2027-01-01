@@ -59,7 +59,7 @@ def test_a_romanized_message_gets_the_script_line() -> None:
     hint = script_hint("hello evattina news check maadu")
 
     assert "Kannada" in hint
-    assert "Kannada script" in hint
+    assert "in its own script" in hint
 
 
 def test_an_english_message_gets_no_script_line() -> None:
