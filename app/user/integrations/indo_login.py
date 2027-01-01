@@ -28,6 +28,7 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
     code = str(body.code or "").strip()
 
     if not code:
+        logger.error("Indo Account sign-in called without a code (body keys: %s)", sorted(body.model_dump().keys()))
         raise HTTPException(status_code=400, detail="A sign-in code is required.")
 
     try:
