@@ -228,9 +228,16 @@ async def request_context_middleware(request: Request, call_next):
     # CORS middleware still decides whether the origin is allowed, and answers a
     # preflight from an origin it does not allow without that header.
     preflight = request.method.upper() == "OPTIONS"
+    # The sign-in callback is called by the browser right after Indo Account sends the person
+    # back, before any app session exists: it carries the one-time code, not a bearer token.
+    public_auth_callback = (
+        request.method.upper() == "POST"
+        and request.url.path == "/api/v1/auth/callback"
+    )
     authentication_exempt = (
         provider_webhook
         or public_oauth_callback
+        or public_auth_callback
         or public_health_check
         or public_share_page
         or preflight
