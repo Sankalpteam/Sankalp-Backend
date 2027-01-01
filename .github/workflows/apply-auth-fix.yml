@@ -1,3 +1,4 @@
+# Apply the auth patch to the branch (retry with full patch).
 name: Apply auth fix
 on:
   push:
@@ -17,6 +18,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo "Checking patch"
           git apply --check .github/auth-fix/change.patch
           git apply .github/auth-fix/change.patch
           rm -rf .github/auth-fix .github/workflows/apply-auth-fix.yml

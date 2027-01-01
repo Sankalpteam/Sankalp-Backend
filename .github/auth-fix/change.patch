@@ -35,7 +35,11 @@ index bb076ca..d51f873 100644
  
  
  def allowed_origins() -> list[str]:
-@@ -203,3 +218,18 @@ def test_the_origins_it_replaced_still_work() -> None:
+diff --git a/tests/api/security/test_network_security.py b/tests/api/security/test_network_security.py
+index 8e34f4a..371c949 100644
+--- a/tests/api/security/test_network_security.py
++++ b/tests/api/security/test_network_security.py
+@@ -203,3 +203,18 @@ def test_the_origins_it_replaced_still_work() -> None:
  
      assert "https://indooneteam.github.io" in origins
      assert "https://indoone.indoworkspace.in" in origins
