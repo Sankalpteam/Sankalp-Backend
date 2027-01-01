@@ -12,6 +12,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from app.server.security.auth import issue_session_token
 from app.user.integrations.indoaccount import exchange_code
 from app.user.integrations.token_store import firebase_app, save_tokens
 
@@ -109,6 +110,19 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
         except Exception as error:
             logger.error("The Firebase sign-in could not be created: %s", error)
 
+    # The browser cannot always become a Firebase user - credentials may be missing, or the
+    # service account may belong to a different project than the web app. The signed backend
+    # session token keeps chat and the other API calls working in that case. When Firebase did
+    # work, both tokens carry the same uid.
+    session_token = ""
+    session_user = firebase_uid or address
+
+    if session_user:
+        try:
+            session_token = issue_session_token(session_user)
+        except Exception as error:
+            logger.error("The backend session token could not be created: %s", error)
+
     return {
         "signed_in": True,
         "user_id": dict(tokens).get("user_id") or dict(tokens).get("eyemail_id") or "",
@@ -116,4 +130,5 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
         "email": address,
         "firebase_uid": firebase_uid,
         "firebase_token": firebase_token,
+        "session_token": session_token,
     }

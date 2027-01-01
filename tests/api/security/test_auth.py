@@ -134,3 +134,26 @@ def test_extract_principal_accepts_the_current_firebase_project(monkeypatch) -> 
         iss="https://securetoken.google.com/sankalp-2140d",
     )
     assert extract_principal(f"Bearer {token}") == "firebase-user"
+
+
+def test_session_token_round_trips(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+    token = auth_module.issue_session_token("tester@example.com")
+    assert extract_principal(f"Bearer {token}") == "tester@example.com"
+
+
+def test_session_token_expires_after_its_own_window(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+    monkeypatch.setenv("INDOONE_SESSION_TOKEN_MAX_AGE", "3600")
+    token = auth_module.issue_session_token("user-one", now=int(time.time()) - 7200)
+    with pytest.raises(ValueError, match="expired"):
+        extract_principal(f"Bearer {token}")
+
+
+def test_session_token_rejects_tampering(monkeypatch) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+    token = auth_module.issue_session_token("user-one")
+    parts = token.split(".")
+    parts[1] = _encode(b"other-user")
+    with pytest.raises(ValueError, match="invalid bearer signature"):
+        extract_principal(f"Bearer {'.'.join(parts)}")
