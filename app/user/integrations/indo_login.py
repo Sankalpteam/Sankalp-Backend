@@ -23,7 +23,7 @@ class CodeBody(BaseModel):
     code: str = ""
 
 
-@router.post("/auth/callback")
+@router.post("/v1/auth/callback")
 async def sign_in_callback(body: CodeBody) -> dict[str, object]:
     code = str(body.code or "").strip()
 
