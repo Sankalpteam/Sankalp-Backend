@@ -1,0 +1,326 @@
+diff --git a/app/server/security/auth.py b/app/server/security/auth.py
+index 2ac4d2c..ddd206e 100644
+--- a/app/server/security/auth.py
++++ b/app/server/security/auth.py
+@@ -74,7 +74,11 @@ def _validate_principal(user_id: str) -> str:
+     return normalized
+ 
+ 
+-_FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "indoone").strip() or "indoone"
++# Both project ids this app has used. The Android app and the web both sign in to
++# sankalp-2140d, while older deployments set FIREBASE_PROJECT_ID=indoone. Accepting only the
++# configured one rejected every real browser ID token with "invalid audience". Any project id
++# added through FIREBASE_PROJECT_ID is also accepted.
++_FIREBASE_PROJECT_IDS = frozenset({"indoone", "sankalp-2140d"})
+ _FIREBASE_CERTS_URL = "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com"
+ _FIREBASE_CERT_CACHE: dict[str, Any] = {}
+ _FIREBASE_CERT_CACHE_EXPIRES_AT = 0.0
+@@ -173,8 +177,13 @@ def _verify_firebase_token(token: str) -> str:
+         raise ValueError("invalid firebase token signature") from exc
+ 
+     now = int(time.time())
+-    issuer = f"https://securetoken.google.com/{_FIREBASE_PROJECT_ID}"
+-    if payload.get("aud") != _FIREBASE_PROJECT_ID or payload.get("iss") != issuer:
++    project_id = payload.get("aud")
++    allowed_projects = set(_FIREBASE_PROJECT_IDS)
++    configured_project = os.getenv("FIREBASE_PROJECT_ID", "").strip()
++    if configured_project:
++        allowed_projects.add(configured_project)
++    issuer = f"https://securetoken.google.com/{project_id}"
++    if project_id not in allowed_projects or payload.get("iss") != issuer:
+         raise ValueError("invalid firebase token audience or issuer")
+ 
+     subject = payload.get("sub")
+diff --git a/app/user/integrations/indo_login.py b/app/user/integrations/indo_login.py
+index c6c681a..d7cbb82 100644
+--- a/app/user/integrations/indo_login.py
++++ b/app/user/integrations/indo_login.py
+@@ -6,19 +6,63 @@ the identity goes back to the caller; the tokens stay on the server.
+ 
+ from __future__ import annotations
+ 
++import asyncio
+ import logging
+ 
+ from fastapi import APIRouter, HTTPException
+ from pydantic import BaseModel
+ 
+ from app.user.integrations.indoaccount import exchange_code
+-from app.user.integrations.token_store import save_tokens
++from app.user.integrations.token_store import firebase_app, save_tokens
+ 
+ logger = logging.getLogger("sankalpvibe.auth")
+ 
+ router = APIRouter(tags=["auth"])
+ 
+ 
++def _firebase_sign_in(email: str, full_name: str = "") -> tuple[str, str]:
++    """Find or create the Firebase Authentication user and return (uid, custom token).
++
++    Indo Account holds the login identity, but the app, chat and Firestore all use a
++    Firebase session. Without a real Firebase user the browser had no email and no ID
++    token, so sending a message failed and the profile showed no address.
++    """
++    from firebase_admin import auth as firebase_auth
++
++    firebase_app()
++    display_name = str(full_name or "").strip() or None
++
++    try:
++        user = firebase_auth.get_user_by_email(email)
++    except firebase_auth.UserNotFoundError:
++        try:
++            user = firebase_auth.create_user(
++                email=email,
++                email_verified=True,
++                display_name=display_name,
++            )
++        except firebase_auth.EmailAlreadyExistsError:
++            user = firebase_auth.get_user_by_email(email)
++
++    updates: dict[str, object] = {}
++
++    if not getattr(user, "email_verified", False):
++        updates["email_verified"] = True
++
++    if display_name and not str(getattr(user, "display_name", "") or "").strip():
++        updates["display_name"] = display_name
++
++    if updates:
++        user = firebase_auth.update_user(user.uid, **updates)
++
++    custom_token = firebase_auth.create_custom_token(user.uid)
++
++    if isinstance(custom_token, bytes):
++        custom_token = custom_token.decode("utf-8")
++
++    return str(user.uid), str(custom_token)
++
++
+ class CodeBody(BaseModel):
+     code: str = ""
+ 
+@@ -46,15 +90,30 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
+         )
+         raise HTTPException(status_code=401, detail="That sign-in is no longer valid.")
+ 
+-    address = tokens.get("user_id") or tokens.get("eyemail_id") or ""
++    address = str(tokens.get("user_id") or tokens.get("eyemail_id") or "").strip().lower()
++    full_name = str(tokens.get("full_name") or "").strip()
+ 
+     try:
+         save_tokens(address, tokens)
+     except Exception as error:
+         logger.error("The sign-in tokens could not be stored: %s", error)
+ 
++    firebase_uid = ""
++    firebase_token = ""
++
++    if "@" in address:
++        try:
++            firebase_uid, firebase_token = await asyncio.to_thread(
++                _firebase_sign_in, address, full_name
++            )
++        except Exception as error:
++            logger.error("The Firebase sign-in could not be created: %s", error)
++
+     return {
+         "signed_in": True,
+-        "user_id": tokens.get("user_id") or tokens.get("eyemail_id") or "",
+-        "full_name": tokens.get("full_name") or "",
++        "user_id": dict(tokens).get("user_id") or dict(tokens).get("eyemail_id") or "",
++        "full_name": full_name,
++        "email": address,
++        "firebase_uid": firebase_uid,
++        "firebase_token": firebase_token,
+     }
+diff --git a/app/user/integrations/token_store.py b/app/user/integrations/token_store.py
+index f2e2fc5..d9e9465 100644
+--- a/app/user/integrations/token_store.py
++++ b/app/user/integrations/token_store.py
+@@ -14,23 +14,32 @@ logger = logging.getLogger("sankalpvibe.auth")
+ _app = None
+ 
+ 
+-def _firestore():
+-    """The Firestore client, built once from the service account file."""
+-    global _app
++def firebase_app():
++    """The Firebase Admin app, built once from the service account file."""
++    import firebase_admin
++    from firebase_admin import credentials
+ 
+-    if _app is not None:
+-        return _app
++    if firebase_admin._apps:
++        return firebase_admin.get_app()
+ 
+     path = os.getenv("INDOONE_FIREBASE_CREDENTIALS", "").strip()
+ 
+     if not path:
+         raise RuntimeError("INDOONE_FIREBASE_CREDENTIALS is not configured.")
+ 
+-    import firebase_admin
+-    from firebase_admin import credentials, firestore
++    return firebase_admin.initialize_app(credentials.Certificate(path))
++
++
++def _firestore():
++    """The Firestore client, built once from the service account file."""
++    global _app
++
++    if _app is not None:
++        return _app
++
++    firebase_app()
+ 
+-    if not firebase_admin._apps:
+-        firebase_admin.initialize_app(credentials.Certificate(path))
++    from firebase_admin import firestore
+ 
+     _app = firestore.client()
+     return _app
+diff --git a/tests/api/security/test_auth.py b/tests/api/security/test_auth.py
+index 3bb4662..491c1d3 100644
+--- a/tests/api/security/test_auth.py
++++ b/tests/api/security/test_auth.py
+@@ -118,3 +118,19 @@ def test_extract_principal_rejects_firebase_wrong_audience(monkeypatch) -> None:
+     token = _firebase_token(private_key, "firebase-user", aud="other-project")
+     with pytest.raises(ValueError, match="invalid bearer"):
+         extract_principal(f"Bearer {token}")
++
++
++def test_extract_principal_accepts_the_current_firebase_project(monkeypatch) -> None:
++    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
++    monkeypatch.setattr(
++        auth_module,
++        "_firebase_certificates",
++        lambda: {"test-key": private_key.public_key()},
++    )
++    token = _firebase_token(
++        private_key,
++        "firebase-user",
++        aud="sankalp-2140d",
++        iss="https://securetoken.google.com/sankalp-2140d",
++    )
++    assert extract_principal(f"Bearer {token}") == "firebase-user"
+diff --git a/tests/api/security/test_indo_login_callback.py b/tests/api/security/test_indo_login_callback.py
+new file mode 100644
+index 0000000..6f37b96
+--- /dev/null
++++ b/tests/api/security/test_indo_login_callback.py
+@@ -0,0 +1,114 @@
++import asyncio
++
++from app.user.integrations import indo_login
++
++
++def _tokens(**overrides):
++    tokens = {
++        "access_token": "access-abc",
++        "refresh_token": "refresh-abc",
++        "expires_in": 3600,
++        "user_id": "tester@example.com",
++        "full_name": "Test User",
++    }
++    tokens.update(overrides)
++    return tokens
++
++
++def test_callback_creates_firebase_sign_in(monkeypatch) -> None:
++    async def fake_exchange(code: str):
++        assert code == "TESTCODE123456"
++        return _tokens()
++
++    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
++    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
++    monkeypatch.setattr(
++        indo_login,
++        "_firebase_sign_in",
++        lambda email, full_name="": ("firebase-uid-1", "custom-token-1"),
++    )
++
++    result = asyncio.run(
++        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
++    )
++
++    assert result["signed_in"] is True
++    assert result["user_id"] == "tester@example.com"
++    assert result["email"] == "tester@example.com"
++    assert result["full_name"] == "Test User"
++    assert result["firebase_uid"] == "firebase-uid-1"
++    assert result["firebase_token"] == "custom-token-1"
++
++
++def test_callback_still_signs_in_when_firebase_is_not_configured(monkeypatch, caplog) -> None:
++    async def fake_exchange(code: str):
++        return _tokens()
++
++    def fail_firebase(email: str, full_name: str = ""):
++        raise RuntimeError("INDOONE_FIREBASE_CREDENTIALS is not configured.")
++
++    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
++    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
++    monkeypatch.setattr(indo_login, "_firebase_sign_in", fail_firebase)
++
++    result = asyncio.run(
++        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
++    )
++
++    assert result["signed_in"] is True
++    assert result["firebase_uid"] == ""
++    assert result["firebase_token"] == ""
++    assert "The Firebase sign-in could not be created" in caplog.text
++
++
++def test_firebase_sign_in_creates_missing_user(monkeypatch) -> None:
++    import sys
++    import types
++
++    calls = []
++
++    class UserNotFoundError(Exception):
++        pass
++
++    class EmailAlreadyExistsError(Exception):
++        pass
++
++    class FakeUser:
++        uid = "new-uid"
++        email_verified = True
++        display_name = "Test User"
++
++    def get_user_by_email(email: str):
++        calls.append(("get", email))
++        raise UserNotFoundError()
++
++    def create_user(**kwargs):
++        calls.append(("create", kwargs))
++        return FakeUser()
++
++    def create_custom_token(uid: str):
++        calls.append(("token", uid))
++        return b"custom-token-bytes"
++
++    fake_auth = types.SimpleNamespace(
++        UserNotFoundError=UserNotFoundError,
++        EmailAlreadyExistsError=EmailAlreadyExistsError,
++        get_user_by_email=get_user_by_email,
++        create_user=create_user,
++        create_custom_token=create_custom_token,
++    )
++    fake_admin = types.ModuleType("firebase_admin")
++    fake_admin.auth = fake_auth
++    monkeypatch.setitem(sys.modules, "firebase_admin", fake_admin)
++    monkeypatch.setitem(sys.modules, "firebase_admin.auth", fake_auth)
++    monkeypatch.setattr(indo_login, "firebase_app", lambda: object())
++
++    uid, token = indo_login._firebase_sign_in("tester@example.com", "Test User")
++
++    assert uid == "new-uid"
++    assert token == "custom-token-bytes"
++    assert ("get", "tester@example.com") in calls
++    assert (
++        "create",
++        {"email": "tester@example.com", "email_verified": True, "display_name": "Test User"},
++    ) in calls
