@@ -18,7 +18,7 @@ from typing import Any, Callable
 import httpx
 
 from app.ai.execution.history_window import history_window
-from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION
+from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, script_hint
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
 
 logger = logging.getLogger("sankalpvibe.sarvam")
@@ -102,6 +102,11 @@ def _messages(
     extra_system_instruction: str,
 ) -> list[dict[str, str]]:
     system = ANSWER_SYSTEM_INSTRUCTION.strip()
+
+    hint = script_hint(message)
+
+    if hint:
+        system = f"{system}\n\n{hint}"
 
     if extra_system_instruction.strip():
         system = f"{system}\n\n{extra_system_instruction.strip()}"

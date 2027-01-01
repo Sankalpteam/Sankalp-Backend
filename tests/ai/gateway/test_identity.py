@@ -7,7 +7,7 @@ to name the product, and it has to stop naming the one it replaced.
 
 from pathlib import Path
 
-from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, TOOL_SYSTEM_INSTRUCTION
+from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, TOOL_SYSTEM_INSTRUCTION, script_hint
 from app.ai.gateway.company_profile import APP_SITE, COMPANY_INSTRUCTION, COMPANY_SITE
 
 VOICE_SOURCE = Path(__file__).resolve().parents[3] / "app" / "user" / "vibe" / "vibe.py"
@@ -16,7 +16,8 @@ VOICE_SOURCE = Path(__file__).resolve().parents[3] / "app" / "user" / "vibe" / "
 def test_the_answer_path_names_the_assistant() -> None:
     assert ANSWER_SYSTEM_INSTRUCTION.startswith("You are Sankalp.")
     assert "If asked who you are" in ANSWER_SYSTEM_INSTRUCTION
-    assert "Sankalp 105B" in ANSWER_SYSTEM_INSTRUCTION
+    assert "say Sankalp." in ANSWER_SYSTEM_INSTRUCTION
+    assert "105B" not in ANSWER_SYSTEM_INSTRUCTION
 
 
 def test_the_tool_path_carries_the_same_identity() -> None:
@@ -52,3 +53,18 @@ def test_the_company_behind_the_app_is_named() -> None:
 
 def test_the_company_block_forbids_inventing_details() -> None:
     assert "never invent a date, a number, an" in COMPANY_INSTRUCTION
+
+
+def test_a_romanized_message_gets_the_script_line() -> None:
+    hint = script_hint("hello evattina news check maadu")
+
+    assert "Kannada" in hint
+    assert "Kannada script" in hint
+
+
+def test_an_english_message_gets_no_script_line() -> None:
+    assert script_hint("what is the capital of India") == ""
+
+
+def test_a_native_script_message_gets_no_script_line() -> None:
+    assert script_hint("ಭಾರತದ ರಾಜಧಾನಿ ಯಾವುದು") == ""

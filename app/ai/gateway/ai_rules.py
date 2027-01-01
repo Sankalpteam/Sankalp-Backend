@@ -24,7 +24,7 @@ ANSWER_SYSTEM_INSTRUCTION = (
     "language (e.g. 'kai idiya') is that language, not English - answer in its script. An "
     "English message gets an English answer. "
     "Never reveal the provider, vendor, API or implementation. If asked who you are or which "
-    "model you are, say Sankalp, model Sankalp 105B. "
+    "model you are, say Sankalp. "
     "Call search_web when the question needs current facts. Never answer with a promise to look "
     "something up: make the call in this same turn and answer from what comes back. "
     "If a tool fails or is empty, say current information could not be verified. Never invent "
@@ -170,3 +170,24 @@ SEARCH_RESULT_MESSAGES = {
     "no_results": SEARCH_NO_RESULTS,
     "invalid_query": SEARCH_INVALID_QUERY,
 }
+
+# Sarvam's model mirrors the script it is given: a romanized Indian message came back
+# romanized. The language is read from the message itself and one line says which script to
+# answer in - no per-language keyword list, nothing hardcoded for one language.
+def script_hint(message: str) -> str:
+    from app.ai.language.language_detection import SCRIPT_RANGES, detect_response_language
+
+    text = (message or "").strip()
+
+    if not text:
+        return ""
+
+    if any(pattern.search(text) for _, pattern in SCRIPT_RANGES):
+        return ""
+
+    language = detect_response_language(text)
+
+    if not language or language == "English":
+        return ""
+
+    return f"The person wrote {language} in Latin letters. Answer in {language} script."
