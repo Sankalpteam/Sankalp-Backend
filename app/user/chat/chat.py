@@ -41,6 +41,7 @@ from app.server.security.dependencies import current_user_id
 from app.ai.gateway.gemini_service import ModelBusyError
 from app.ai.execution.account_context import accounts_instruction, without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
+from app.user.profile import full_name_for
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
 from app.ai.execution.confirmation import classify_reply_async
 from app.ai.execution import limits as chat_limits
@@ -514,7 +515,8 @@ async def chat(request: Request, body: ChatRequest) -> ChatResponse:
         # Two short lines: the user's name, and today's date and time. Together they
         # cost about 16 tokens; the date line is what stops the model answering a
         # date question from its training memory.
-        extra_instruction = conversation_instruction(user_id)
+        account_name = await full_name_for(user_id)
+        extra_instruction = conversation_instruction(user_id, account_name)
         # An earlier "I don't have access" must not be replayed now that an account is
         # connected: the model reads its own last answer as context, and an old refusal
         # is a strong pull. Only the assistant's turns are dropped, never the user's.

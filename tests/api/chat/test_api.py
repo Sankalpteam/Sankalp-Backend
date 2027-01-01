@@ -259,12 +259,13 @@ def test_user_name_line_sends_the_profile_fields_that_change_the_answer(monkeypa
             {"key": "name", "value": "  Yashwanth  "},
         ],
     )
-    assert ai_request_context.user_name_line("u1") == (
+    assert ai_request_context.user_name_line("u1", "Yashwanth") == (
         "The user's name is Yashwanth. Their profession is Student."
     )
 
     monkeypatch.setattr(ai_request_context, "list_memories", lambda user_id, limit=20: [])
     assert ai_request_context.user_name_line("u1") == ""
+    assert ai_request_context.user_name_line("u1", "Asha") == "The user's name is Asha."
 
     monkeypatch.setattr(
         ai_request_context,

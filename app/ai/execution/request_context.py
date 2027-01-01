@@ -22,7 +22,7 @@ from app.capabilities.connectors.store import list_memories
 _IST = timezone(timedelta(hours=5, minutes=30))
 
 
-def user_name_line(user_id: str) -> str:
+def user_name_line(user_id: str, full_name: str = "") -> str:
     """What the model should know about the person, or "" when nothing is known.
 
     It used to send the name and nothing else. The profile also holds a nickname, a profession and a
@@ -50,9 +50,10 @@ def user_name_line(user_id: str) -> str:
             found[key] = value[:60]
 
     parts: list[str] = []
-    if found.get("name"):
-        parts.append(f"The user's name is {found['name']}.")
-    if found.get("nickname") and found["nickname"] != found.get("name"):
+    name = " ".join(str(full_name or "").split()).strip()
+    if name:
+        parts.append(f"The user's name is {name}.")
+    if found.get("nickname") and found["nickname"] != name:
         parts.append(f"They go by {found['nickname']}.")
     if found.get("profession"):
         parts.append(f"Their profession is {found['profession']}.")
@@ -120,7 +121,7 @@ def now_line() -> str:
     return f"Today is {now:%Y-%m-%d} ({now:%A}), {now:%H:%M} IST."
 
 
-def conversation_instruction(user_id: str) -> str:
+def conversation_instruction(user_id: str, full_name: str = "") -> str:
     """The instruction that goes with any message, from any surface.
 
     One function, called by every door into the model: the app's blocking chat, the web's
@@ -139,7 +140,7 @@ def conversation_instruction(user_id: str) -> str:
     return " ".join(
         line
         for line in (
-            user_name_line(user_id),
+            user_name_line(user_id, full_name),
             language_rule_line(),
             format_rule_line(),
             now_line(),

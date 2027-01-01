@@ -18,10 +18,29 @@ class ConversationSummary(BaseModel):
     created_at: str
     updated_at: str
     closed_at: str | None = None
+    title: str = ""
+    message_count: int = 0
+    updated_ms: int = 0
 
 
 class ConversationListResponse(BaseModel):
     conversations: list[ConversationSummary]
+
+
+class ConversationMessage(BaseModel):
+    role: str
+    content: str
+    sources: list[dict[str, str]] = []
+
+
+class ConversationDetail(BaseModel):
+    id: str
+    title: str = ""
+    messages: list[ConversationMessage] = []
+
+
+class TruncateRequest(BaseModel):
+    keep: int = 0
 
 
 class RenameThreadRequest(BaseModel):
@@ -60,6 +79,63 @@ async def list_conversations(
             for item in _store.list_for_user(user_id, limit, offset)
         ]
     )
+
+
+@router.get("/conversations/latest", response_model=ConversationDetail | None)
+async def latest_conversation(request: Request) -> ConversationDetail | None:
+    user_id = current_user_id(request)
+    threads = _store.list_for_user(user_id, limit=1, offset=0)
+    if not threads:
+        return None
+    return await _detail(request, str(threads[0]["conversation_id"]))
+
+
+async def _detail(request: Request, conversation_id: str) -> ConversationDetail:
+    user_id = current_user_id(request)
+    if hasattr(_store, "load_thread"):
+        try:
+            thread = _store.load_thread(conversation_id, user_id=user_id)
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return ConversationDetail(**thread)
+    try:
+        history = _store.recent(conversation_id, user_id=user_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return ConversationDetail(
+        id=conversation_id,
+        title="",
+        messages=[ConversationMessage(role=role, content=content) for role, content in history],
+    )
+
+
+@router.get("/conversations/{conversation_id}", response_model=ConversationDetail)
+async def read_conversation(request: Request, conversation_id: str) -> ConversationDetail:
+    return await _detail(request, conversation_id)
+
+
+@router.post("/conversations/{conversation_id}/truncate", response_model=ConversationDetail)
+async def truncate_conversation(request: Request, conversation_id: str, body: TruncateRequest) -> ConversationDetail:
+    user_id = current_user_id(request)
+    try:
+        if hasattr(_store, "truncate"):
+            _store.truncate(conversation_id, max(0, int(body.keep)), user_id=user_id)
+        else:
+            history = _store.recent(conversation_id, user_id=user_id)
+            keep = max(0, int(body.keep))
+            if keep < len(history):
+                # SQLite store has no truncate; rebuild the thread with the kept messages.
+                _store.delete(conversation_id, user_id=user_id)
+                _store.append(conversation_id, history[:keep], user_id=user_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return await _detail(request, conversation_id)
 
 
 @router.post("/conversations/{conversation_id}/close", response_model=ConversationActionResponse)

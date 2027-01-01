@@ -78,6 +78,11 @@ def _credential_from_value(raw: str):
     raise FileNotFoundError(f"service account file not found: {candidate}")
 
 
+def firebase_configured() -> bool:
+    """Whether any Firebase service account env var is set."""
+    return any(os.getenv(name, "").strip() for name in _CREDENTIAL_ENV_NAMES)
+
+
 def firebase_app():
     """The Firebase Admin app, built once from the service account."""
     import firebase_admin
@@ -141,6 +146,11 @@ def _firestore():
 
     _app = firestore.client()
     return _app
+
+
+def firestore_client():
+    """The Firestore client used by the server for conversations and tokens."""
+    return _firestore()
 
 
 def save_tokens(user_id: str, tokens: dict) -> None:
