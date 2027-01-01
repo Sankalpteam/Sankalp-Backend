@@ -15,12 +15,16 @@ from pathlib import Path
 from typing import Any, Iterable
 from uuid import uuid4
 
+import logging
+
 from app.storage import database
 from app.storage.migrations import ensure_schema
 
 # How much of a thread a share link renders. A conversation is unbounded; a public
 # page that renders all of it is a way to make the server spend memory on request.
 SHARED_MESSAGE_LIMIT = 500
+
+logger = logging.getLogger("sankalpvibe.chat")
 
 DEFAULT_DB_PATH = Path(os.getenv("INDOONE_CONVERSATION_DB", "data/indoone_conversations.sqlite3"))
 DEFAULT_MAX_MESSAGES: int | None = None
@@ -40,15 +44,21 @@ class ConversationStore:
             and max_messages is None
             and os.getenv("INDOONE_CONVERSATION_STORE", "").strip().lower() != "sqlite"
         ):
-            try:
-                from app.user.integrations.token_store import firebase_configured
+            from app.user.integrations.token_store import firebase_configured
 
-                if firebase_configured():
+            if firebase_configured():
+                try:
                     from app.ai.memory.firestore_conversations import FirestoreConversationStore
 
                     return FirestoreConversationStore()
-            except Exception:
-                pass
+                except Exception as error:
+                    # Firestore is the only place chat is kept once it is configured. Falling
+                    # back to the local file here is how a broken service account turned into
+                    # chat that silently vanished from every other device.
+                    logger.error(
+                        "Chat storage is Firestore but it could not be opened: %s", error
+                    )
+                    raise
         return super().__new__(cls)
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH, max_messages: int | None = DEFAULT_MAX_MESSAGES) -> None:
