@@ -37,6 +37,12 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
         raise HTTPException(status_code=401, detail="That sign-in is no longer valid.")
 
     if not tokens.get("access_token"):
+        # The exchange answered, but not with a token. The keys say why (a detail message, a
+        # different field name) without printing any token value.
+        logger.error(
+            "Indo Account sign-in answered without a token; keys: %s",
+            sorted(tokens.keys()),
+        )
         raise HTTPException(status_code=401, detail="That sign-in is no longer valid.")
 
     address = tokens.get("user_id") or tokens.get("eyemail_id") or ""
