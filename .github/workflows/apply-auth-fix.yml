@@ -1,0 +1,27 @@
+name: Apply auth fix
+on:
+  push:
+    paths:
+      - ".github/workflows/apply-auth-fix.yml"
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: freebuff/auth-callback-fix
+          fetch-depth: 0
+      - name: Apply patch and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --check .github/auth-fix/change.patch
+          git apply .github/auth-fix/change.patch
+          rm -rf .github/auth-fix .github/workflows/apply-auth-fix.yml
+          git config user.name "Indoworkspace"
+          git config user.email "developer@indoworkspace.in"
+          git add -A
+          git commit -m "fix(auth): allow the app's own API host [skip ci]"
+          git push origin HEAD:freebuff/auth-callback-fix
