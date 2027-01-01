@@ -49,7 +49,6 @@ from app.user.vibe.voice_socket import router as voice_session_router
 from app.developer.router import router as developer_router
 from app.user.usage import router as usage_router
 from app.user.profile import router as profile_router
-from app.user.plugins.mcp.routes import router as mcp_router
 from app.user.vibe.vibe import router as vibe_router
 from app.capabilities.connectors.db_runtime import configure_sqlite_runtime, sqlite_runtime_status
 from app.capabilities.connectors.store import initialize as initialize_capability_store
@@ -391,7 +390,6 @@ app.include_router(vibe_router, prefix="/api")
 app.include_router(developer_router, prefix="/v1")
 app.include_router(usage_router, prefix="/api")
 app.include_router(profile_router, prefix="/api")
-app.include_router(mcp_router, prefix="/api")
 app.include_router(approvals_router, prefix="/api")
 app.include_router(integrations_router, prefix="/api")
 app.include_router(zoho_mail_router, prefix="/api")
