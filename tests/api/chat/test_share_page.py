@@ -12,13 +12,21 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.main import app
 
 
 @pytest.fixture()
-def shared() -> str:
-    store = ConversationStore()
+def store(monkeypatch):
+    from app.user.chat import conversations
+
+    in_memory = InMemoryConversationStore()
+    monkeypatch.setattr(conversations, "_store", in_memory)
+    return in_memory
+
+
+@pytest.fixture()
+def shared(store) -> str:
     conversation_id = f"page-test-{time.time_ns()}"
 
     store.append(
@@ -67,8 +75,7 @@ def test_the_page_is_read_only(shared: str) -> None:
         assert control not in body, f"a shared page must not offer {control}"
 
 
-def test_a_message_cannot_inject_markup() -> None:
-    store = ConversationStore()
+def test_a_message_cannot_inject_markup(store) -> None:
     conversation_id = f"page-xss-{time.time_ns()}"
 
     store.append(

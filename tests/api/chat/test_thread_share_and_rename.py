@@ -16,7 +16,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.main import app
 
 
@@ -35,8 +35,11 @@ def auth_headers(user: bytes = b"user-one") -> dict[str, str]:
 
 
 @pytest.fixture()
-def thread() -> str:
-    store = ConversationStore()
+def thread(monkeypatch) -> str:
+    from app.user.chat import conversations
+
+    store = InMemoryConversationStore()
+    monkeypatch.setattr(conversations, "_store", store)
     conversation_id = f"share-test-{time.time_ns()}"
     store.append(
         conversation_id,

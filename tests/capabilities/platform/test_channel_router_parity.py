@@ -10,21 +10,21 @@ from __future__ import annotations
 
 import asyncio
 
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.channels import channel_common
 
 
 def _wire(tmp_path, monkeypatch, *, model_reply: str | None = None):
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "capabilities.sqlite3"))
-    conversation_db = tmp_path / "conversations.sqlite3"
+    conversation_store = InMemoryConversationStore()
     monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(conversation_db)
+        channel_common, "ConversationStore", lambda: conversation_store
     )
     # the digest keeps its own reference to the store, so it needs the same one
     from app.ai.execution import conversation_digest
 
     monkeypatch.setattr(
-        conversation_digest, "ConversationStore", lambda: ConversationStore(conversation_db)
+        conversation_digest, "ConversationStore", lambda: conversation_store
     )
 
     calls: list[str] = []
@@ -34,7 +34,7 @@ def _wire(tmp_path, monkeypatch, *, model_reply: str | None = None):
         return model_reply if model_reply is not None else "model answer"
 
     monkeypatch.setattr(channel_common, "generate_reply", fake_generate_reply)
-    return calls, ConversationStore(conversation_db)
+    return calls, conversation_store
 
 
 def test_a_thread_question_goes_to_the_model_with_the_thread(tmp_path, monkeypatch) -> None:

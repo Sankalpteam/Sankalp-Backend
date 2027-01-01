@@ -87,11 +87,11 @@ def test_an_empty_thread_says_so() -> None:
     ],
 )
 def test_an_explicit_question_triggers_the_digest(monkeypatch, message: str) -> None:
-    class FakeStore:
-        def recent(self, conversation_id, user_id=None):
-            return THREAD
+    from app.ai.memory.memory_conversations import InMemoryConversationStore
 
-    monkeypatch.setattr(conversation_digest, "ConversationStore", FakeStore)
+    store = InMemoryConversationStore()
+    store.append("c1", THREAD, user_id="u1")
+    monkeypatch.setattr(conversation_digest, "ConversationStore", lambda: store)
 
     answer = asyncio.run(
         conversation_digest.conversation_history_answer("u1", "c1", message)
@@ -106,11 +106,15 @@ def test_an_explicit_question_triggers_the_digest(monkeypatch, message: str) -> 
     ["unread emails", "create a branch", "what is the weather", "hello"],
 )
 def test_an_ordinary_message_does_not_trigger_it(monkeypatch, message: str) -> None:
-    class FakeStore:
-        def recent(self, conversation_id, user_id=None):
-            raise AssertionError("the store must not be read for an ordinary message")
+    from app.ai.memory.memory_conversations import InMemoryConversationStore
 
-    monkeypatch.setattr(conversation_digest, "ConversationStore", FakeStore)
+    store = InMemoryConversationStore()
+
+    def fail(*_args, **_kwargs):
+        raise AssertionError("the store must not be read for an ordinary message")
+
+    monkeypatch.setattr(store, "recent", fail)
+    monkeypatch.setattr(conversation_digest, "ConversationStore", lambda: store)
 
     assert (
         asyncio.run(conversation_digest.conversation_history_answer("u1", "c1", message))

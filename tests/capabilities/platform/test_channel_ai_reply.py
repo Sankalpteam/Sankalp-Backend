@@ -1,11 +1,17 @@
 import asyncio
 
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.capabilities.connectors import store
 from app.channels import channel_common
 from app.channels.instagram import ai_reply as instagram_ai_reply
 from app.channels.telegram import ai_reply as telegram_ai_reply
 from app.channels.whatsapp import ai_reply as whatsapp_ai_reply
+
+
+def _patch_store(monkeypatch):
+    conversation_store = InMemoryConversationStore()
+    monkeypatch.setattr(channel_common, "ConversationStore", lambda: conversation_store)
+    return conversation_store
 
 
 def test_channel_event_claim_is_idempotent(tmp_path, monkeypatch) -> None:
@@ -23,12 +29,7 @@ def test_whatsapp_incoming_message_replies_with_indoon_ai(tmp_path, monkeypatch)
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "indoone-user-1")
 
-    conversation_db = tmp_path / "conversations.sqlite3"
-    monkeypatch.setattr(
-        channel_common,
-        "ConversationStore",
-        lambda: ConversationStore(conversation_db),
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     sent: list[tuple[str, str]] = []
 
@@ -68,12 +69,7 @@ def test_instagram_message_replies_with_indoon_ai(tmp_path, monkeypatch) -> None
     monkeypatch.setenv("INDOONE_INSTAGRAM_AI_TRUSTED_SENDERS", "ig-customer-1")
     monkeypatch.setenv("INDOONE_INSTAGRAM_ACCOUNT_ID", "ig-business-1")
 
-    conversation_db = tmp_path / "conversations.sqlite3"
-    monkeypatch.setattr(
-        channel_common,
-        "ConversationStore",
-        lambda: ConversationStore(conversation_db),
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     sent: list[tuple[str, str, str]] = []
 
@@ -119,12 +115,7 @@ def test_whatsapp_reply_works_without_owner_uid(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.delenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", raising=False)
 
-    conversation_db = tmp_path / "conversations.sqlite3"
-    monkeypatch.setattr(
-        channel_common,
-        "ConversationStore",
-        lambda: ConversationStore(conversation_db),
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     sent: list[tuple[str, str]] = []
 
@@ -151,7 +142,7 @@ def test_whatsapp_reply_works_without_owner_uid(tmp_path, monkeypatch) -> None:
 
     assert asyncio.run(whatsapp_ai_reply.process_whatsapp_message(message)) is True
     assert sent == [("919999999999", "Reply without UID")]
-    history = ConversationStore(conversation_db).recent(
+    history = conversation_store.recent(
         channel_common._conversation_id("whatsapp", "919999999999"),
         "system:whatsapp",
     )
@@ -173,12 +164,7 @@ def test_instagram_reply_resolves_existing_connected_account_without_uid(tmp_pat
         None,
     )
 
-    conversation_db = tmp_path / "conversations.sqlite3"
-    monkeypatch.setattr(
-        channel_common,
-        "ConversationStore",
-        lambda: ConversationStore(conversation_db),
-    )
+    conversation_store = _patch_store(monkeypatch)
     sent: list[tuple[str, str, str]] = []
 
     async def fake_generate_reply(
@@ -210,12 +196,7 @@ def test_telegram_reply_uses_existing_bot_token_without_owner_uid(tmp_path, monk
     monkeypatch.delenv("INDOONE_TELEGRAM_AI_REPLY_ENABLED", raising=False)
     monkeypatch.delenv("INDOONE_TELEGRAM_AI_OWNER_USER_ID", raising=False)
 
-    conversation_db = tmp_path / "conversations.sqlite3"
-    monkeypatch.setattr(
-        channel_common,
-        "ConversationStore",
-        lambda: ConversationStore(conversation_db),
-    )
+    conversation_store = _patch_store(monkeypatch)
     sent: list[tuple[str, str]] = []
 
     async def fake_generate_reply(
@@ -268,9 +249,7 @@ def test_a_channel_message_goes_through_the_tool_loop(tmp_path, monkeypatch) -> 
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "cap.db"))
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
 
     calls: list[dict] = []
@@ -305,9 +284,7 @@ def test_the_channel_instruction_carries_the_date_and_the_accounts(tmp_path, mon
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     seen: dict = {}
 
@@ -335,9 +312,7 @@ def test_the_loop_returning_nothing_falls_back_to_a_plain_reply(tmp_path, monkey
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     async def fake_loop(*_args, **_kwargs):
         return None
@@ -367,9 +342,7 @@ def test_a_loop_failure_still_answers_the_user(tmp_path, monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     async def exploding_loop(*_args, **_kwargs):
         raise RuntimeError("provider down")
@@ -398,9 +371,7 @@ def test_an_old_refusal_is_dropped_from_the_channel_history(tmp_path, monkeypatc
     monkeypatch.setenv("INDOONE_CAPABILITY_DB", str(tmp_path / "cap.db"))
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
     monkeypatch.delenv("INDOONE_MODEL_BACKEND", raising=False)
 
     seen: dict = {}
@@ -412,7 +383,7 @@ def test_an_old_refusal_is_dropped_from_the_channel_history(tmp_path, monkeypatc
     async def fake_send(*_args, **_kwargs):
         return {"sent": True}
 
-    store = ConversationStore()
+    store = conversation_store
     conversation_id = channel_common._conversation_id("whatsapp", "919999999999")
     store.append(
         conversation_id,
@@ -443,9 +414,7 @@ def test_a_pending_write_is_resolved_before_the_loop(tmp_path, monkeypatch) -> N
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
     monkeypatch.setenv("INDOONE_MODEL_BACKEND", "gemini")
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     resolved: list[dict] = []
 
@@ -482,9 +451,7 @@ def test_nothing_pending_leaves_the_ordinary_path_alone(tmp_path, monkeypatch) -
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_REPLY_ENABLED", "true")
     monkeypatch.setenv("INDOONE_WHATSAPP_AI_OWNER_USER_ID", "owner-1")
     monkeypatch.delenv("INDOONE_MODEL_BACKEND", raising=False)
-    monkeypatch.setattr(
-        channel_common, "ConversationStore", lambda: ConversationStore(tmp_path / "conv.sqlite3")
-    )
+    conversation_store = _patch_store(monkeypatch)
 
     async def fake_generate_reply(message, history=None, **kwargs):
         return "Plain answer"

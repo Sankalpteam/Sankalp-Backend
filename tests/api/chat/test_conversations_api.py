@@ -5,8 +5,7 @@ import time
 
 from fastapi.testclient import TestClient
 
-from app.ai.memory.conversation_store import ConversationStore
-from app.user.chat.conversations import _store
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.main import app
 
 client = TestClient(app)
@@ -27,9 +26,9 @@ def test_conversation_routes_require_auth(monkeypatch) -> None:
     assert response.status_code == 401
 
 
-def test_conversation_list_close_delete_are_owner_scoped(monkeypatch, tmp_path) -> None:
+def test_conversation_list_close_delete_are_owner_scoped(monkeypatch) -> None:
     monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
-    store = ConversationStore(tmp_path / "conversations.sqlite3")
+    store = InMemoryConversationStore()
     monkeypatch.setattr("app.user.chat.conversations._store", store)
     store.append("c1", [("user", "private")], user_id="user-one")
 

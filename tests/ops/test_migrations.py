@@ -45,10 +45,9 @@ def test_a_fresh_database_gets_the_whole_schema_and_a_revision() -> None:
     assert revision == migrations.BASELINE_REVISION or revision is not None
     assert migrations.current_revision() == revision
     # Every table the application reads, in one assertion: a missing one is a table
-    # some store will query and not find.
+    # some store will query and not find. Chat lives in Firestore, so its tables are gone.
+    tables = _tables()
     assert {
-        "conversations",
-        "messages",
         "memories",
         "projects",
         "tasks",
@@ -61,7 +60,10 @@ def test_a_fresh_database_gets_the_whole_schema_and_a_revision() -> None:
         "channel_rules",
         "notification_tokens",
         "usage_counters",
-    } <= _tables()
+        "api_keys",
+        "turn_trace",
+    } <= tables
+    assert not {"conversations", "messages", "message_sources"} & tables
 
 
 def test_running_the_upgrade_twice_is_not_an_error() -> None:
@@ -101,6 +103,22 @@ def test_a_database_that_predates_migrations_is_adopted_with_its_data(
         connection.execute(
             "INSERT INTO conversations(conversation_id, user_id) VALUES ('c1', 'u1')"
         )
+        connection.execute(
+            """CREATE TABLE projects (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                instructions TEXT NOT NULL,
+                context TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                archived INTEGER NOT NULL DEFAULT 0
+            )"""
+        )
+        connection.execute(
+            "INSERT INTO projects(id, user_id, name, instructions, context, created_at, updated_at) "
+            "VALUES ('p1', 'u1', 'Legacy', '', '', '2026-01-01', '2026-01-01')"
+        )
         connection.commit()
     finally:
         connection.close()
@@ -111,10 +129,9 @@ def test_a_database_that_predates_migrations_is_adopted_with_its_data(
     migrations.ensure_schema()
 
     with database.connect() as connection:
-        row = connection.execute(
-            "SELECT user_id FROM conversations WHERE conversation_id = 'c1'"
-        ).fetchone()
+        row = connection.execute("SELECT user_id FROM projects WHERE id = 'p1'").fetchone()
     assert row is not None and row[0] == "u1"
+    assert "conversations" not in _tables()
     assert migrations.current_revision() is not None
 
 

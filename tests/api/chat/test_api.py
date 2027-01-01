@@ -3,11 +3,10 @@ import hashlib
 import hmac
 import logging
 import time
-from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.server.security.request_context import clear_principal_id, get_principal_id, require_principal_id, set_principal_id
 from app.ai.execution import request_context as ai_request_context
 from app.main import app
@@ -179,7 +178,7 @@ def test_chat_does_not_leak_the_provider_error_to_the_client(monkeypatch, caplog
     assert "Gemini API returned HTTP 400" in caplog.text
 
 
-def test_chat_reuses_conversation_context(monkeypatch, tmp_path: Path) -> None:
+def test_chat_reuses_conversation_context(monkeypatch) -> None:
     observed: list[list[tuple[str, str]]] = []
 
     async def fake_reply(message: str, history=None, document_context="", extra_system_instruction="") -> str:
@@ -191,7 +190,7 @@ def test_chat_reuses_conversation_context(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setattr("app.user.chat.chat.generate_reply", fake_reply)
     monkeypatch.setattr(
         "app.user.chat.chat._store",
-        ConversationStore(tmp_path / "api-conversations.sqlite3"),
+        InMemoryConversationStore(),
     )
 
     headers = _auth_headers()
