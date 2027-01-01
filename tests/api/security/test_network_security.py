@@ -203,3 +203,18 @@ def test_the_origins_it_replaced_still_work() -> None:
 
     assert "https://indooneteam.github.io" in origins
     assert "https://indoone.indoworkspace.in" in origins
+
+
+def test_production_allows_the_projects_own_api_host(monkeypatch) -> None:
+    """The web app's API host is allowed even when the env allowlist predates the move."""
+    monkeypatch.setenv("INDOONE_ENV", "production")
+    monkeypatch.setenv("INDOONE_ALLOWED_HOSTS", "52.62.244.79")
+    monkeypatch.setenv("INDOONE_TRUST_PROXY_HEADERS", "false")
+
+    app = FastAPI()
+    app.get("/")(lambda: {"status": "ok"})
+    configure_network_security(app)
+    client = TestClient(app)
+
+    assert client.get("/", headers={"host": "api.sankalp.indoworkspace.in"}).status_code == 200
+    assert client.get("/", headers={"host": "evil.example"}).status_code == 400
