@@ -7,6 +7,7 @@ own store, and say plainly when the link resolves to nothing.
 
 from __future__ import annotations
 
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 from app.user.chat.shared_link import (
     MAX_LINKS,
     share_ids_in,
@@ -14,10 +15,11 @@ from app.user.chat.shared_link import (
 )
 
 
-class FakeStore:
-    """Stands in for ConversationStore, which needs a database."""
+class FakeStore(InMemoryConversationStore):
+    """An in-memory store with the share views the test asks for."""
 
     def __init__(self, threads: dict[str, dict[str, object]]) -> None:
+        super().__init__()
         self._threads = threads
         self.asked: list[str] = []
 

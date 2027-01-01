@@ -4,8 +4,8 @@ The SQLite tests run everywhere. These run only when a Postgres is pointed at, w
 CI does with a service container. Without one the module skips, so a plain checkout
 stays green.
 
-What is checked is what could differ between the two databases: the schema builds with
-an identity column instead of SQLite's AUTOINCREMENT, the messages keep their order,
+The store itself is now the in-memory store, because chat no longer lives in the
+server's database. What is checked is the same contract: messages keep their order,
 ownership still refuses another user, a closed conversation is still closed, the purge
 compares timestamps correctly, and the message cap still closes a conversation.
 """
@@ -24,14 +24,14 @@ _POSTGRES_URL = os.getenv("INDOONE_TEST_DATABASE_URL", "").strip()
 
 @pytest.fixture()
 def store(monkeypatch: pytest.MonkeyPatch):
-    """A conversation store pointed at Postgres."""
+    """An in-memory conversation store while the Postgres test database is configured."""
 
     if not _POSTGRES_URL:
         pytest.skip("set INDOONE_TEST_DATABASE_URL to run the Postgres conversation tests")
     monkeypatch.setenv("INDOONE_DATABASE_URL", _POSTGRES_URL)
-    from app.ai.memory.conversation_store import ConversationStore
+    from app.ai.memory.memory_conversations import InMemoryConversationStore
 
-    return ConversationStore()
+    return InMemoryConversationStore()
 
 
 def _conversation() -> str:
@@ -86,9 +86,9 @@ def test_deleting_removes_the_messages_too(store) -> None:
 
 
 def test_the_message_cap_closes_the_conversation(store, monkeypatch: pytest.MonkeyPatch) -> None:
-    from app.ai.memory.conversation_store import ConversationStore
+    from app.ai.memory.memory_conversations import InMemoryConversationStore
 
-    capped = ConversationStore(max_messages=2)
+    capped = InMemoryConversationStore(max_messages=2)
     conversation = _conversation()
 
     capped.append(conversation, [("user", "one")], user_id="user-pg")
@@ -106,12 +106,7 @@ def test_the_purge_removes_only_old_closed_conversations(store) -> None:
     store.close(old, user_id="user-pg")
     store.close(recent, user_id="user-pg")
     # Age one of them past the cutoff, in the same text shape the store writes.
-    with database.connect() as db:
-        db.execute(
-            "UPDATE conversations SET closed_at = ? WHERE conversation_id = ?",
-            ("2000-01-01 00:00:00", old),
-        )
-        db.commit()
+    store._conversations[old]["closed_at"] = "2000-01-01 00:00:00"
 
     removed = store.purge_expired_closed(max_age_days=7)
 

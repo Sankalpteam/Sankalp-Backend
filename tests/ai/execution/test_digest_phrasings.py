@@ -12,14 +12,14 @@ import asyncio
 import pytest
 
 from app.ai.execution.conversation_digest import conversation_history_answer
-from app.ai.memory.conversation_store import ConversationStore
+from app.ai.memory.memory_conversations import InMemoryConversationStore
 
 
 @pytest.fixture()
-def thread(tmp_path, monkeypatch) -> str:
+def thread(monkeypatch) -> str:
     from app.ai.execution import conversation_digest
 
-    store = ConversationStore(tmp_path / "c.sqlite3")
+    store = InMemoryConversationStore()
     # the digest builds its own store, so the fixture must hand it this one
     monkeypatch.setattr(conversation_digest, "ConversationStore", lambda: store)
     store.append(

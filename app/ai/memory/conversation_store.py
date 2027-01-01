@@ -1,9 +1,8 @@
-"""Conversation history, on whichever database INDOONE_DATABASE_URL names.
+"""Conversation history.
 
-SQLite is the default and its file is unchanged. The store talks to the database
-through ``app.storage.database``, so the same code runs on Postgres, and the three
-places that were written against SQLite specifically - the pragmas, the auto
-incrementing key and the schema introspection - now ask the seam instead.
+Firestore is the chat store whenever a Firebase service account is configured, and a
+failure to open it is logged and raised. Without a service account the factory returns
+the in-memory store, so chat is never written to the server's SQLite.
 """
 
 from __future__ import annotations
@@ -31,38 +30,34 @@ DEFAULT_MAX_MESSAGES: int | None = None
 
 
 class ConversationStore:
-    """Persistent conversation history with strict user ownership.
+    """Conversation history with strict user ownership.
 
-    Production stores chat in Firestore when a Firebase service account is configured.
-    Local runs and tests without credentials keep the SQLite store.
+    Firestore is used when a Firebase service account is configured; without one the
+    factory returns the in-memory store. Nothing is written to the server's SQLite.
     """
 
     def __new__(cls, db_path: Path = DEFAULT_DB_PATH, max_messages: int | None = DEFAULT_MAX_MESSAGES):
-        if (
-            Path(db_path) == DEFAULT_DB_PATH
-            and not os.getenv("INDOONE_CONVERSATION_DB", "").strip()
-            and max_messages is None
-            and os.getenv("INDOONE_CONVERSATION_STORE", "").strip().lower() != "sqlite"
-        ):
-            from app.user.integrations.token_store import firebase_configured
+        from app.user.integrations.token_store import firebase_configured
 
-            # Chat is kept on the server's own database. Firestore is used only when it is
-            # asked for by name, so a configured service account no longer moves a person's
-            # history off the disk on its own.
-            if os.getenv("INDOONE_CONVERSATION_STORE", "").strip().lower() == "firestore" and firebase_configured():
-                try:
-                    from app.ai.memory.firestore_conversations import FirestoreConversationStore
+        if firebase_configured():
+            try:
+                from app.ai.memory.firestore_conversations import FirestoreConversationStore
 
-                    return FirestoreConversationStore()
-                except Exception as error:
-                    # Firestore is the only place chat is kept once it is configured. Falling
-                    # back to the local file here is how a broken service account turned into
-                    # chat that silently vanished from every other device.
-                    logger.error(
-                        "Chat storage is Firestore but it could not be opened: %s", error
-                    )
-                    raise
-        return super().__new__(cls)
+                return FirestoreConversationStore(max_messages=max_messages)
+            except Exception as error:
+                # Firestore is the only place chat is kept once it is configured. Falling
+                # back to the local file here is how a broken service account turned into
+                # chat that silently vanished from every other device.
+                logger.error(
+                    "Chat storage is Firestore but it could not be opened: %s", error
+                )
+                raise
+
+        # No Firebase service account: keep chat in memory. Nothing is written to the
+        # server's SQLite.
+        from app.ai.memory.memory_conversations import InMemoryConversationStore
+
+        return InMemoryConversationStore(max_messages=max_messages)
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH, max_messages: int | None = DEFAULT_MAX_MESSAGES) -> None:
         if max_messages is not None and max_messages <= 0:
