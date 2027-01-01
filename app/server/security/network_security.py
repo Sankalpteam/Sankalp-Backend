@@ -44,6 +44,15 @@ _WEB_APP_ORIGINS = (
     "https://www.indoworkspace.in",
 )
 
+# The project's own API host names. The web app calls this backend at the address in
+# config.js (https://api.sankalp.indoworkspace.in). Like the web origins below, these are
+# always allowed: a production host allowlist that predates the host move must not refuse
+# the browser's own request before routing (400 "Invalid host header").
+_API_HOSTS = (
+    "api.sankalp.indoworkspace.in",
+    "api.indoworkspace.in",
+)
+
 # Kept for the tests and for anything that still reads a single origin.
 _WEB_APP_ORIGIN = _WEB_APP_ORIGINS[0]
 
@@ -59,9 +68,13 @@ def _is_production() -> bool:
 
 def allowed_hosts() -> list[str]:
     configured = _csv_env("INDOONE_ALLOWED_HOSTS")
-    if configured:
-        return configured
-    return [] if _is_production() else list(_DEFAULT_ALLOWED_HOSTS)
+    if not configured and _is_production():
+        return []
+    hosts = list(_API_HOSTS)
+    for host in configured or _DEFAULT_ALLOWED_HOSTS:
+        if host not in hosts:
+            hosts.append(host)
+    return hosts
 
 
 def allowed_origins() -> list[str]:
