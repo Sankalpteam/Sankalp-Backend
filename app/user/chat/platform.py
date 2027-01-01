@@ -13,6 +13,7 @@ from app.ai.execution import progress
 from app.ai.quality.answer_quality import assess_answer
 from app.ai.execution.account_context import without_stale_refusals
 from app.ai.execution.request_context import conversation_instruction
+from app.user.profile import full_name_for
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
 from app.ai.execution.tool_loop import run_tool_loop
 from app.ai.execution.turn_idempotency import claim_turn, mark_turn_replied
@@ -97,7 +98,8 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
     # the model answers "what is the date" from its training memory: the web, which streams,
     # was told "Today is Wednesday, May 22, 2024" while the app, which does not stream, was
     # right. The streaming endpoint must not be a lesser door into the same model.
-    accounts = conversation_instruction(user_id)
+    account_name = await full_name_for(user_id)
+    accounts = conversation_instruction(user_id, account_name)
     document_context = ""
     if body.file_id:
         try:

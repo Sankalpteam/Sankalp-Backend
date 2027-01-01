@@ -27,7 +27,29 @@ DEFAULT_MAX_MESSAGES: int | None = None
 
 
 class ConversationStore:
-    """Persistent conversation history with strict user ownership."""
+    """Persistent conversation history with strict user ownership.
+
+    Production stores chat in Firestore when a Firebase service account is configured.
+    Local runs and tests without credentials keep the SQLite store.
+    """
+
+    def __new__(cls, db_path: Path = DEFAULT_DB_PATH, max_messages: int | None = DEFAULT_MAX_MESSAGES):
+        if (
+            Path(db_path) == DEFAULT_DB_PATH
+            and not os.getenv("INDOONE_CONVERSATION_DB", "").strip()
+            and max_messages is None
+            and os.getenv("INDOONE_CONVERSATION_STORE", "").strip().lower() != "sqlite"
+        ):
+            try:
+                from app.user.integrations.token_store import firebase_configured
+
+                if firebase_configured():
+                    from app.ai.memory.firestore_conversations import FirestoreConversationStore
+
+                    return FirestoreConversationStore()
+            except Exception:
+                pass
+        return super().__new__(cls)
 
     def __init__(self, db_path: Path = DEFAULT_DB_PATH, max_messages: int | None = DEFAULT_MAX_MESSAGES) -> None:
         if max_messages is not None and max_messages <= 0:

@@ -64,6 +64,15 @@ async def usage_limits(request: Request) -> dict[str, object]:
 
     key, ends = window_bounds()
     limit = _quota()
+    plan_name = "Free"
+    if "@" in user_id:
+        try:
+            from app.user.integrations import indoaccount
+
+            section = await indoaccount.app_section(user_id) or {}
+            plan_name = str(section.get("plan") or "").strip() or "Free"
+        except Exception:
+            pass
 
     return {
         "used": _used(user_id),
@@ -71,6 +80,6 @@ async def usage_limits(request: Request) -> dict[str, object]:
         "window": key,
         "windowSeconds": WINDOW_SECONDS,
         "resetAt": ends,
-        "plan": "Free",
+        "plan": plan_name,
         "plans": list(_PLANS),
     }

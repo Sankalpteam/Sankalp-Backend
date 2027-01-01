@@ -32,13 +32,13 @@ def test_the_builder_carries_the_date() -> None:
 def test_the_blocking_chat_endpoint_uses_the_builder() -> None:
     from app.user.chat import chat
 
-    assert "conversation_instruction(user_id)" in inspect.getsource(chat)
+    assert "conversation_instruction(user_id, account_name)" in inspect.getsource(chat)
 
 
 def test_the_streaming_endpoint_uses_the_builder() -> None:
     from app.user.chat import platform
 
-    assert "conversation_instruction(user_id)" in inspect.getsource(platform.stream_chat)
+    assert "conversation_instruction(user_id, account_name)" in inspect.getsource(platform.stream_chat)
 
 
 def test_the_channels_use_the_builder() -> None:

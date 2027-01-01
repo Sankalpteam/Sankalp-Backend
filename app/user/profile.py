@@ -1,125 +1,78 @@
-"""The person's own details: save them, and read them back.
+"""The signed-in person's account details, read on demand from Indo Account.
 
-They are stored in the memory store, which is the same place the model's context is built from, so
-there is one copy and not two. The details are also exposed as a tool - `get_profile` - because a
-profile is not something every message needs. Sending it with every request costs tokens on turns that
-never ask about it; asking for it costs one call on the turns that do.
+No copy is kept here: the name and email come from Indo Account, and the plan comes from
+this app's own section in Indo Account (apps/sankalpa/{address}). The backend SQLite store
+holds none of these fields.
 """
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, Field
 
-from app.capabilities.connectors.store import list_memories, upsert_memory
+from app.user.integrations import indoaccount
 
 router = APIRouter(tags=["profile"])
 
-# The four fields that are the person's profile. Anything else in the memory store is something the
-# model learned in conversation, and is not edited here.
-FIELDS = ("name", "nickname", "profession", "default_language")
+
+def account_address(principal: str) -> str:
+    """The Indo Account address for a session principal, or '' when it is not an address."""
+    value = str(principal or "").strip().lower()
+    return value if "@" in value else ""
 
 
-class ProfileRequest(BaseModel):
-    name: str = Field(default="", max_length=80)
-    nickname: str = Field(default="", max_length=80)
-    profession: str = Field(default="", max_length=80)
-    default_language: str = Field(default="", max_length=20)
+async def read_me(address: str) -> dict[str, str]:
+    """full_name, email and plan, fetched from Indo Account on every call."""
+    address = str(address or "").strip().lower()
+    profile = await indoaccount.profile(address) or {}
+    section = await indoaccount.app_section(address) or {}
+
+    full_name = str(
+        profile.get("full_name")
+        or profile.get("name")
+        or profile.get("display_name")
+        or ""
+    ).strip()
+    email = str(
+        profile.get("email")
+        or profile.get("eyemail_id")
+        or profile.get("address")
+        or address
+    ).strip().lower()
+    plan = str(section.get("plan") or profile.get("plan") or "").strip()
+
+    return {"full_name": full_name, "email": email, "plan": plan}
 
 
-def _owner(request: Request) -> str:
-    owner = str(getattr(request.state, "principal_id", "")).strip()
-    if not owner:
-        raise HTTPException(status_code=401, detail="authenticated user required")
-    return owner
+async def full_name_for(principal: str) -> str:
+    """The person's real name for the model's instruction, or '' when unavailable."""
+    address = account_address(principal)
 
-
-def read_profile(user_id: str) -> dict[str, str]:
-    """What is stored, field by field. Missing fields are empty strings, never guessed."""
-    out = {field: "" for field in FIELDS}
-    try:
-        rows = list_memories(str(user_id or "").strip(), limit=40)
-    except Exception:
-        return out
-
-    for row in rows:
-        key = str(row.get("key") or "").strip().casefold()
-        if key in out and not out[key]:
-            out[key] = " ".join(str(row.get("value") or "").split()).strip()[:80]
-    return out
-
-
-def seed_profile(user_id: str, name: str) -> bool:
-    """Save a name the sign-in identity gave, but only when the profile has none yet.
-
-    The assistant reads the profile from this store, not from Firestore. The Indo Account
-    callback already knows the person's name, so writing it here means the first message can be
-    answered by name - even before the Profile screen is opened. A name the person saved
-    themselves is never overwritten by a later sign-in.
-    """
-    owner = str(user_id or "").strip()
-    clean = " ".join(str(name or "").split()).strip()[:80]
-
-    if not owner or not clean:
-        return False
+    if not address:
+        return ""
 
     try:
-        if read_profile(owner).get("name"):
-            return False
-        upsert_memory(owner, "name", clean, 1.0, "profile")
-        return True
+        profile = await indoaccount.profile(address) or {}
     except Exception:
-        return False
+        return ""
+
+    return str(
+        profile.get("full_name")
+        or profile.get("name")
+        or profile.get("display_name")
+        or ""
+    ).strip()
 
 
-def copy_profile(source_user: str, target_user: str) -> int:
-    """Copy profile fields to another id where the target has none.
+@router.get("/v1/me")
+async def get_me(request: Request) -> dict[str, str]:
+    principal = str(getattr(request.state, "principal_id", "")).strip()
+    address = account_address(principal)
 
-    The session token is keyed by the Firebase uid when the Firebase sign-in worked and by the
-    Indo Account email when it did not. When that changes between two sign-ins, the profile has
-    to follow the person or the assistant forgets a name that was already saved.
-    """
-    source = str(source_user or "").strip()
-    target = str(target_user or "").strip()
-
-    if not source or not target or source == target:
-        return 0
+    if not address:
+        raise HTTPException(status_code=401, detail="Please sign in again.")
 
     try:
-        values = read_profile(source)
-        existing = read_profile(target)
-    except Exception:
-        return 0
-
-    copied = 0
-    for field in FIELDS:
-        value = values.get(field) or ""
-
-        if not value or existing.get(field):
-            continue
-
-        try:
-            upsert_memory(target, field, value, 1.0, "profile")
-            copied += 1
-        except Exception:
-            continue
-    return copied
-
-
-@router.get("/profile")
-async def get_profile(request: Request) -> dict[str, object]:
-    return read_profile(_owner(request))
-
-
-@router.post("/profile")
-async def save_profile(request: Request, body: ProfileRequest) -> dict[str, object]:
-    owner = _owner(request)
-
-    saved: dict[str, str] = {}
-    for field in FIELDS:
-        value = str(getattr(body, field) or "").strip()
-        if not value:
-            continue
-        upsert_memory(owner, field, value, 1.0, "profile")
-        saved[field] = value
-
-    return {"saved": saved, "profile": read_profile(owner)}
+        return await read_me(address)
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(status_code=502, detail="Your Indo Account could not be read.") from error
