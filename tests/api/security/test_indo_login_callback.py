@@ -1,7 +1,33 @@
 import asyncio
 
+import pytest
+
 from app.server.security.auth import extract_principal
+from app.ai.execution import request_context as ai_request_context
+from app.ai.execution.request_context import user_name_line as ai_user_name_line
+from app.user import profile as user_profile
 from app.user.integrations import indo_login
+
+
+@pytest.fixture(autouse=True)
+def _fake_profile_store(monkeypatch):
+    """Keep the profile writes of the callback in memory instead of the shared database."""
+    rows: dict[str, dict[str, dict]] = {}
+
+    def list_memories(user_id, key_prefix="", source="", limit=100):
+        return [
+            {"user_id": user_id, "key": key, "value": item["value"], "source": item["source"]}
+            for key, item in rows.get(user_id, {}).items()
+        ][:limit]
+
+    def upsert_memory(user_id, key, value, confidence, source):
+        rows.setdefault(user_id, {})[key] = {"value": value, "confidence": confidence, "source": source}
+        return {"user_id": user_id, "key": key, "value": value}
+
+    monkeypatch.setattr(user_profile, "list_memories", list_memories)
+    monkeypatch.setattr(user_profile, "upsert_memory", upsert_memory)
+    monkeypatch.setattr(ai_request_context, "list_memories", list_memories)
+    return rows
 
 
 def _tokens(**overrides):
@@ -68,6 +94,84 @@ def test_callback_still_signs_in_when_firebase_is_not_configured(monkeypatch, ca
     assert "The Firebase sign-in could not be created" in caplog.text
     # Chat still gets a working bearer token, keyed by the Indo Account address.
     assert extract_principal(f"Bearer {result['session_token']}") == "tester@example.com"
+
+
+def test_callback_saves_the_indo_name_for_the_assistant(monkeypatch, _fake_profile_store) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+
+    async def fake_exchange(code: str):
+        return _tokens()
+
+    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
+    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        indo_login,
+        "_firebase_sign_in",
+        lambda email, full_name="": ("firebase-uid-1", "custom-token-1"),
+    )
+
+    result = asyncio.run(
+        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
+    )
+    principal = extract_principal(f"Bearer {result['session_token']}")
+
+    assert principal == "firebase-uid-1"
+    assert user_profile.read_profile(principal)["name"] == "Test User"
+    # The email copy stays too, in case a later sign-in runs without Firebase.
+    assert user_profile.read_profile("tester@example.com")["name"] == "Test User"
+
+
+def test_callback_saves_the_indo_name_when_firebase_is_unavailable(monkeypatch, _fake_profile_store) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+
+    async def fake_exchange(code: str):
+        return _tokens()
+
+    def fail_firebase(email: str, full_name: str = ""):
+        raise RuntimeError("INDOONE_FIREBASE_CREDENTIALS is not configured.")
+
+    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
+    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
+    monkeypatch.setattr(indo_login, "_firebase_sign_in", fail_firebase)
+
+    result = asyncio.run(
+        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
+    )
+    principal = extract_principal(f"Bearer {result['session_token']}")
+
+    assert principal == "tester@example.com"
+    assert user_profile.read_profile(principal)["name"] == "Test User"
+    assert ai_user_name_line(principal) == "The user's name is Test User."
+
+
+def test_callback_copies_a_saved_profile_to_the_firebase_uid(monkeypatch, _fake_profile_store) -> None:
+    monkeypatch.setenv("INDOONE_AUTH_SECRET", "x" * 32)
+    # Saved while the session was keyed by the email (Firebase sign-in unavailable).
+    _fake_profile_store["tester@example.com"] = {
+        "name": {"value": "Chosen Name", "confidence": 1.0, "source": "profile"},
+        "profession": {"value": "Student", "confidence": 1.0, "source": "profile"},
+    }
+
+    async def fake_exchange(code: str):
+        return _tokens(full_name="")
+
+    monkeypatch.setattr(indo_login, "exchange_code", fake_exchange)
+    monkeypatch.setattr(indo_login, "save_tokens", lambda *args, **kwargs: None)
+    monkeypatch.setattr(
+        indo_login,
+        "_firebase_sign_in",
+        lambda email, full_name="": ("firebase-uid-1", "custom-token-1"),
+    )
+
+    result = asyncio.run(
+        indo_login.sign_in_callback(indo_login.CodeBody(code="TESTCODE123456"))
+    )
+    principal = extract_principal(f"Bearer {result['session_token']}")
+
+    assert principal == "firebase-uid-1"
+    stored = user_profile.read_profile(principal)
+    assert stored["name"] == "Chosen Name"
+    assert stored["profession"] == "Student"
 
 
 def test_callback_logs_when_session_secret_is_missing(monkeypatch, caplog) -> None:

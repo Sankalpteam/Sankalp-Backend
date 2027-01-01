@@ -64,6 +64,31 @@ def _firebase_sign_in(email: str, full_name: str = "") -> tuple[str, str]:
     return str(user.uid), str(custom_token)
 
 
+def _remember_login_profile(owner: str, address: str, full_name: str) -> None:
+    """Save the name Indo Account gave to the store the assistant reads.
+
+    Firestore is not where the model reads the profile from: the backend memory store is.
+    The callback already returns the person's name, so writing it here lets the first chat
+    message know who it is talking to - even when Firebase Admin is not configured and the
+    Profile screen was never opened. When Firebase changes the session owner from the email
+    to the uid, the profile is copied across so the name is not lost.
+    """
+    from app.user.profile import copy_profile, seed_profile
+
+    try:
+        if "@" in address and owner and owner != address:
+            copy_profile(address, owner)
+            copy_profile(owner, address)
+
+        if full_name:
+            seed_profile(owner, full_name)
+
+            if "@" in address and owner != address:
+                seed_profile(address, full_name)
+    except Exception as error:  # noqa: BLE001 - a sign-in must not fail over the profile copy
+        logger.warning("The sign-in profile could not be saved: %s", error)
+
+
 class CodeBody(BaseModel):
     code: str = ""
 
@@ -122,6 +147,9 @@ async def sign_in_callback(body: CodeBody) -> dict[str, object]:
             session_token = issue_session_token(session_user)
         except Exception as error:
             logger.error("The backend session token could not be created: %s", error)
+
+    if session_user:
+        _remember_login_profile(session_user, address, full_name)
 
     return {
         "signed_in": True,
