@@ -164,6 +164,9 @@ async def _conversation_cleanup_loop() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    from app.ai.models.registry import validate_default_model
+
+    validate_default_model()
     validate_production_security_config()
     validate_network_security_config()
     validate_environment_security_config()
