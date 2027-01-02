@@ -99,7 +99,7 @@ TOOL_SYSTEM_INSTRUCTION = (
 # core tools are named, so no disabled app or plugin wording reaches the model.
 _CORE_TOOL_ONLY_RULES = (
     "You have these tools: calculator, festival_lookup, current_time, unit_convert, date_calc, "
-    "finance_calc, search_web, web_fetch_page. Each one describes itself; use the one that fits. "
+    "finance_calc, weather, search_web, web_fetch_page. Each one describes itself; use the one that fits. "
     "Call more than one tool in the same turn when the question needs it; call them in parallel "
     "when they do not depend on each other. "
     "Use a tool when the request needs one; do not call one for normal conversation. "

@@ -225,3 +225,4 @@
 {"id": "sel-tool-0012", "language": "en", "message": "run this python snippet and show the output", "query": "run python code in a sandbox", "expected": "sandbox_execution", "action": ""}
 {"id": "sel-tool-0013", "language": "en", "message": "show my instagram messages", "query": "read instagram account messages", "expected": "instagram", "action": ""}
 {"id": "sel-tool-0014", "language": "en", "message": "remind me every morning at 8 to take medicine", "query": "schedule a task for later", "expected": "task_schedule_build", "action": ""}
+{"id": "sel-tool-0015", "language": "en", "message": "what is the weather in Bengaluru today", "query": "current weather and today's forecast in a city", "expected": "weather", "action": ""}

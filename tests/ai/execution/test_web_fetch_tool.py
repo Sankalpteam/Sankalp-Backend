@@ -24,7 +24,7 @@ def test_web_fetch_is_a_core_declaration_when_plugin_tools_are_off(monkeypatch) 
 
     declarations = tool_loop.model_tool_declarations("u1", full=True)
     assert [item["name"] for item in declarations] == [
-        "calculator", "festival_lookup", "current_time", "unit_convert", "date_calc", "finance_calc", "search_web", "web_fetch_page",
+        "calculator", "festival_lookup", "current_time", "unit_convert", "date_calc", "finance_calc", "weather", "search_web", "web_fetch_page",
     ]
     fetch = next(item for item in declarations if item["name"] == "web_fetch_page")
     assert "url" in fetch["parameters"]["properties"]

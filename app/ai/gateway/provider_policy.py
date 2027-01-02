@@ -33,10 +33,10 @@ def is_primary_backend_enabled() -> bool:
     return configured_backend() == PRIMARY_BACKEND and chat_gemini_enabled()
 
 
-# The five tools that always work for the model: calculator, the checked festival
-# calendar, the clock, public web research and reading a public web link. The connected
-# apps (Gmail, Zoho, GitHub, Instagram, coding, MCP) stay behind
-# INDOONE_MODEL_TOOLS_ENABLED.
+# The nine tools that always work for the model: calculator, the checked festival
+# calendar, the clock, unit and date maths, finance, weather, public web research and
+# reading a public web link. The connected apps (Gmail, Zoho, GitHub, Instagram,
+# coding, MCP) stay behind INDOONE_MODEL_TOOLS_ENABLED.
 CORE_MODEL_TOOL_NAMES = frozenset(
     {
         "calculator",
@@ -45,6 +45,7 @@ CORE_MODEL_TOOL_NAMES = frozenset(
         "unit_convert",
         "date_calc",
         "finance_calc",
+        "weather",
         "search_web",
         "web_fetch_page",
     }

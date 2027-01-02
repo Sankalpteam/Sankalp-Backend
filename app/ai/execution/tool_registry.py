@@ -303,6 +303,22 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         categories=("reasoning",),
     ),
     ToolSpec(
+        "weather",
+        "Current weather and today's forecast for a city: temperature, feels-like "
+        "temperature, humidity, wind, condition, high, low and rain chance. Use it for "
+        "any question about today's weather in a place.",
+        parameters=_object(
+            {
+                "city": {
+                    "type": "STRING",
+                    "description": "City name, for example Bengaluru, London or Mysuru.",
+                },
+            },
+            ("city",),
+        ),
+        categories=("weather",),
+    ),
+    ToolSpec(
         "json_summary",
         "Summarize the top-level JSON structure.",
         parameters=_object({"json": {"type": "STRING", "description": "JSON document to summarize."}}, ("json",)),

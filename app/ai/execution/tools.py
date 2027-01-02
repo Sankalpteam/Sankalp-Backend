@@ -926,6 +926,17 @@ def _finance_calc(payload: str) -> str:
     )
 
 
+async def _weather(payload: str) -> str:
+    """Current weather and today's forecast for a city, from Open-Meteo."""
+    from app.tools.weather import weather as get_weather
+
+    data = json.loads(payload) if str(payload or "").strip() else {}
+    if not isinstance(data, dict):
+        raise ValueError("weather payload must be an object")
+    city = str(data.get("city") or data.get("place") or "").strip()
+    return await get_weather(city)
+
+
 TOOLS: dict[str, ToolCallable] = {
     "find_tools": _find_tools,
     "calculator": _calculate,
@@ -936,6 +947,7 @@ TOOLS: dict[str, ToolCallable] = {
     "unit_convert": _unit_convert,
     "date_calc": _date_calc,
     "finance_calc": _finance_calc,
+    "weather": _weather,
     "code_analysis": code_analysis_tool,
     "code_fix_suggestions": code_fix_suggestions_tool,
     "code_transform": code_transform_tool,

@@ -28,7 +28,19 @@ def reset_sink(token) -> None:
         _sink.set(None)
 
 
-def report(stage: str, detail: str = "", site: str = "", icon: str = "") -> None:
+# The two web tools report their own stage; every other tool reports "working"
+# with its tool name in detail. The event always carries the tool name so the label
+# can come from the tool that actually ran.
+_TOOL_BY_STAGE = {"searching": "search_web", "reading": "web_fetch_page"}
+
+
+def report(
+    stage: str,
+    detail: str = "",
+    site: str = "",
+    icon: str = "",
+    tool: str = "",
+) -> None:
     """Say what is happening. Never raises: a status line must not cost an answer."""
 
     queue = _sink.get()
@@ -36,9 +48,20 @@ def report(stage: str, detail: str = "", site: str = "", icon: str = "") -> None
     if queue is None:
         return
 
+    resolved_tool = tool or _TOOL_BY_STAGE.get(stage, "")
+    if not resolved_tool and stage == "working":
+        resolved_tool = detail
+
     try:
         queue.put_nowait(
-            {"type": "status", "stage": stage, "detail": detail, "site": site, "icon": icon}
+            {
+                "type": "status",
+                "stage": stage,
+                "detail": detail,
+                "site": site,
+                "icon": icon,
+                "tool": resolved_tool,
+            }
         )
     except Exception:  # noqa: BLE001 - a full queue is not worth an error
         return

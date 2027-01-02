@@ -26,7 +26,7 @@ def test_current_time_is_a_core_declaration_when_plugin_tools_are_off(monkeypatc
 
     declarations = tool_loop.model_tool_declarations("u1", full=True)
     assert [item["name"] for item in declarations] == [
-        "calculator", "festival_lookup", "current_time", "unit_convert", "date_calc", "finance_calc", "search_web", "web_fetch_page",
+        "calculator", "festival_lookup", "current_time", "unit_convert", "date_calc", "finance_calc", "weather", "search_web", "web_fetch_page",
     ]
     clock = next(item for item in declarations if item["name"] == "current_time")
     assert "place" in clock["parameters"]["properties"]
@@ -94,7 +94,7 @@ def test_voice_offers_current_time_when_plugins_are_off(monkeypatch) -> None:
     names = [item["name"] for item in vibe_api._voice_tool_declarations("u1")]
     assert names == [
         "calculator", "festival_lookup", "current_time", "unit_convert",
-        "date_calc", "finance_calc", "search_web", "web_fetch_page",
+        "date_calc", "finance_calc", "weather", "search_web", "web_fetch_page",
     ]
     assert "current_time" in vibe_api._CORE_TOOL_INSTRUCTION
 

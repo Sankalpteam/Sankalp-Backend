@@ -24,16 +24,18 @@ def test_model_tool_declarations_excludes_plugin_tools_when_off(monkeypatch) -> 
     names = [item["name"] for item in declarations]
     assert "search_web" in names
     assert "web_fetch_page" in names
+    assert "weather" in names
     assert "github_list_branches" not in names
     assert "github_list_repositories" not in names
     assert "gmail_send_email" not in names
 
 
-def test_core_prompt_mentions_eight_tools_and_no_plugins(monkeypatch) -> None:
+def test_core_prompt_mentions_nine_tools_and_no_plugins(monkeypatch) -> None:
     _off(monkeypatch)
 
     prompt = tool_system_instruction()
     assert "You have these tools" in prompt
+    assert "weather" in prompt
     for word in ("github", "gmail", "zoho", "instagram", "email", "repository", "branch"):
         assert word not in prompt.lower()
 
