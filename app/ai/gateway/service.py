@@ -19,15 +19,49 @@ def _gemini_backend_enabled() -> bool:
 
 
 def ai_provider_status() -> dict[str, object]:
-    """Report Gemini readiness without exposing API keys."""
-    from app.ai.gateway import gemini_service
+    """Report the selected provider readiness without exposing API keys."""
+    from app.ai.gateway.provider_policy import chat_provider
+    from app.ai.models import registry
+
     selected = configured_backend()
-    configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
-    model = os.getenv("GEMINI_MODEL", gemini_service._DEFAULT_MODEL).strip()
+    provider = selected or "invalid"
+    if provider == "gemini":
+        try:
+            chat = chat_provider()
+        except Exception:
+            chat = provider
+        if chat != "gemini":
+            provider = chat
+
+    if provider not in registry.MODELS:
+        return {
+            "provider": provider,
+            "model": None,
+            "configuration_ready": False,
+            "api_key_configured": False,
+        }
+
+    entry = registry.get_model(provider)
+    configured = bool(os.getenv(str(entry["key_env"]), "").strip())
+    explicit_chat = os.getenv("INDOONE_CHAT_PROVIDER", "").strip().casefold()
+    if (
+        provider != "gemini"
+        and "INDOONE_MODEL_BACKEND" in os.environ
+        and explicit_chat != provider
+    ):
+        # Legacy INDOONE_MODEL_BACKEND=sarvam is still secondary-only.
+        return {
+            "provider": provider,
+            "model": None,
+            "configuration_ready": False,
+            "api_key_configured": configured,
+        }
+
+    model = registry.configured_model_id(provider)
     return {
-        "provider": "gemini" if selected == "gemini" else (selected or "invalid"),
-        "model": model if selected == "gemini" else None,
-        "configuration_ready": bool(selected == "gemini" and configured and model),
+        "provider": provider,
+        "model": model,
+        "configuration_ready": bool(configured and model),
         "api_key_configured": configured,
     }
 

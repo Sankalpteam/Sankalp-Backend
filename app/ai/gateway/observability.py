@@ -136,12 +136,19 @@ def _prices() -> dict[str, dict[str, float]]:
 
 
 def price_for(model: str) -> dict[str, float] | None:
-    """Return the configured price for a model, falling back to the default entry."""
+    """Return the configured price for a model, falling back to the registry price."""
 
     table = _prices()
     if model in table:
         return table[model]
-    return table.get("default")
+    if "default" in table:
+        return table["default"]
+    try:
+        from app.ai.models import registry
+
+        return registry.price_for_model_id(model)
+    except Exception:
+        return None
 
 
 def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float | None:

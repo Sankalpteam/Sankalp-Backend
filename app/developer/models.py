@@ -8,14 +8,15 @@ from __future__ import annotations
 import os
 from typing import Any
 
-_DEFAULT_MODEL = "gemma-4-26b-a4b-it"
-_DEFAULT_TOOL_MODEL = ""
+from app.ai.models import registry
 
 
 def catalogue() -> list[dict[str, Any]]:
     """The text model, and the tool model when it is set to something else."""
-    text = os.getenv("GEMINI_MODEL", _DEFAULT_MODEL).strip() or _DEFAULT_MODEL
-    tools = os.getenv("GEMINI_TOOL_MODEL", _DEFAULT_TOOL_MODEL).strip()
+    provider = registry.default_model()
+    text = registry.configured_model_id(provider)
+    tool_env = registry.tool_model_env(provider)
+    tools = os.getenv(tool_env, "").strip() if tool_env else ""
 
     models: list[dict[str, Any]] = [
         {

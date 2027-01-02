@@ -14,8 +14,28 @@ FALLBACK_PROVIDER = "sarvam"
 
 
 def configured_backend() -> str:
-    """Return the normalized operator choice without inventing a fallback."""
-    return os.getenv("INDOONE_MODEL_BACKEND", PRIMARY_BACKEND).strip().casefold()
+    """Return the normalized operator choice without inventing a fallback.
+
+    An explicit INDOONE_MODEL_BACKEND value is honoured as before (including an
+    empty value). When it is unset, the default model from the registry decides.
+    """
+    if "INDOONE_MODEL_BACKEND" in os.environ:
+        return os.getenv("INDOONE_MODEL_BACKEND", "").strip().casefold()
+
+    from app.ai.models import registry
+
+    return registry.default_model()
+
+
+def chat_provider() -> str:
+    """The chat provider: INDOONE_CHAT_PROVIDER when set, else the default model."""
+    explicit = os.getenv("INDOONE_CHAT_PROVIDER", "").strip().casefold()
+    if explicit:
+        return explicit
+
+    from app.ai.models import registry
+
+    return registry.default_model()
 
 
 def chat_gemini_enabled() -> bool:
@@ -23,14 +43,19 @@ def chat_gemini_enabled() -> bool:
 
     Speech transcription and the chat answer both read GEMINI_API_KEY, so clearing the key to
     stop the chat also stopped voice input. This switch turns the chat side off alone; set it
-    back to gemini (or leave it empty) and Gemini answers again.
+    back to gemini (or leave it empty) and the default model answers again.
     """
-    return os.getenv("INDOONE_CHAT_PROVIDER", "").strip().casefold() != "sarvam"
+    return chat_provider() != "sarvam"
 
 
 def is_primary_backend_enabled() -> bool:
     """The same fail-closed check for API, agent tool loop, and app channels."""
-    return configured_backend() == PRIMARY_BACKEND and chat_gemini_enabled()
+    backend = configured_backend()
+    if "INDOONE_MODEL_BACKEND" not in os.environ:
+        explicit_chat = os.getenv("INDOONE_CHAT_PROVIDER", "").strip().casefold()
+        if explicit_chat:
+            return explicit_chat == PRIMARY_BACKEND
+    return backend == PRIMARY_BACKEND and chat_gemini_enabled()
 
 
 # The nine tools that always work for the model: calculator, the checked festival
