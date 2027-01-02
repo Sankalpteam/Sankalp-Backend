@@ -20,6 +20,7 @@ import httpx
 from app.ai.execution.history_window import history_window
 from app.ai.gateway.ai_rules import ANSWER_SYSTEM_INSTRUCTION, script_hint
 from app.ai.gateway.gemini_service import BUSY_MESSAGE, ModelBusyError
+from app.tools.web_research.grounding import GroundedEvidence, append_sources
 
 logger = logging.getLogger("sankalpvibe.sarvam")
 
@@ -161,6 +162,26 @@ async def _post(api_key: str, payload: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+def _evidence_from_document_context(document_context: str) -> list[GroundedEvidence]:
+    """Pages carried in a research document context, if any."""
+
+    evidence: list[GroundedEvidence] = []
+    seen: set[str] = set()
+
+    for match in re.finditer(
+        r"title:\s*(.+?)\s*\n\s*url:\s*(https?://\S+)",
+        str(document_context or ""),
+        flags=re.IGNORECASE | re.DOTALL,
+    ):
+        title = match.group(1).strip()
+        url = match.group(2).strip().rstrip(".,;:")
+        if url and url not in seen:
+            seen.add(url)
+            evidence.append(GroundedEvidence(title or url, url))
+
+    return evidence
+
+
 async def generate_sarvam_reply(
     message: str,
     history: list[tuple[str, str]] | None = None,
@@ -201,7 +222,18 @@ async def generate_sarvam_reply(
     if not isinstance(content, str) or not content.strip():
         raise RuntimeError("Sarvam returned an empty answer")
 
-    return content.strip()
+    answer = content.strip()
+
+    # Sarvam never attached the pages it used. When the prompt carried research
+    # evidence, attach it here so it reaches the person and the store.
+    evidence = _evidence_from_document_context(document_context)
+    if evidence:
+        try:
+            answer = append_sources(answer, evidence)
+        except Exception:
+            logger.warning("could not attach sources on the Sarvam answer path", exc_info=True)
+
+    return answer
 
 
 _RAW_CALL_START = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*\(\s*\{")
@@ -258,6 +290,27 @@ async def generate_sarvam_function_call_reply(
     rounds = max(1, min(int(max_tool_rounds or _MAX_TOOL_ROUNDS), 6))
     messages = _messages(message, history, "", extra_system_instruction)
 
+    evidence: list[GroundedEvidence] = []
+
+    async def _run_tool(name: str, arguments: Any) -> Any:
+        result = execute_tool(name, arguments)
+        if hasattr(result, "__await__"):
+            result = await result
+        if name == "search_web" and isinstance(result, dict) and result.get("ok"):
+            rows = ((result.get("result") or {}).get("results") or [])
+            seen_urls = {item.url for item in evidence}
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                url = str(row.get("url") or "").strip()
+                if not url or url in seen_urls:
+                    continue
+                seen_urls.add(url)
+                evidence.append(
+                    GroundedEvidence(str(row.get("title") or url).strip(), url)
+                )
+        return result
+
     for _ in range(rounds):
         payload: dict[str, Any] = {
             "model": model,
@@ -293,12 +346,16 @@ async def generate_sarvam_function_call_reply(
                 raw_call = _raw_tool_call(content, known)
 
                 if raw_call is None:
-                    return content.strip()
+                    answer = content.strip()
+                    if evidence:
+                        try:
+                            answer = append_sources(answer, evidence)
+                        except Exception:
+                            logger.warning("could not attach sources on the Sarvam answer path", exc_info=True)
+                    return answer
 
                 name, arguments = raw_call
-                result = execute_tool(name, arguments)
-                if hasattr(result, "__await__"):
-                    result = await result
+                result = await _run_tool(name, arguments)
 
                 messages.append({"role": "assistant", "content": content.strip()})
                 messages.append(
@@ -323,9 +380,7 @@ async def generate_sarvam_function_call_reply(
             except json.JSONDecodeError:
                 arguments = raw
 
-            result = execute_tool(name, arguments)
-            if hasattr(result, "__await__"):
-                result = await result
+            result = await _run_tool(name, arguments)
 
             messages.append(
                 {
