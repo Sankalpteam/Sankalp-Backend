@@ -111,12 +111,12 @@ _TOOL_INSTRUCTION = (
 _CORE_TOOL_INSTRUCTION = (
     "Use the tools you were given instead of guessing: calculator for arithmetic, "
     "festival_lookup for Indian festival and public holiday dates, current_time for the "
-    "current date and time in any place, search_web for current "
-    "public web facts, and web_fetch_page to read a public web page from a link the user "
-    "gives. For a public web link, call web_fetch_page with the full URL and answer from "
-    "the page text in the user's language, not from memory. Never call it for private or "
-    "local links. Report only what a tool returned and never invent facts, dates, sources "
-    "or page content."
+    "current date and time in any place, weather for current weather and today's forecast "
+    "in a city, search_web for current public web facts, and web_fetch_page to read a "
+    "public web page from a link the user gives. For a public web link, call "
+    "web_fetch_page with the full URL and answer from the page text in the user's "
+    "language, not from memory. Never call it for private or local links. Report only "
+    "what a tool returned and never invent facts, dates, sources or page content."
 )
 
 
@@ -251,6 +251,7 @@ _VOICE_TOOL_NAMES = frozenset(
         "unit_convert",
         "date_calc",
         "finance_calc",
+        "weather",
         "search_web",
         "web_fetch_page",
     }
