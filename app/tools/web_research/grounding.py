@@ -7,6 +7,7 @@ import re
 from dataclasses import dataclass
 
 from app.ai.quality.answer_quality import assess_answer
+from app.ai.quality.source_headings import SOURCE_HEADINGS
 
 
 logger = logging.getLogger(__name__)
@@ -65,7 +66,14 @@ def assess_grounding(answer: str, evidence: list[GroundedEvidence]) -> Grounding
     if not cleaned or not evidence:
         return GroundingQuality(True)
 
-    answer_body = re.split(r"\n\s*sources:\s*", cleaned, maxsplit=1, flags=re.IGNORECASE)[0]
+    answer_body = re.split(
+        r"\n\s*(?:"
+        + "|".join(re.escape(heading) for heading in sorted(SOURCE_HEADINGS, key=len, reverse=True))
+        + r")[ \t]*:[ \t]*",
+        cleaned,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
     evidence_urls = {item.url.strip().rstrip(".,;:") for item in evidence if item.url.strip()}
     # Validate URLs first so an unrelated URL cannot slip through merely because
     # a numeric mismatch was also detected in the same answer.
@@ -88,7 +96,9 @@ def assess_grounding(answer: str, evidence: list[GroundedEvidence]) -> Grounding
 
 
 _SOURCES_HEADER = re.compile(
-    r"(?im)^[ \t]*(?:sources|ಮೂಲಗಳು|स्रोत)[ \t]*:[ \t]*$"
+    r"(?im)^[ \t]*(?:"
+    + "|".join(re.escape(heading) for heading in sorted(SOURCE_HEADINGS, key=len, reverse=True))
+    + r")[ \t]*:[ \t]*$"
 )
 _MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^\s)]+)\)")
 _BARE_URL = re.compile(r"(https?://\S+)")
@@ -218,8 +228,5 @@ def split_grounded_sources(answer: str) -> tuple[str, list[GroundedEvidence]]:
 
     cleaned = answer.strip()
     sources = extract_sources(cleaned)
-
-    if not sources:
-        return answer, []
 
     return tail[0], sources

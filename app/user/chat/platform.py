@@ -298,8 +298,7 @@ async def stream_chat(request: Request, body: StreamChatRequest) -> StreamingRes
         reply = text
 
         if (
-            not streamed
-            and not quality.passed
+            not quality.passed
             and str(quality.reason).startswith("freshness")
         ):
             # A live question (a price, the news) answered from memory has no sources, and the

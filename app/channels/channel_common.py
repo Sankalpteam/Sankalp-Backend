@@ -11,6 +11,7 @@ from app.ai.execution.request_context import conversation_instruction
 from app.ai.execution.tool_failure import failure_line, take_tool_failure
 from app.ai.execution.reply_guard import guard_reply, looks_like_raw_research  # noqa: F401 - re-exported for the channel tests
 from app.tools.web_research.fast_path import answer_instead_of_promise
+from app.tools.web_research.grounding import split_grounded_sources
 from app.ai.execution.tool_loop import run_tool_loop
 from app.ai.gateway.service import generate_reply
 from app.ai.memory.conversation_store import ConversationStore
@@ -324,10 +325,12 @@ async def _generate_with_history(owner_user_id: str, channel: str, sender_id: st
     # made on WhatsApp can ever be confirmed.
     pending_reply = await _resolve_pending_write(owner_user_id, conversation_id, text, history)
     if pending_reply is not None:
+        _, _pending_sources = split_grounded_sources(pending_reply)
         store.append(
             conversation_id,
             [("user", text), ("assistant", pending_reply)],
             user_id=owner_user_id,
+            sources=[{"title": s.title, "url": s.url} for s in _pending_sources],
         )
         return pending_reply
 
@@ -406,10 +409,12 @@ async def _generate_with_history(owner_user_id: str, channel: str, sender_id: st
     except Exception:  # a formatting problem must never swallow the answer
         logger.warning("channel formatting failed", exc_info=True)
 
+    _, _final_sources = split_grounded_sources(reply)
     store.append(
         conversation_id,
         [("user", text), ("assistant", reply)],
         user_id=owner_user_id,
+        sources=[{"title": s.title, "url": s.url} for s in _final_sources],
     )
     _record_channel_usage(channel, sender_id)
     return reply
