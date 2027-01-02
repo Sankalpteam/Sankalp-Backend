@@ -3,6 +3,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from app.ai.quality.source_headings import SOURCE_HEADINGS
+
 
 @dataclass(frozen=True)
 class AnswerQuality:
@@ -32,21 +34,8 @@ _LEAK_MARKERS = (
     "</response>",
 )
 
-# The sources heading in the languages the answer may be written in. An answer in Kannada
-# writes "ಮೂಲಗಳು", so asking only for the English word rejected a correctly sourced answer.
-_SOURCE_MARKERS = (
-    "sources:",
-    "source:",
-    "ಮೂಲಗಳು",
-    "ಮೂಲ:",
-    "स्रोत",
-    "மூலங்கள்",
-    "మూలాలు",
-    "മൂലം",
-    "উৎস",
-    "સ્રોત",
-    "ਸਰੋਤ",
-)
+# One source of truth for the sources heading list, shared with the source parser.
+_SOURCE_MARKERS = SOURCE_HEADINGS
 
 _CURRENT_MARKERS = (
     "latest",
@@ -149,4 +138,3 @@ def assess_answer(question: str, answer: str) -> AnswerQuality:
             return AnswerQuality(False, "freshness_source_url_missing")
 
     return AnswerQuality(True)
-

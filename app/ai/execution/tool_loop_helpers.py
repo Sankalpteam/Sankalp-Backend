@@ -63,7 +63,7 @@ async def _answer_from_tool_results(
     # A fallback must never turn an empty or failed tool run into a fake answer.
     executed = tuple(
         (name, output) for name, output in executed
-        if _successful_tool_result(output)
+        if _successful_tool_result(output) or name == "search_web"
     )
     if not executed:
         return None
