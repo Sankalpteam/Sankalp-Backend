@@ -1,0 +1,30 @@
+name: Apply models registry patch
+
+on:
+  push:
+    branches: [freebuff/models-registry]
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Apply the model registry changes
+        run: python3 scripts/__apply_models_patch.py
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Sankalp build"
+          git config user.email "build@sankalp.in"
+          git add -A
+          git rm --quiet -r .patchparts scripts/__apply_models_patch.py .github/workflows/__apply-models-patch.yml
+          git commit -m "feat(ai): give each model its own folder and registry default"
+          git push origin HEAD:freebuff/models-registry
